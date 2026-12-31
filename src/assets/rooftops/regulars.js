@@ -6,12 +6,13 @@ import { attach, onCheer } from '../helpers.js';
 import { createLeashDog } from '../leash-dog.js';
 import { createLimbs, createPerson, peopleFabric } from '../people.js';
 import { Batch } from '../street/batch.js';
+import { createMugs } from '../drinks.js';
 import { bistroChair, bistroTable } from '../garden/furniture.js';
 import { createUmbrellas } from '../umbrellas.js';
 import { createSmoke } from '../winter/smoke.js';
 import { newspaper } from '../dashers.js';
 
-/** Stammgäste auf der Dachterrasse: der Bäcker, jemand mit Hund und ein Pfeifenraucher. Alle merken, wie das Wetter gerade ist (`atmosphere.air`). */
+/** Stammgäste auf der Dachterrasse: der Bäcker, im Winter jemand mit Glühwein, jemand mit Hund und ein Pfeifenraucher. Alle merken, wie das Wetter gerade ist (`atmosphere.air`). */
 
 /** Baguette mit Einschnitten, liegt längs x. */
 function baguette() {
@@ -41,28 +42,47 @@ function basket(loaves) {
   return g;
 }
 
+/** Holztablett mit dampfenden Bechern. */
+function tray(mugs) {
+  const g = new THREE.Group(),
+    b = new Batch();
+  b.box('m', 0.5, 0.018, 0.34, 0, 0.13, 0, '#8a5a32');
+  for (const s of [-1, 1]) {
+    b.box('m', 0.5, 0.05, 0.016, 0, 0.15, s * 0.165, '#6f4526');
+    b.box('m', 0.016, 0.05, 0.34, s * 0.25, 0.15, 0, '#6f4526');
+  }
+  g.add(b.build({ m: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }) }));
+  mugs.forEach((l, i) => {
+    l.home = V(-0.15 + (i % 3) * 0.15, 0.142, i < 3 ? 0.075 : -0.075);
+    l.rest = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), i * 1.9);
+    l.mesh.position.copy(l.home);
+    l.mesh.quaternion.copy(l.rest);
+    g.add(l.mesh);
+  });
+  return g;
+}
+
 /**
- * Der Bäcker aus dem Erdgeschoss bringt Baguettes: aus der Tür, an jeden Tisch eins, dann vorn aus dem Bild und mit dem leeren Korb zurück.
- *   door: [x, z] hinter der Tür, path: Weg [[x, z], …] bis aus dem Bild, stops: [{ at: [x, z], table: [x, z] }], every: Pause in der Backstube
+ * Bringt etwas an die Tische, siehe `createBaker` und `createMulledWine`. Gemeinsam sind Weg, Hinstellen und Rückweg.
+ *   goods: [{ mesh }] was verteilt wird, crate: worin es getragen wird, laid: Höhe auf dem Tisch, hat: Kopfbedeckung, wear: Kleidung
  */
-export function createBaker({ door, path, stops, first = 2.5, every = 9, look }, { place, sound, atmosphere }) {
+function createHost(
+  { door, path, stops, first = 2.5, every = 9 },
+  { place, sound, atmosphere },
+  { goods: loaves, crate, laid, hat, wear: LOOK, steam },
+) {
+  // prettier-ignore
   const object = new THREE.Group(),
-    LOOK = { top: '#f3efe6', apron: '#f7f4ec', pants: '#5a6f8c', shoes: '#e9e4d8', hair: '#7a4a26', beard: true, bulk: 1.14, sleeve: 'short', skin: '#e2b494', ...look }, // prettier-ignore
     limbs = createLimbs([LOOK]),
     p = createPerson(LOOK, 0, limbs, peopleFabric(), 1.02),
     me = createActor(p, { floor: (x, z) => place.ground(x, z).y, turn: Math.PI / 2 }),
-    loaves = Array.from({ length: 9 }, () => ({ mesh: baguette() })),
-    crate = basket(loaves),
     hand = V(),
     pole = V(),
     goal = V(),
     flat = new THREE.Quaternion(),
     turn = new THREE.Quaternion(),
-    inv = new THREE.Matrix4(),
-    cap = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.104, 0.085, 22).scale(1, 1, 1.12), new THREE.MeshStandardMaterial({ color: '#fbf9f2', roughness: 0.9 })); // prettier-ignore
-  cap.position.set(0, 0.155, 0.012);
-  cap.rotation.x = -0.1;
-  p.head.add(cap);
+    inv = new THREE.Matrix4();
+  if (hat) p.head.add(hat);
   p.trunk.add(crate);
   crate.position.set(0, 0.02, -0.4);
   object.add(limbs.object, p.object);
@@ -71,7 +91,7 @@ export function createBaker({ door, path, stops, first = 2.5, every = 9, look },
     at = null,
     nod = 0;
   onCheer(place, () => (nod = 1.2));
-  /** Nimmt ein Brot aus dem Korb und legt es auf den Tisch, dort bleibt es liegen. */
+  /** Nimmt ein Stück heraus und stellt es auf den Tisch, dort bleibt es. */
   function* serve({ table }, loaf) {
     const o = p.object.position;
     yield* me.turnTo(Math.atan2(-(table[0] - o.x), -(table[1] - o.z)), 0.5);
@@ -81,7 +101,7 @@ export function createBaker({ door, path, stops, first = 2.5, every = 9, look },
       const { mesh } = loaf;
       if (mesh.parent === crate) object.attach(mesh);
       reach = smoothstep(0, 0.3, q) * smoothstep(1, 0.75, q);
-      goal.set(table[0] + 0.1, 0.76, table[1] - 0.16);
+      goal.set(table[0] + 0.1, laid, table[1] - 0.16);
       if (q < 0.72) {
         at = mesh;
         crate.updateWorldMatrix(true, false);
@@ -102,7 +122,7 @@ export function createBaker({ door, path, stops, first = 2.5, every = 9, look },
       l.mesh.position.copy(l.home);
       l.mesh.quaternion.copy(l.rest);
     });
-  const pace = () => lerp(1.25, 2, atmosphere.air.rain);
+  const pace = () => lerp(1.25, 2, atmosphere.air.rain ?? 0);
   function* day() {
     yield* me.during(first, () => me.rest());
     for (;;) {
@@ -125,7 +145,7 @@ export function createBaker({ door, path, stops, first = 2.5, every = 9, look },
       nod -= dt;
       run.next();
       p.head.rotation.x += 0.18 * clamp(nod) * Math.sin(time * 9);
-      // Beide Arme halten den Korb, die rechte Hand reicht das Brot
+      // Beide Arme halten den Korb, die rechte Hand reicht das Stück
       for (const s of [0, 1]) {
         const q = s ? 1 : -1;
         p.fromTrunk(hand.set(q * 0.225, 0.08, -0.44));
@@ -136,8 +156,33 @@ export function createBaker({ door, path, stops, first = 2.5, every = 9, look },
         p.arm(s, hand, pole.set(q, -0.8, 0.5));
       }
       limbs.flush();
+      steam?.update(dt * 2.4);
     },
   };
+}
+
+/**
+ * Der Bäcker aus dem Erdgeschoss bringt Baguettes: aus der Tür, an jeden Tisch eins, dann vorn aus dem Bild und mit dem leeren Korb zurück.
+ *   door: [x, z] hinter der Tür, path: Weg [[x, z], …] bis aus dem Bild, stops: [{ at: [x, z], table: [x, z] }], every: Pause in der Backstube
+ */
+export function createBaker({ look, ...o }, kit) {
+  const goods = Array.from({ length: 9 }, () => ({ mesh: baguette() })),
+    hat = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.104, 0.085, 22).scale(1, 1, 1.12), new THREE.MeshStandardMaterial({ color: '#fbf9f2', roughness: 0.9 })); // prettier-ignore
+  hat.position.set(0, 0.155, 0.012);
+  hat.rotation.x = -0.1;
+  const wear = { top: '#f3efe6', apron: '#f7f4ec', pants: '#5a6f8c', shoes: '#e9e4d8', hair: '#7a4a26', beard: true, bulk: 1.14, sleeve: 'short', skin: '#e2b494', ...look }; // prettier-ignore
+  return createHost(o, kit, { goods, crate: basket(goods), laid: 0.76, hat, wear });
+}
+
+/** Im Winter kommt statt des Bäckers jemand mit einem Tablett voll Glühwein. Angaben wie bei `createBaker`. */
+export function createMulledWine({ look, ...o }, kit) {
+  const goods = createMugs(6).map(({ object }) => ({ mesh: object })),
+    crate = tray(goods),
+    steam = createSmoke(V(0, 0.23, 0), { color: '#e9ecf4', count: 10, wind: 0.12 }),
+    wear = { coat: '#2d5a49', scarf: '#e0a53a', beanie: '#e0a53a', band: '#c98a24', gloves: '#3a2a26', pants: '#2c3140', shoes: '#3b2a20', hair: '#5a3220', sleeve: 'long', skin: '#e2b494', ...look }; // prettier-ignore
+  steam.object.scale.setScalar(0.085);
+  crate.add(steam.object);
+  return createHost(o, kit, { goods, crate, laid: 0.735, wear, steam });
 }
 
 /**

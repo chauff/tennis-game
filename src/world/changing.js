@@ -1,12 +1,16 @@
 import * as THREE from 'three';
-import { damp, lerp, smoothstep } from '../core/noise.js';
+import { clamp, damp, lerp, smoothstep } from '../core/noise.js';
 import { createRainbow } from '../assets/sky/rainbow.js';
+import { soak } from './soak.js';
 import { createPrecipitation } from './weather.js';
 
 /** Was sich am Wetter ändern kann, alles 0..1. gloom: dunkle Wolken, gust: Wind, mist: Dunst, bow: Regenbogen. */
 const KEYS = ['rain', 'snow', 'gloom', 'gust', 'mist', 'bow'],
   /** Bis der Boden nach einem Schauer wieder trocken ist (Sekunden). */
   DRY = 34,
+  /** Stoff und Pfützen brauchen länger. */
+  DRY_CLOTH = 66,
+  DRY_POOL = 58,
   GREY = { zenith: '#5f6c7a', horizon: '#a3abb2', cloudLight: '#b4babf', cloudDark: '#4c5561' };
 
 /**
@@ -37,8 +41,11 @@ export function createChanging(a, { scene, shared, clouds, sky }) {
     t = 0,
     time = 0,
     wet = Math.max(a.wet, air.rain);
+  const wetter = (u, fill, dry, dt) => (u.value = clamp(u.value + dt * (air.rain > 0.15 ? air.rain / fill : -1 / dry)));
   return {
     air,
+    /** Kleidung und Sachen, die im Regen nass werden. */
+    soak: (o) => most('rain') && soak(o, shared),
     /** So viel Sonne lassen die dunklen Wolken durch. */
     sun: 1,
     update(dt, camera, sound) {
@@ -56,6 +63,8 @@ export function createChanging(a, { scene, shared, clouds, sky }) {
       }
       wet = Math.max(a.wet, air.rain > 0.15 ? wet + dt * 0.11 * air.rain : wet - dt / DRY);
       shared.uWet.value = wet = Math.min(1, wet);
+      wetter(shared.uSoak, 13, DRY_CLOTH, dt);
+      wetter(shared.uPool, 11, DRY_POOL, dt);
       const g = air.gloom;
       this.sun = lerp(1, 0.28, g);
       clouds.thicken(0.3 * g);

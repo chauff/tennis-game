@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, damp, lerp, smoothstep } from '../core/noise.js';
 import { V, softShadow } from './animal.js';
-import { createDrinks } from './drinks.js';
+import { createDrinks, createMugs } from './drinks.js';
 import { bistroChair, bistroTable } from './garden/furniture.js';
 import { between } from './helpers.js';
 import { createLimbs, createPerson, peopleFabric } from './people.js';
@@ -36,15 +36,15 @@ const LOOKS = [
 
 /**
  * Gäste, die zu zweit an Bistrotischen neben dem Platz sitzen: Sie schauen dem Ball nach, unterhalten sich, trinken, stoßen an und klatschen nach Punkten.
- *   tables: [x, z] der Tische, from: x der Spur, von der aus der Ober bedient, wear: Kleidung aus wardrobe.js
+ *   tables: [x, z] der Tische, from: x der Spur, von der aus der Ober bedient, wear: Kleidung aus wardrobe.js, hot: Glühwein statt kalter Getränke
  * `spots` sind ihre Gläser für den Ober (siehe waiter.js), `update(dt, time, stop, at)` bekommt, wen er gerade bedient und wo er steht.
  */
-export function createCafeGuests({ tables, from, wear = LOOKS }, { place, sound }) {
+export function createCafeGuests({ tables, from, wear = LOOKS, hot = false }, { place, sound }) {
   const object = new THREE.Group(),
     looks = castOf(wear, tables.length * 2, { seed: 0, extra: { fine: 0.7 } }),
     limbs = createLimbs(looks),
     fabric = peopleFabric(),
-    glasses = createDrinks(looks.length),
+    glasses = (hot ? createMugs : createDrinks)(looks.length),
     b = new Batch(),
     guests = [];
   object.add(limbs.object);
