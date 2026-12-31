@@ -36,12 +36,12 @@ const LOOKS = [
 
 /**
  * Gäste, die zu zweit an Bistrotischen neben dem Platz sitzen: Sie schauen dem Ball nach, unterhalten sich, trinken, stoßen an und klatschen nach Punkten.
- *   tables: [x, z] der Tische, from: x der Spur, von der aus der Ober bedient
+ *   tables: [x, z] der Tische, from: x der Spur, von der aus der Ober bedient, wear: Kleidung aus wardrobe.js
  * `spots` sind ihre Gläser für den Ober (siehe waiter.js), `update(dt, time, stop, at)` bekommt, wen er gerade bedient und wo er steht.
  */
-export function createCafeGuests({ tables, from }, { place, sound }) {
+export function createCafeGuests({ tables, from, wear = LOOKS }, { place, sound }) {
   const object = new THREE.Group(),
-    looks = castOf(LOOKS, tables.length * 2, { seed: 0, extra: { fine: 0.7 } }),
+    looks = castOf(wear, tables.length * 2, { seed: 0, extra: { fine: 0.7 } }),
     limbs = createLimbs(looks),
     fabric = peopleFabric(),
     glasses = createDrinks(looks.length),

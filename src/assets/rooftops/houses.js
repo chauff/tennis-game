@@ -184,7 +184,7 @@ export function houseMaterial(shared, { lit = 0.06, glow = 0, instanced = true }
           float lane = vM.x / .62, id = h1(vec2(floor(lane), floor(vM.y / 2.1 + h1(vec2(floor(lane), 3.)))) + floor(vSeed * 57.)); float far = smoothstep(.12, .5, e.x); float seam = bar(fract(lane) - .5, .035, e.x / .62) * (1. - far);
           col = mix(vec3(.34, .34, .335), vec3(.46, .455, .44), fract(vSeed * 5.7)); col *= .74 + .26 * id * (1. - far * .5) + .34 * (n.r - .35) + .22 * (f.g - .5);
           vec4 run = texture2D(uNoise, vec2(vM.x * .9 + vSeed * 9., vM.y * .05)); col = mix(col, vec3(.55, .57, .57), smoothstep(.55, .75, run.r) * .35); col = mix(col, vec3(.21, .2, .19), smoothstep(.56, .74, run.g) * .4);
-          col *= 1. + .3 * seam; bump = seam * .03 * (1. - smoothstep(.008, .02, e.x)); rough = mix(.5, .16, uWet) + .2 * f.r;
+          col *= vec3(.93, .985, 1.07) * (1. + .3 * seam); bump = seam * .03 * (1. - smoothstep(.008, .02, e.x)); rough = mix(.5, .16, uWet) + .2 * f.r;
         } else if (k < 2.5) {
           // Schiefer
           vec2 q = vM / vec2(.24, .17); float r0 = floor(q.y); q.x += .5 * mod(r0, 2.); float id = h1(vec2(floor(q.x), r0) + vSeed); vec2 t = fract(q); float far = smoothstep(.05, .2, max(e.x, e.y));
@@ -197,7 +197,9 @@ export function houseMaterial(shared, { lit = 0.06, glow = 0, instanced = true }
         } else if (k < 6.5) {
           float id = h1(vec2(floor(vM.x), floor(vSeed * 91.))), on = step(1. - uLit * 1.3, id), x = fract(vM.x) - .5; col = mix(vec3(.05, .07, .1), vec3(.62, .6, .56), max(bar(x, .035, e.x), bar(abs(x) - .47, .045, e.x)) * .9); lamp = vec3(1., .56, .2) * (.7 + .7 * fract(id * 5.3)) * on * uGlow * (1. - bar(x, .04, e.x)); rough = .12;
         } else { col = vec3(.035, .04, .042); rough = .5; }
-        col *= 1. - uWet * .3 * step(.5, k);`,
+        col *= 1. - uWet * .3 * step(.5, k);
+        // Schnee bleibt auf allem liegen, was nicht zu steil ist, und rutscht von den Kanten
+        if (uSnow > 0.) { float up = smoothstep(.42, .8, vWNor.y + .22 * (f.r - .5) + .12 * (n.g - .5)) * step(k, 5.5) * step(.5, k) * uSnow; col = mix(col, vec3(.94, .96, 1.) * (.9 + .16 * n.r), up); rough = mix(rough, .85, up); bump *= 1. - up; }`,
     }),
     compile = mat.onBeforeCompile;
   // Sonst zeichnet die flache Sonne Streifen auf die Dächer
