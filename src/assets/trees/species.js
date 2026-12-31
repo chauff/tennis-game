@@ -59,6 +59,18 @@ export const SPECIES = {
     scars: 1,
     paint: leafy([168, 142, 46], { small: true }),
   },
+  /** Birke im Juni: frisches, lichtes Grün. */
+  sommerbirke: {
+    crown: { y: 0.6, x: 0.17, h: 0.39, top: 0.7 },
+    lobes: [32, 0.05, 0.08],
+    cards: 36,
+    size: 0.052,
+    droop: 0.6,
+    trunk: { fork: 0.55, r: 0.013, lean: 0.03 },
+    bark: '#c4bfb2',
+    scars: 1,
+    paint: leafy([98, 134, 50], { small: true }),
+  },
   /** Laubbaum im Winter: nur Äste und Zweige. */
   kahl: {
     crown: { y: 0.62, x: 0.33, h: 0.36, top: 0.1 },

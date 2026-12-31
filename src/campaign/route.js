@@ -1,6 +1,7 @@
 import { project } from './projection.js';
 import lochNess from '../locations/loch-ness/index.js';
 import edinburgh from '../locations/edinburgh/index.js';
+import saimaa from '../locations/saimaa/index.js';
 import skagen from '../locations/skagen/index.js';
 import gardasee from '../locations/gardasee/index.js';
 import rom from '../locations/rom/index.js';
@@ -24,6 +25,7 @@ export const ROUTE = [
   { location: lochNess },
   { location: edinburgh },
   { location: lapland },
+  { location: saimaa },
   { location: skagen },
   { location: gardasee },
   { location: rom },

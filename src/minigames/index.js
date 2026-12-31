@@ -7,6 +7,7 @@ import farbfelder from './farbfelder.js';
 import koerbe from './koerbe.js';
 import lava from './lava.js';
 import memory from './memory.js';
+import moelkky from './moelkky.js';
 import multiball from './multiball.js';
 import nebel from './nebel.js';
 import perlen from './perlen.js';
@@ -30,6 +31,7 @@ export const MINIGAMES = {
   schneemann,
   koerbe,
   champagner,
+  moelkky,
   multiball,
   lava,
   memory,

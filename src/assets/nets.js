@@ -313,6 +313,27 @@ const RIBBONS = {
       c.fill();
     }
   },
+  /** Blaue Kreuze auf weißem Leinen, dazwischen kleine Webmuster. */
+  leinen(c, w, h) {
+    fill(c, w, h, '#f7f5ee');
+    c.fillStyle = '#1f4f9c';
+    c.fillRect(0, 0, w, 6);
+    c.fillRect(0, h - 6, w, 6);
+    for (let i = 0; i < 4; i++) {
+      const x = (i / 4) * w;
+      c.fillRect(x + w * 0.03, h * 0.42, w * 0.13, h * 0.18);
+      c.fillRect(x + w * 0.065, h * 0.16, w * 0.03, h * 0.7);
+      for (let k = 0; k < 3; k++) {
+        c.beginPath();
+        const u = x + w * (0.18 + k * 0.024);
+        c.moveTo(u, h * 0.3);
+        c.lineTo(u + w * 0.012, h * 0.51);
+        c.lineTo(u, h * 0.72);
+        c.lineTo(u - w * 0.012, h * 0.51);
+        c.fill();
+      }
+    }
+  },
   /** Flaggen aus dem Hafen. */
   signals(c, w, h) {
     const n = 4,
@@ -484,6 +505,7 @@ export const NETS = {
   saiten: { net: { wear: 0, mesh: 'strings', cord: '#ffdf9a', cell: 0.06, thick: 3.6, ribbon: RIBBONS.keys, band: '#fbf6ea', bandHeight: 0.1, glow: 0.4 }, post: ['brass'] }, // prettier-ignore
   kletterseil: { net: { wear: 0.15, cord: '#27517f', cell: 0.17, thick: 3.8, ribbon: twisted('#f08a24', '#8e2f16'), band: '#f08a24', bandHeight: 0.07 }, post: ['timber', { color: '#5b4430', rope: '#f08a24' }], extra: carabiners }, // prettier-ignore
   edelweiss: { net: { wear: 0, cord: '#2a2018', ribbon: RIBBONS.edelweiss, band: '#a8231f', bandHeight: 0.095 }, post: ['timber', { color: '#7a5434', rope: '#a8231f' }] }, // prettier-ignore
+  tanzboden: { net: { wear: 0.05, cord: '#22303f', ribbon: RIBBONS.leinen, band: '#f7f5ee', bandHeight: 0.1 }, post: ['timber', { color: '#e4ddce', rope: '#1f4f9c' }] }, // prettier-ignore
   hafen: { net: { wear: 0.1, cord: '#1c2430', cell: 0.12, thick: 3, ribbon: RIBBONS.signals, band: '#f4f2ea', bandHeight: 0.105 }, post: ['harbour'] }, // prettier-ignore
   ballonfahrt: { net: { wear: 0.1, cord: '#5b4426', cell: 0.15, thick: 3.6, ribbon: RIBBONS.zacken, band: '#fbf3df', bandHeight: 0.1 }, post: ['ballon'] }, // prettier-ignore
   bistro: { net: { wear: 0, cord: '#f3efe4', cell: 0.13, thick: 3, ribbon: RIBBONS.karo, band: '#fbf6ea', bandHeight: 0.095 }, post: ['iron'] }, // prettier-ignore
