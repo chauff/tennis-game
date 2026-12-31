@@ -201,6 +201,11 @@ export function buildParis({ scene, stage, shared, atmosphere: a, onUpdate }, lo
     waterY: ROOF.street,
     gone: 'tumble',
     tower,
+    /** Bei der Siegesshow wird es dunkel (0..1), und der Turm geht an. */
+    dusk: (k) => {
+      tower.uniforms.uGold.value = Math.max(look.tower ?? 0, k);
+      self.sparkle = Math.max(self.sparkle, k);
+    },
     /** So lange (Sekunden) soll der Turm noch funkeln. */
     sparkle: 0,
     lights: lamps,
