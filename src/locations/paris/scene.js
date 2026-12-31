@@ -1,171 +1,228 @@
 import * as THREE from 'three';
-import { quality } from '../../core/quality.js';
-import { rng } from '../../core/noise.js';
+import { damp, rng, smoothstep } from '../../core/noise.js';
 import { createThemedNet } from '../../assets/nets.js';
-import { createFlames } from '../../assets/torches.js';
 import { createGlow } from '../../assets/glow.js';
 import { createBursts } from '../../assets/burst.js';
-import { createBoulevard } from '../../assets/breakfast/boulevard.js';
-import { createBistroTable, createContact, createDrops, createNewspaper, createPlacemat, createTableCandle, createWisp } from '../../assets/breakfast/table.js'; // prettier-ignore
-import { createCoffeeCup, createJamJar, createJuice, createKnife, createPlate, createWineGlass } from '../../assets/breakfast/crockery.js'; // prettier-ignore
-import { createBlueberries, createCheese, createCrumbs, createCroissant, createMacaron, createStrawberry, createSugar } from '../../assets/breakfast/pastry.js'; // prettier-ignore
+import { createFestoon } from '../../assets/fairy-lights.js';
+import { Greenery } from '../../assets/garden/plants.js';
+import { Flowers } from '../../assets/street/props.js';
+import { Batch } from '../../assets/street/batch.js';
+import { createSmoke } from '../../assets/winter/smoke.js';
+import { createEiffelTower } from '../../assets/rooftops/eiffel.js';
+import { Faces, PART, chimney, createRoofscape, houseMaterial } from '../../assets/rooftops/houses.js';
+import { createGoldenDome, createIronwork, createTerrace, createWhiteBasilica } from '../../assets/rooftops/terrace.js'; // prettier-ignore
 
-/** Tischplatte und Platzdeckchen. */
-export const TABLE = { radius: 31, z: -5, y: -0.12 };
-const MAT = [7.1, 15.6],
-  FLOOR = -26,
-  EDGE = 1.2;
+/** Halbe Maße der Dachterrasse und der Fliesen darauf, Höhe der Straße darunter. */
+export const ROOF = { x: 8.3, z: 16.8, tiles: [5.5, 14.4], street: -24 };
+/** Der Turm und die Hügel in der Ferne: [x, z] in Metern. */
+const TOWER = [330, -1720],
+  HILL = [-470, -1180],
+  DOME = [70, -1260];
 
-/** Macarons übereinander, jedes ein wenig verrutscht. */
-function addStack(g, shared, [X, Z], colors, r) {
-  let y = 0;
-  colors.forEach((color, i) => {
-    const m = createMacaron(shared, { color, r });
-    m.object.position.set(X + Math.sin(i * 2.4) * 0.16, y, Z + Math.cos(i * 1.7) * 0.16);
-    m.object.rotation.set(0.012 * Math.sin(i * 3), i, 0);
-    y += m.height;
-    g.add(m.object);
-  });
-}
+export function buildParis({ scene, stage, shared, atmosphere: a, onUpdate }, look) {
+  const night = a.stars > 0.5,
+    updates = [],
+    r = rng(5);
 
-export function buildParis({ scene, stage, shared, renderer, atmosphere: a, sun, onUpdate }, look) {
-  const evening = !!look.evening,
-    sunAt = sun.position.clone().normalize(),
-    street = createBoulevard(renderer, { night: evening, power: look.street ?? 1 }),
-    table = new THREE.Group(),
-    updates = [street.update],
-    put = (o, x, z, turn = 0) => {
-      o.position.x += x;
-      o.position.z += z;
-      o.rotation.y = turn;
-      table.add(o);
-      return o;
-    };
-  street.object.traverse((o) => (o.userData.keep = true));
-  scene.add(street.object);
-  table.position.y = TABLE.y;
-  scene.add(table);
-  table.add(createBistroTable(shared, { radius: TABLE.radius, center: [0, TABLE.z], view: street.view, wet: look.wet ?? 0, color: look.marble })); // prettier-ignore
-  const mat = createPlacemat(shared, { half: MAT, ...look.mat });
-  stage.add(mat.object, createThemedNet(shared, 'bistro'));
-
-  // Der Schatten muss bis zu Teller und Tasse reichen
-  Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34 });
-  sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.normalBias = 0.1;
-  sun.shadow.bias = -0.0012;
-  const contacts = [];
-  // Hinten links der Teller, hinten rechts die Tasse
-  put(createPlate(shared, 7.6), -12.5, -22.5);
-  contacts.push([-12.5, -22.5, 9.4, 0.75]);
-  if (evening) {
-    const cheese = put(createCheese(shared), -13, -22.8, -1.42);
-    cheese.position.y = 0.3;
-    const r = rng(6);
-    const grapes = createBlueberries(shared, Array.from({ length: 11 }, (_, i) => [-11.4 + (i % 4) * 1.25 + r() * 0.4, -18.4 + ((i / 4) | 0) * 1.2 + r() * 0.3, 0.8]), { color: '#8f9a3a', bloom: '.75, .78, .5', crown: 0 }); // prettier-ignore
-    grapes.position.y = 0.4;
-    table.add(grapes);
-  } else {
-    const croissant = put(createCroissant(shared, 12.4), -12.5, -22.5, 0.35);
-    croissant.position.y = 0.32;
+  // Die Terrasse
+  stage.add(
+    createTerrace(shared, { half: [ROOF.x, ROOF.z], tiles: ROOF.tiles, ...look.floor }),
+    createThemedNet(shared, 'bistro'),
+  );
+  const X = ROOF.x - 0.16,
+    Z = ROOF.z - 0.16,
+    walls = new Faces(),
+    ring = [
+      [-X, Z],
+      [-X, -Z],
+      [X, -Z],
+      [X, Z],
+    ];
+  // Brüstung mit Zinkhaube, darunter die eigene Hauswand
+  for (const [w, d, x, z] of [
+    [0.32, Z * 2 + 0.32, -X, 0],
+    [0.32, Z * 2 + 0.32, X, 0],
+    [X * 2, 0.32, 0, -Z],
+    [X * 2, 0.32, 0, Z],
+  ]) {
+    walls.box(PART.plaster, w, 0.3, d, x, 0.15, z);
+    walls.box(PART.zinc, w + 0.12, 0.05, d + 0.1, x, 0.325, z);
   }
-  const cup = createCoffeeCup(shared, 3.3);
-  put(cup.object, 13.6, -21.5, -0.35);
-  contacts.push([13.6, -21.5, 7.4, 0.75]);
-  const wisp = createWisp({ width: 5.5, height: 10, strength: evening ? 0.3 : 0.42, color: evening ? '#ffd9a8' : '#fff8ec' }); // prettier-ignore
-  wisp.object.position.set(13.6, cup.steam, -21.5);
-  table.add(wisp.object);
-  updates.push(wisp.update);
+  walls.box(PART.wall, ROOF.x * 2 - 0.1, 24, ROOF.z * 2 - 0.1, 0, -12.5, 0, { skip: 'bt' });
+  // Schornsteine der Brandmauern neben der Terrasse
+  for (const [x, z, long, y] of [
+    [-9.1, -13.6, 3, -2.2],
+    [-9.2, -2.6, 2.4, -2.6],
+    [-9.1, 8.6, 3.2, -2.4],
+    [9.2, -10.4, 2.6, -2.4],
+    [9.1, 1.4, 3.2, -2.5],
+    [9.2, 12.2, 2.4, -2.2],
+  ])
+    chimney(walls, x, y, z, long, r, { fine: 2, high: 3.1 });
+  const own = new THREE.Mesh(walls.build(), houseMaterial(shared, { ...look.windows, instanced: false }));
+  own.castShadow = own.receiveShadow = true;
+  scene.add(own, createIronwork(ring));
 
-  if (evening) {
-    put(createWineGlass(shared, { sun: sunAt }), 5.6, -28.5);
-    contacts.push([5.6, -28.5, 3.4, 0.5]);
-  } else {
-    put(createJuice(shared, { sun: sunAt }), -6.2, -28.4, 0.5);
-    put(createJamJar(shared, { sun: sunAt }), 7.6, -29, -0.16);
-    contacts.push([-6.2, -28.4, 3.8, 0.7], [7.6, -29, 4.4, 0.75]);
-  }
+  // Dächer bis zum Horizont, links steigt der Montmartre an
+  const lift = (x, z) =>
+      62 * Math.exp(-(((x - HILL[0]) / 230) ** 2) - ((z - HILL[1]) / 260) ** 2) - 8 * smoothstep(300, 1100, -z),
+    beside = [-1, 1].flatMap((s) =>
+      [-25.5, -12, 1.6, 15.2, 28.8].map((z, i) => ({
+        x: s * 15.1,
+        z,
+        turn: Math.PI / 2,
+        y: -4.9 - ((i * 7 + (s > 0 ? 2 : 0)) % 3) * 0.5,
+        kind: (i + (s > 0 ? 1 : 0)) % 4,
+      })),
+    ),
+    front = [-20.5, -6.9, 6.7, 20.3].map((x, i) => ({ x, z: -37.5, turn: 0, y: -5.4 - (i % 2) * 0.7, kind: [3, 0, 2, 1][i] })), // prettier-ignore
+    city = createRoofscape(shared, {
+      extra: [...beside, ...front],
+      lift,
+      free: (x, z) =>
+        !(Math.abs(x) < 32 && z > -50 && z < 44) &&
+        [TOWER, DOME].every(([X, Y]) => Math.hypot(x - X, z - Y) > 70) &&
+        Math.hypot(x - HILL[0], z - HILL[1]) > 45,
+      ...look.windows,
+    });
+  scene.add(city.object);
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(7000, 7000).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: night ? '#1c1a20' : '#6f665c', roughness: 1 }),
+  );
+  ground.position.y = ROOF.street - 0.5;
+  ground.frustumCulled = false;
+  scene.add(ground);
 
-  // Links und rechts vom Deckchen
-  addStack(table, shared, [-13.4, -8.6], evening ? ['#6b3f2a', '#d9b36a', '#7c2f45'] : ['#e58aa0', '#a9c27a', '#f0d48a'], 2.25); // prettier-ignore
-  contacts.push([-13.4, -8.6, 3.4, 0.8]);
-  const berries = [
-    [12.6, -9.4, -0.6, 3.6],
-    [15.6, -7.2, 2.2, 3.1],
-  ];
-  if (!evening) {
-    for (const [x, z, t, s] of berries) {
-      put(createStrawberry(shared, s), x, z, t);
-      contacts.push([x, z, 1.9, 0.8]);
+  const tower = createEiffelTower({ night: look.tower ?? 0 });
+  tower.object.position.set(TOWER[0], ROOF.street - 9, TOWER[1]);
+  tower.object.rotation.y = 0.5;
+  const basilica = createWhiteBasilica({ glow: look.glow ?? 0 });
+  basilica.position.set(HILL[0], ROOF.street + 54, HILL[1]);
+  basilica.rotation.y = -0.4;
+  const dome = createGoldenDome({ glow: look.glow ?? 0 });
+  dome.position.set(DOME[0], ROOF.street - 6, DOME[1]);
+  scene.add(tower.object, basilica, dome);
+  updates.push(tower.update);
+
+  // Kübel mit Buchs und Kästen mit Geranien an der Brüstung, hinten bleibt die Mitte frei für die Aussicht
+  const pots = new Batch(),
+    green = new Greenery(6),
+    blooms = new Flowers(5),
+    zinc = '#8d979c',
+    red = ['#d8322c', '#e8574a', '#f0e6ea', '#c8286a'];
+  for (const s of [-1, 1]) {
+    for (const [x, z, h] of [
+      [7.75, -16.2, 1.5],
+      [7.8, -12.4, 1.15],
+      [7.8, -4.2, 1.15],
+      [7.8, 4.4, 1.3],
+      [7.8, 9, 1.15],
+    ]) {
+      pots.box('zinc', 0.52, 0.5, 0.52, s * x, 0.25, z, zinc);
+      pots.box('zinc', 0.58, 0.05, 0.58, s * x, 0.5, z, '#a9b2b6');
+      pots.add('zinc', new THREE.CylinderGeometry(0.03, 0.04, h - 0.5, 7), s * x, h / 2 + 0.2, z, '#4a3626');
+      green.ball(s * x, h + 0.12, z, 0.36, { hue: 0.27, light: 0.15, density: 1.4 });
     }
-    table.add(createBlueberries(shared, [[11.2, -6.2, 0.92], [13.1, -5.4, 0.85], [12.9, -7, 0.9], [15.3, -10.6, 0.92],])); // prettier-ignore
+    for (const z of [-14.3, -8.3, 2.2, 6.7]) {
+      pots.box('zinc', 0.26, 0.26, 1.9, s * 7.86, 0.13, z, '#7f5a3c');
+      blooms.row(new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(s * 7.86, 0, z), 0, 0.36, 0, 1.8, red);
+    }
+    pots.box('zinc', 2.9, 0.26, 0.26, s * 5.7, 0.13, -16.36, '#7f5a3c');
+    blooms.row(new THREE.Matrix4(), s * 5.7, 0.36, -16.36, 2.8, red);
   }
-  const cubes = [
-    [-10.4, 0, -13.2, 0.4],
-    [-11.6, 0, -11.9, 1.1],
-    [-10.9, 1.27, -12.6, 0.1],
-    [9.2, 0, -14.6, 0.7],
-    [10.9, 0, -14.1, 0.2],
-  ];
-  table.add(createSugar(shared, cubes));
-  for (const [x, y, z] of cubes) if (!y) contacts.push([x, z, 1.4, 0.7]);
-  put(createKnife(17), 10.6, 1.5, 0.05);
-  put(createNewspaper(), -17.6, 5.5, 0.16);
-  contacts.push([10.6, 3, 1.1, 0.45, 8]);
-  table.add(createCrumbs([[-8, -17.6, 3.4, 34], [-13, -12.6, 2, 9], [9, -11, 3, 12], [-9.4, 4, 2, 10], [9, 9, 2, 8]].map((c) => [...c.slice(0, 3), Math.round(c[3] * (0.5 + 0.5 * quality.scatter))]))); // prettier-ignore
-  table.add(createContact(contacts));
-  if (look.wet) table.add(createDrops({ ...TABLE, free: (x, z) => (Math.abs(x) > MAT[0] + 0.5 || Math.abs(z) > MAT[1] + 0.8) && contacts.every(([X, Z, r]) => Math.hypot(x - X, z - Z) > r * 0.8) })); // prettier-ignore
+  scene.add(
+    pots.build({ zinc: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 }) }),
+    green.build(),
+    blooms.build(),
+  );
+  // Rauch über den Dächern
+  for (const [x, y, z] of [
+    [-17, 0.6, -29],
+    [22, 0.4, -58],
+    [-52, 0.2, -86],
+  ]) {
+    const s = createSmoke(new THREE.Vector3(x, y, z), { color: night ? '#5a5f78' : '#d8d0cc', count: 12, wind: 0.24 });
+    scene.add(s.object);
+    updates.push(s.update);
+  }
 
-  // Kerze am Abend: Sie flackert und wirft das warme Licht auf den Tisch
-  if (evening) {
-    const at = [-4.8, -28.6],
-      candle = createTableCandle(),
-      flame = createFlames([[at[0], candle.flame, at[1]]], { size: [1.9, 3.4], calm: 0.3 });
-    put(candle.object, ...at);
-    table.add(flame.object, createGlow([[at[0], candle.flame + 1, at[1]]], { size: 13, strength: 0.55, color: '#ff9c48' })); // prettier-ignore
-    updates.push(flame.update);
-    const lights = [
-      [at[0], 9, at[1] + 2, 900, '#ffb267'],
-      [2, 17, 23, 1250, '#ffd2a4'],
-    ].map(([x, y, z, power, color]) => {
-      const l = new THREE.PointLight(color, power, 90, 1.7);
+  // Lichterketten hinter dem Gegner und an den Seiten
+  const lamps = [];
+  for (const [from, to, sag] of [
+    [[-8.1, 4, -16.4], [8.1, 4, -16.4], 0.9],
+    [[-8.1, 4, -16.4], [-8.1, 3.6, 1], 0.8],
+    [[8.1, 4, -16.4], [8.1, 3.6, 1], 0.8],
+  ]) {
+    const f = createFestoon({ from, to, sag, gap: 0.7, size: 0.055, glow: night ? 1.1 : 0.5, strength: night ? 0.7 : 0.25 }); // prettier-ignore
+    scene.add(f.object);
+    updates.push((dt, t) => f.update(t));
+  }
+  const pole = new THREE.CylinderGeometry(0.035, 0.045, 1, 8).translate(0, 0.5, 0),
+    iron = new THREE.MeshStandardMaterial({ color: '#141a18', roughness: 0.5, metalness: 0.4 });
+  for (const [x, z, h] of [
+    [-8.1, -16.4, 4.1],
+    [8.1, -16.4, 4.1],
+    [-8.1, 1, 3.7],
+    [8.1, 1, 3.7],
+  ]) {
+    const p = new THREE.Mesh(pole, iron);
+    p.position.set(x, 0, z);
+    p.scale.y = h;
+    p.castShadow = true;
+    scene.add(p);
+    lamps.push([x, h, z]);
+  }
+  if (night) {
+    for (const [x, y, z, power] of [
+      [-6.5, 5, -12, 60],
+      [6.5, 5, -12, 60],
+      [0, 7.5, 9, 105],
+    ]) {
+      const l = new THREE.PointLight('#ffc88e', power, 40, 1.6);
       l.position.set(x, y, z);
       scene.add(l);
-      return { l, power };
-    });
-    updates.push((dt, t) => {
-      const k = 1 + 0.05 * Math.sin(t * 9.1) * Math.sin(t * 5.3) + 0.035 * Math.sin(t * 17.7);
-      for (const { l, power } of lights) l.intensity = power * k;
-    });
+    }
+    scene.add(createGlow([[TOWER[0], 160, TOWER[1]]], { size: 420, strength: 0.16, color: '#ffb060' }));
   }
 
-  const splash = createBursts(scene, { color: '#d9d2c4', glow: '#6a6256', count: 40 }),
+  const dust = createBursts(scene, { color: '#cfc7b8', glow: '#6a6256', count: 40 }),
     hit = new THREE.Vector3();
+  let spark = 0;
+  const self = {
+    bounds: { x: 6.7, z: ROOF.z - 0.9 },
+    ground: (x, z) => {
+      const ax = Math.abs(x),
+        az = Math.abs(z);
+      if (ax > ROOF.x || az > ROOF.z) return { y: ROOF.street, kind: 'water' };
+      return ax > X - 0.16 || az > Z - 0.16 ? { y: 1.15, kind: 'wall' } : { y: 0, kind: 'stone' };
+    },
+    onWater: (x, z) => dust.at(hit.set(x, ROOF.street, z), 1),
+    waterY: ROOF.street,
+    gone: 'tumble',
+    tower,
+    /** Bei der Siegesshow wird es dunkel (0..1), und der Turm geht an. */
+    dusk: (k) => {
+      tower.uniforms.uGold.value = Math.max(look.tower ?? 0, k);
+      self.sparkle = Math.max(self.sparkle, k);
+    },
+    /** So lange (Sekunden) soll der Turm noch funkeln. */
+    sparkle: 0,
+    lights: lamps,
+    keepInside: (p) => {
+      p.x = Math.max(-7.6, Math.min(7.6, p.x));
+      p.z = Math.max(-16, Math.min(26, p.z));
+      p.y = Math.max(0.6, Math.min(20, p.y));
+    },
+  };
   onUpdate((dt, time) => {
     for (const u of updates) u(dt, time);
-    splash.update(dt);
+    dust.update(dt);
+    self.sparkle -= dt;
+    // Abends funkelt der Turm von selbst immer wieder ein paar Sekunden
+    const own = look.tower && time % 38 > 26 ? 1 : 0;
+    spark = damp(spark, self.sparkle > 0 ? 1.6 : own, 2.5, dt);
+    tower.uniforms.uSpark.value = spark;
   });
-
-  const onTable = (x, z) => Math.hypot(x, z - TABLE.z) < TABLE.radius + 0.4;
-  return {
-    bounds: { x: 8.6, z: 15.2 },
-    ground: (x, z) => {
-      if (Math.abs(x) <= MAT[0] && Math.abs(z) <= MAT[1]) return { y: 0, kind: 'linen' };
-      if (!onTable(x, z)) return { y: FLOOR, kind: 'water' };
-      return { y: TABLE.y, kind: 'marble' };
-    },
-    onWater: (x, z) => splash.at(hit.set(x, FLOOR, z), 1),
-    waterY: FLOOR,
-    gone: 'tumble',
-    dusk: evening ? null : street.dusk,
-    table: TABLE,
-    street,
-    lights: evening ? [[-4.8, 7, -28.6]] : [],
-    keepInside: (p) => {
-      p.x = Math.max(-11, Math.min(11, p.x));
-      p.z = Math.max(-17, Math.min(24, p.z));
-      p.y = Math.max(EDGE, Math.min(22, p.y));
-    },
-    dispose: () => street.dispose(),
-  };
+  return self;
 }

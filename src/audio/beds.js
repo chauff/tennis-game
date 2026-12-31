@@ -261,13 +261,15 @@ export const BEDS = {
     }
     return c.noise({ dur: 18, f: 130, q: 3, vol: 0.5, attack: 0, fall: 0 });
   },
-  /** Caféterrasse am Morgen: Stimmen, die ineinanderfließen, und ferne Straße. Klingt groß und weich, denn hier unten ist alles riesig. */
-  terrace() {
-    const c = new Clip(19, 29).noise({ dur: 19, f: 150, type: 'low', vol: 0.7, attack: 0, fall: 0 });
-    for (let t = 0; t < 17; t += c.between(0.12, 0.34)) {
-      const f = c.between(84, 190),
-        o = c.between(0.25, 1);
-      c.voice({ at: t, dur: c.between(0.16, 0.42), f: curve(f, f * c.between(0.95, 1.25), f * 0.86), formants: [[c.between(300, 680), 4, 1], [c.between(850, 1700), 5, 0.5]], rough: 0.12, vol: 0.34 * o, attack: 0.05, fall: 0.8 }); // prettier-ignore
+  /** Hoch über einer großen Stadt: tiefes Rauschen aus den Straßen, Wind an den Schornsteinen, Tauben gurren auf den Dächern. */
+  rooftops() {
+    const c = new Clip(23, 29)
+      .noise({ dur: 23, f: 145, type: 'low', vol: 0.75, attack: 0, fall: 0 })
+      .noise({ dur: 23, f: 330, q: 0.8, vol: (q) => 0.12 + 0.1 * Math.sin(q * 12.566) ** 2, attack: 0, fall: 0 });
+    for (let t = 0.4; t < 20; t += c.between(1.6, 4.2)) {
+      const f = c.between(255, 330),
+        o = c.between(0.2, 0.6);
+      for (const [d, l, k] of [[0, 0.22, 1], [0.3, 0.55, 1.16], [0.95, 0.3, 0.95]]) c.voice({ at: t + d, dur: l, f: curve(f * k, f * k * 1.08, f * k * 0.92), formants: [[390, 5, 1], [760, 5, 0.25]], rough: 0.35, vol: 0.4 * o, attack: 0.06, fall: 0.6 }); // prettier-ignore
     }
     return c;
   },

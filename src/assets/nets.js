@@ -179,17 +179,6 @@ const POSTS = {
       [gores, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 })],
     ];
   },
-  /** Eine Kuchengabel, die mit den Zinken nach oben im Tisch steckt. */
-  gabel: () => {
-    const steel = mat('#d7dade', 0.18, 0.95),
-      flat = (points, thick = 0.026) => {
-        const s = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
-        return new THREE.ExtrudeGeometry(s, { depth: thick, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3, curveSegments: 8 }).translate(0, 0, -thick / 2); // prettier-ignore
-      };
-    const left = [[0.028, 0], [0.024, 0.55], [0.03, 0.78], [0.075, 0.92], [0.1, 1.02]], // prettier-ignore
-      tines = [-0.084, -0.028, 0.028, 0.084].map((x) => flat([[x - 0.016, 1.01], [x + 0.016, 1.01], [x + 0.012, 1.42], [x, 1.47], [x - 0.012, 1.42]])); // prettier-ignore
-    return [[flat([...left, ...left.map(([x, y]) => [-x, y]).reverse()]), steel], ...tines.map((g) => [g, steel])];
-  },
   /** Gusseisen und Messing, oben eine kleine Signallaterne. */
   signal: (shared, { side = 1 }) => {
     const iron = mat('#1d2430', 0.42, 0.4),
@@ -497,7 +486,7 @@ export const NETS = {
   edelweiss: { net: { wear: 0, cord: '#2a2018', ribbon: RIBBONS.edelweiss, band: '#a8231f', bandHeight: 0.095 }, post: ['timber', { color: '#7a5434', rope: '#a8231f' }] }, // prettier-ignore
   hafen: { net: { wear: 0.1, cord: '#1c2430', cell: 0.12, thick: 3, ribbon: RIBBONS.signals, band: '#f4f2ea', bandHeight: 0.105 }, post: ['harbour'] }, // prettier-ignore
   ballonfahrt: { net: { wear: 0.1, cord: '#5b4426', cell: 0.15, thick: 3.6, ribbon: RIBBONS.zacken, band: '#fbf3df', bandHeight: 0.1 }, post: ['ballon'] }, // prettier-ignore
-  bistro: { net: { wear: 0, cord: '#f3efe4', cell: 0.13, thick: 3, ribbon: RIBBONS.karo, band: '#fbf6ea', bandHeight: 0.11 }, post: ['gabel'] }, // prettier-ignore
+  bistro: { net: { wear: 0, cord: '#f3efe4', cell: 0.13, thick: 3, ribbon: RIBBONS.karo, band: '#fbf6ea', bandHeight: 0.095 }, post: ['iron'] }, // prettier-ignore
   gepaecknetz: { net: { wear: 0.1, mesh: 'diamond', cord: '#c9a35a', cell: 0.13, thick: 3.2, ribbon: RIBBONS.salon, band: '#16254a', bandHeight: 0.1 }, post: ['signal'] }, // prettier-ignore
   spitze: { net: { wear: 0, mesh: 'lace', cord: '#fffaf0', cell: 0.19, thick: 2.2, ribbon: RIBBONS.lunares, band: '#c81f2c', bandHeight: 0.095 }, post: ['brass'] }, // prettier-ignore
 };

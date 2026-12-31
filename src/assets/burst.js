@@ -16,6 +16,11 @@ export function createBursts(parent, { count = 220, color = '#f3f7fb', glow = '#
   for (let i = 0; i < count; i++) mesh.setMatrixAt(i, none);
   return {
     object: mesh,
+    /** Andere Farbe für die nächsten Wölkchen. */
+    tint(c) {
+      mesh.material.color.copy(c);
+      mesh.material.emissive.copy(c);
+    },
     at(p, size = 1) {
       for (let i = 0; i < 26 * size; i++) {
         const b = bits[(next = (next + 1) % count)],
