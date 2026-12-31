@@ -100,6 +100,8 @@ export function createClouds(a, towards = a.sunDir) {
     turn = Math.atan2(towards.x, -towards.z) / (2 * Math.PI),
     low = 1 - smoothstep(0.1, 0.26, towards.y);
 
+  // Zieht schlechtes Wetter auf, wird die Decke dichter
+  let more = 0;
   /** Wie dicht die Wolken vor der Sonne stehen, wenn der Zug `w` weit ist. */
   const coverAt = (w) => {
     let x = at[0] - w[0],
@@ -109,7 +111,8 @@ export function createClouds(a, towards = a.sunDir) {
     x += (tex(u, v, 0) - 0.5) * 0.25;
     y += (tex(u, v, 1) - 0.5) * 0.25;
     const n = tex(x * 0.16, y * 0.16, 0) * 0.56 + tex(x * 0.37 + 3 + w[2], y * 0.37 + 3 - w[2] * 0.7, 0) * 0.28 + 0.08;
-    let open = 1 - smoothstep(lo, lo + 0.17, n) * (1 - low * a.banks);
+    const from = lo - more;
+    let open = 1 - smoothstep(from, from + 0.17, n) * (1 - low * a.banks);
     if (a.banks && el < 0.26) for (const b of BANKS) open *= 1 - bankCover(b, turn, el, w, a.banks, kind);
     return 1 - open;
   };
@@ -149,6 +152,11 @@ export function createClouds(a, towards = a.sunDir) {
     light: 1,
     /** Wie weit die Sonne nach `t` Sekunden verdeckt ist, für Tests und Vorschau. */
     coverAfter: (t) => coverAt(after(from, t)),
+    /** Dichtere Wolken bei wechselndem Wetter, siehe changing.js. */
+    thicken(k) {
+      more = k;
+      uniforms.uDeck.value.x = lo - k;
+    },
     update(dt) {
       time += dt;
       const w = after(from, time);

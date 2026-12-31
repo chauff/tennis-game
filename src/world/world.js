@@ -3,6 +3,7 @@ import { makeShared, disposeTree } from '../core/materials.js';
 import { quality } from '../core/quality.js';
 import { useCourt } from './court.js';
 import { atmosphere } from './conditions.js';
+import { createChanging } from './changing.js';
 import { createClouds } from './clouds.js';
 import { createSky } from './sky.js';
 import { createPrecipitation } from './weather.js';
@@ -55,7 +56,8 @@ export function createWorld(location, conditions, renderer, sound) {
   sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
 
-  const updaters = [];
+  const changing = a.changing && createChanging(a, { scene, shared, clouds, sky }),
+    updaters = [];
   const place = location.build({
     scene,
     stage,
@@ -97,7 +99,8 @@ export function createWorld(location, conditions, renderer, sound) {
     update(dt, camera) {
       shared.uTime.value += dt;
       sky.update(dt, camera);
-      if (!place.night) sun.intensity = a.sunPower * clouds.light;
+      if (!place.night) sun.intensity = a.sunPower * clouds.light * (changing?.sun ?? 1);
+      changing?.update(dt, camera, sound);
       rain?.update(dt, camera);
       sound?.update(dt);
       for (const f of updaters) f(dt, shared.uTime.value, camera);

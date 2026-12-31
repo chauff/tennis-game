@@ -237,11 +237,13 @@ export class Sound {
       .map(([name, o]) => ({ name, ...(typeof o === 'number' ? { level: o } : o) }))
       .filter((o) => fits(o.when, a.time));
     this.breeze((spec.wind ?? 0) * (0.5 + a.wind), spec.tone);
+    if (a.changing?.some((p) => p.rain)) beds.push({ name: 'rain', level: 0, shower: true });
     for (const o of beds) {
       const b = this.buffer(o.name, () => bed(o.name));
       await new Promise((r) => setTimeout(r));
       if (mine !== this.visit) return;
-      this.lay(b, o);
+      const g = this.lay(b, o);
+      if (o.shower) this.shower = g;
     }
     for (const o of this.calls)
       for (let v = 0; v < VARIANTS; v++) {
@@ -260,7 +262,8 @@ export class Sound {
   }
   leave() {
     this.visit++;
-    this.wind = null;
+    this.wind = this.shower = null;
+    this.drizzle = 0;
     this.waiting = [];
     for (const n of this.nodes) n.stop();
     this.nodes = [];
@@ -295,6 +298,15 @@ export class Sound {
     end.connect(g).connect(this.out);
     s.start(0, Math.random() * buffer.duration);
     this.nodes.push(s);
+    return g;
+  }
+
+  /** Wetter, das im Spiel wechselt (`atmosphere.air`): Regen und Böen werden lauter und leiser. */
+  weather({ rain, gust }) {
+    if (!this.ctx) return;
+    if (this.shower && Math.abs(rain - this.drizzle) > 0.02)
+      this.shower.gain.setTargetAtTime((this.drizzle = rain) * 0.42, this.ctx.currentTime, 0.4);
+    this.gale(gust * 0.32);
   }
 
   /** Wind: Rauschen, das langsam an- und abschwillt. */

@@ -24,7 +24,9 @@ export function createTerrace(shared, { half, tiles, clay = '#b0563a', border = 
         float line = courtLines(p, w) * (1. - .28 * smoothstep(.48, .66, f.b + .3 * (g.r - .5))); tile = mix(tile, cLine, line);
         float lane = p.y / .66, seam = (smoothstep(.045 + w.y, .02, abs(fract(lane) - .5) * .66)) * (1. - smoothstep(.1, .4, px)); vec3 zinc = vec3(.39, .39, .385) * (.8 + .2 * fract(sin(floor(lane) * 91.7) * 437.5) + .35 * (n.r - .35) + .2 * (f.g - .5)); zinc = mix(zinc, vec3(.22, .21, .2), smoothstep(.55, .72, texture2D(uNoise, vec2(p.x * .06, p.y * .8)).g) * .45); zinc *= 1. + .25 * seam;
         col = mix(tile, zinc, out1); float puddle = smoothstep(.5, .62, n.b * .7 + f.r * .3) * uWet; col *= 1. - .42 * uWet; rough = mix(mix(.72, .5, out1), .3, uWet * .7); rough = mix(rough, .04, puddle);
-        bump = mix(-joint * .006 * (1. - far) + g.r * .002, seam * .03, out1) * (1. - puddle);`,
+        // Schnee auf dem Zink und an den Rändern des Platzes, gespielt wird auf gefegten Fliesen
+        float drift = uSnow * smoothstep(-.9, .5, max(ed.x, ed.y) + 1.1 * (n.r - .42) + .5 * (f.g - .5)); drift *= .93; col = mix(col, vec3(.8, .85, .93) * (.9 + .14 * f.r), drift * (1. - .75 * line * (1. - out1))); rough = mix(rough, .88, drift);
+        bump = mix(-joint * .006 * (1. - far) + g.r * .002, seam * .03 * (1. - smoothstep(.008, .03, px)), out1) * (1. - puddle);`,
     }),
     deck = new THREE.Mesh(new THREE.BoxGeometry(half[0] * 2, 0.5, half[1] * 2), mat);
   deck.position.y = -0.25;
