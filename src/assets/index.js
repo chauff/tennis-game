@@ -5,6 +5,10 @@ import { createMonkAngler } from './quirks/monk-angler.js';
 import { createHandcarChase } from './quirks/handcar.js';
 import { createVampire } from './quirks/vampire.js';
 import { createCafeGuests } from './cafe-guests.js';
+import { createDance } from './lakeland/dance.js';
+import { createPyre } from './lakeland/pyre.js';
+import { createCarryRace } from './quirks/carry-race.js';
+import { createRaftBand } from './quirks/raft-band.js';
 import { createBaker, createDogWalker, createPipeSmoker } from './rooftops/regulars.js';
 import { createLaundry } from './laundry.js';
 import { createCatBurglar } from './quirks/cat-burglar.js';
@@ -102,6 +106,10 @@ import { createBullBoat } from './quirks/bull-boat.js';
 export const LIFE = {
   'cafe-guests': createCafeGuests,
   painter: createPainter,
+  dance: createDance,
+  pyre: createPyre,
+  'carry-race': createCarryRace,
+  'raft-band': createRaftBand,
   baker: createBaker,
   'dog-walker': createDogWalker,
   'pipe-smoker': createPipeSmoker,

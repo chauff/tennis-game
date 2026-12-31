@@ -138,6 +138,17 @@ export const EMBLEMS = {
       line(GOLD, 4, 'M28 90L20 99');
     });
   },
+  /** Birke am See mit Mitternachtssonne */
+  saimaa({ line, fill, both }) {
+    fill(GOLD, 'M64 30A15 15 0 1 1 63.9 30Z');
+    line(WHITE, 6, 'M30 96Q28 60 34 20');
+    both(() => line(BLUE, 4.4, 'M50 72Q58 66 66 72T82 72'));
+    both(() => line(BLUE, 4.4, 'M50 85Q62 79 72 85T92 85'));
+    line(GREEN, 5, 'M33 26Q18 32 16 48');
+    line(GREEN, 5, 'M32 34Q46 38 48 54');
+    line(GREEN, 5, 'M32 46Q20 52 18 66');
+    line(GREEN, 5, 'M34 20Q40 12 48 16');
+  },
   /** Eiffelturm */
   paris({ line, fill, both }) {
     both(() => line(GOLD, 4.4, 'M50 6Q47 48 16 97'));

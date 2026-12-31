@@ -43,6 +43,19 @@ const GROUNDS = {
       s.burst(3300, 0.6, 0.05, 0.12 * p, 'bandpass', 2100, 0.012);
     },
   },
+  /** Alter Tanzboden aus Kiefer: warm und hohl wie eine große Trommel, die Schritte klopfen. */
+  dancefloor: {
+    bounce(s, p) {
+      s.tone(142 * jitter(0.03), 98, 0.2, 0.75 * p);
+      s.tone(287 * jitter(0.03), 262, 0.1, 0.32 * p);
+      s.burst(980, 1.1, 0.02, 0.5 * p, 'bandpass', 560, 0.001);
+    },
+    step(s, p) {
+      s.tone(118 * jitter(0.09), 84, 0.11, 0.7 * p);
+      s.burst(1300 * jitter(0.1), 1.4, 0.018, 0.32 * p, 'bandpass', 800, 0.001);
+      if (Math.random() < 0.08) for (let i = 0; i < 4; i++) s.burst(620 + i * 40, 12, 0.03, 0.3 * p, 'bandpass', 660 + i * 40, 0.004, 0.05 + i * 0.024); // prettier-ignore
+    },
+  },
   /** Teakdielen auf einem fahrenden Waggon: trockenes Holz, darunter dröhnt das Eisen. */
   wagon: {
     bounce(s, p) {
@@ -375,6 +388,14 @@ export const EFFECTS = {
       s.tone(f, f * 0.996, 0.12 + Math.random() * 0.25, 0.075 * p, 'sine', Math.random() * 0.16);
     }
     grains(s, 7, { f: [3200, 7200], dur: 0.03, over: 0.3, vol: 0.5 * p, q: 5, from: 0.03 });
+  },
+  /** Holz schlägt auf Holz: trocken und hell wie ein Klangstab. */
+  knock(s, p) {
+    const f = 620 * jitter(0.16);
+    s.burst(2600, 1.2, 0.012, 0.55 * p, 'bandpass', 1700, 0.0008);
+    s.tone(f, f * 0.985, 0.09, 0.6 * p, 'sine');
+    s.tone(f * 2.76, f * 2.7, 0.04, 0.2 * p, 'sine');
+    s.tone(190, 150, 0.06, 0.3 * p);
   },
   /** Ein nasser Ball klatscht auf gespannte Leinwand: dumpfe Trommel, dann spritzt Farbe. */
   paint(s, p) {

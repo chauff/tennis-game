@@ -261,6 +261,28 @@ export const BEDS = {
     }
     return c.noise({ dur: 18, f: 130, q: 3, vol: 0.5, attack: 0, fall: 0 });
   },
+  /** Mittsommernacht am See: Wasser schwappt leise unter den Steg, in den Birken singt eine Drossel. */
+  midsummer() {
+    const c = new Clip(24, 31).noise({ dur: 24, f: 420, q: 0.5, vol: 0.1, attack: 0, fall: 0 });
+    for (let t = 0.3; t < 22; t += c.between(1.1, 2.3)) c.noise({ at: t, dur: 0.7, f: curve(c.between(300, 480), 760, 260), q: 1.3, vol: c.between(0.2, 0.5), attack: 0.12, fall: 1.4 }); // prettier-ignore
+    for (let t = 1; t < 21; t += c.between(2.6, 4.6)) {
+      const n = Math.round(c.between(3, 6));
+      for (let i = 0, u = t; i < n; i++) {
+        const f = c.between(2100, 3600);
+        c.tone({ at: u, dur: 0.16, f: curve(f, f * c.between(0.85, 1.25), f * 0.95), over: [0.12], vol: 0.16, attack: 0.02, fall: 0.8 }); // prettier-ignore
+        u += c.between(0.17, 0.3);
+      }
+    }
+    return c;
+  },
+  /** Herbstmorgen am See: ferner Specht, leises Plätschern, raschelndes Birkenlaub, das Feuer im Saunaofen knackt. */
+  lakemorning() {
+    const c = new Clip(26, 47).noise({ dur: 26, f: 5200, q: 0.4, vol: 0.05, attack: 0, fall: 0 });
+    for (let t = 0.4; t < 23; t += c.between(1.6, 3.4)) c.noise({ at: t, dur: 1.4, f: curve(3200, 6400, 3600), q: 0.7, vol: c.between(0.1, 0.24), attack: 0.5, fall: 1 }); // prettier-ignore
+    for (let t = 0.9; t < 24; t += c.between(1.4, 3)) c.noise({ at: t, dur: 0.5, f: curve(520, 880, 340), q: 1.6, vol: c.between(0.2, 0.42), attack: 0.08, fall: 1.4 }); // prettier-ignore
+    for (const t of [5.5, 14.2, 20.1]) for (let i = 0; i < 15; i++) c.noise({ at: t + i * 0.052, dur: 0.03, f: 1150, q: 6, vol: 0.34 * (1 - i / 22), attack: 0.002, fall: 2 }); // prettier-ignore
+    return c;
+  },
   /** Hoch über einer großen Stadt: tiefes Rauschen aus den Straßen, Wind an den Schornsteinen, Tauben gurren auf den Dächern. */
   rooftops() {
     const c = new Clip(23, 29)

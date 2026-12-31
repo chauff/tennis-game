@@ -601,6 +601,33 @@ export const CALLS = {
     });
     return c.noise({ at: t + 0.35, dur: 0.05, f: 2600, q: 0.7, vol: 0.4, attack: 0.001 });
   },
+  /** Kraniche ziehen vorbei: trompetende Rufe, mehrere durcheinander. */
+  cranes(v) {
+    const c = new Clip(4.2, 660 + v);
+    for (let t = 0.1; t < 3.3; t += c.between(0.22, 0.6)) {
+      const f = c.between(760, 1080),
+        n = c.between(0, 1) < 0.5 ? 1 : 2;
+      for (let i = 0; i < n; i++) c.tone({ at: t + i * 0.17, dur: 0.2, f: curve(f * 0.86, f, f * 0.93), over: [0.7, 0.5, 0.35, 0.2], vol: c.between(0.2, 0.55), attack: 0.03, fall: 0.8 }); // prettier-ignore
+    }
+    return c;
+  },
+  /** Kuckuck am anderen Ufer. */
+  cuckoo(v) {
+    const c = new Clip(3.9 + v * 1.1, 640 + v);
+    for (let i = 0; i < 3 + v; i++) {
+      c.tone({
+        at: 0.05 + i * 1.12,
+        dur: 0.17,
+        f: curve(668, 690, 660),
+        over: [0.1, 0.04],
+        vol: 0.7,
+        attack: 0.02,
+        fall: 0.6,
+      });
+      c.tone({ at: 0.36 + i * 1.12, dur: 0.3, f: curve(548, 552, 536), over: [0.1, 0.03], vol: 0.75, attack: 0.03, fall: 0.8 }); // prettier-ignore
+    }
+    return c;
+  },
   /** Ruder, die eintauchen, durchziehen und abtropfen. */
   oars(v) {
     const c = new Clip(5.6, 460 + v);
