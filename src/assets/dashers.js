@@ -78,7 +78,7 @@ function umbrella(color) {
   return g;
 }
 /** Aufgeschlagene Zeitung, in der Mitte geknickt. */
-function newspaper() {
+export function newspaper() {
   const c = document.createElement('canvas');
   c.width = 128;
   c.height = 96;

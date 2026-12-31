@@ -82,6 +82,9 @@ export function atmosphere(location, { time = 'tag', weather = 'klar' } = {}) {
     // Wo es ohnehin neblig ist, darf das Wetter die Sicht nicht ganz nehmen
     fogDensity: Math.min(fog * w.fog, Math.max(fog, 0.012)),
   };
+  // Wetter, das im Spiel wechselt, siehe src/world/changing.js. `air`: wie es gerade ist
+  a.changing = location.atmosphere?.changing ?? null;
+  a.air = { rain: a.rain, snow: a.snow, gloom: 0, gust: Math.min(1, a.wind), mist: 0, bow: 0 };
   // Farbstimmung der Nachbearbeitung, siehe src/core/post.js
   a.grade = { ...location.atmosphere?.grade, ...location.atmosphere?.[time]?.grade };
   if ((weather === 'klar' || location.second?.atmosphere?.cover) && location.atmosphere?.cover != null)

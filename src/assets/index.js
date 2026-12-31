@@ -9,9 +9,11 @@ import { createDance } from './lakeland/dance.js';
 import { createPyre } from './lakeland/pyre.js';
 import { createCarryRace } from './quirks/carry-race.js';
 import { createRaftBand } from './quirks/raft-band.js';
+import { createBaker, createDogWalker, createPipeSmoker } from './rooftops/regulars.js';
+import { createLaundry } from './laundry.js';
+import { createCatBurglar } from './quirks/cat-burglar.js';
 import { createPainter } from './rooftops/painter.js';
 import { createSweeps } from './quirks/sweeps.js';
-import { createTowerDance } from './quirks/tower-dance.js';
 import { createPassingTrain } from './railway/passing-train.js';
 import { createBalloonFleet } from './sky/balloon.js';
 import { createBells } from './bells.js';
@@ -108,8 +110,12 @@ export const LIFE = {
   pyre: createPyre,
   'carry-race': createCarryRace,
   'raft-band': createRaftBand,
+  baker: createBaker,
+  'dog-walker': createDogWalker,
+  'pipe-smoker': createPipeSmoker,
+  laundry: createLaundry,
+  'cat-burglar': createCatBurglar,
   sweeps: createSweeps,
-  'tower-dance': createTowerDance,
   'balloon-fleet': createBalloonFleet,
   anglers: createAnglers,
   bells: createBells,

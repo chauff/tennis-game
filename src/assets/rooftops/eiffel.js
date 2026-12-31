@@ -9,7 +9,7 @@ const thick = (y) => (y < 57 ? 25 - (y / 57) * 9 : y < 115 ? 16 - ((y - 57) / 58
 
 /**
  * Der Eiffelturm aus Trägern und Kreuzstreben, 330 Meter hoch, Fuß bei y = 0. `night`: angestrahlt, zur vollen Stunde funkelt er.
- * `uniforms.uSpark` (0..1) stellt das Funkeln, `uniforms.uBow` biegt ihn: x als Welle, y als Neigung.
+ * `uniforms.uSpark` (0..1) stellt das Funkeln.
  */
 export function createEiffelTower({ night = 0, color = '#5d4938' } = {}) {
   const b = new Batch(),
@@ -88,14 +88,13 @@ export function createEiffelTower({ night = 0, color = '#5d4938' } = {}) {
       uGold: { value: night },
       uSpark: { value: 0 },
       uTime: { value: 0 },
-      uBow: { value: new THREE.Vector2() },
     },
     mat = new THREE.MeshStandardMaterial({ color, roughness: 0.8 });
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform vec2 uBow;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; { float k = position.y / 330.; transformed.x += (uBow.x * sin(k * 3.6) + uBow.y * k * k) * 60.; transformed.y -= (uBow.x * uBow.x + uBow.y * uBow.y) * k * 18.; }'); // prettier-ignore
+      .replace('#include <common>', '#include <common>\nvarying vec3 vAt;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;'); // prettier-ignore
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vAt; uniform float uGold, uSpark, uTime;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
