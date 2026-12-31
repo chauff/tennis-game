@@ -233,10 +233,14 @@ export function careful(on) {
   if (on) apply('niedrig');
   else if (quality.found) apply(quality.auto ? quality.found : (quality.fixed ?? quality.level));
 }
-/** Eine Stufe tiefer, wenn das Gerät trotz kleinerem Bild nicht mitkommt. */
-export function demote() {
+/** Eine Stufe tiefer, wenn das Gerät trotz kleinerem Bild nicht mitkommt. `force`: auch gegen die Wahl des Spielers, weil die Grafikkarte aufgegeben hat. */
+export function demote(force = false) {
   const i = ORDER.indexOf(quality.level);
-  if (!quality.auto || i <= 0) return false;
+  if (i <= 0 || (!quality.auto && !force)) return false;
+  if (!quality.auto) {
+    setLevel(ORDER[i - 1]);
+    return true;
+  }
   quality.found = ORDER[i - 1];
   apply(quality.found);
   write(quality.storage, { gpu: quality.gpu, learned: quality.found });

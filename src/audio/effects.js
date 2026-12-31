@@ -371,14 +371,16 @@ export const EFFECTS = {
     s.tone(300, 720, 0.13, 0.18);
     s.tone(420, 900, 0.09, 0.1, 'sine', 0.13);
   },
-  /** Verschwindet in einer Wolke: nur ein weicher Hauch. */
-  /** Ein Koffer bekommt einen Schlag ab oder plumpst hin: Leder, hohl, mit Inhalt. */
-  thud(s, p = 1) {
-    s.burst(620, 0.9, 0.05, 0.55 * p, 'lowpass');
-    s.tone(118 * jitter(0.12), 70, 0.13, 0.7 * p);
-    s.tone(263 * jitter(0.1), 190, 0.05, 0.22 * p, 'triangle');
-    s.burst(2100, 2.4, 0.035, 0.1 * p, 'bandpass', 1500, 0.03);
+  /** Gläser gehen zu Bruch: ein harter Knacks, dann springen Scherben. */
+  shatter(s, p) {
+    s.burst(3800 * jitter(0.1), 0.8, 0.05, 0.8 * p, 'highpass', 2600, 0.001);
+    for (let i = 0; i < 6; i++) {
+      const f = 2400 + Math.random() * 3600;
+      s.tone(f, f * 0.996, 0.12 + Math.random() * 0.25, 0.075 * p, 'sine', Math.random() * 0.16);
+    }
+    grains(s, 7, { f: [3200, 7200], dur: 0.03, over: 0.3, vol: 0.5 * p, q: 5, from: 0.03 });
   },
+  /** Verschwindet in einer Wolke: nur ein weicher Hauch. */
   poof(s) {
     s.burst(520, 0.5, 0.5, 0.42, 'lowpass', 180, 0.06);
     s.burst(2400, 0.4, 0.42, 0.1, 'bandpass', 900, 0.08);

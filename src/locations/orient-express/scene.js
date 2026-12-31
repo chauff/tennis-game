@@ -3,7 +3,7 @@ import { surfaceMaterial } from '../../core/materials.js';
 import { damp, rng, smoothstep } from '../../core/noise.js';
 import { createRolling } from '../../world/rolling.js';
 import { createRidges } from '../../world/ridges.js';
-import { createForest } from '../../world/forest.js';
+import { createForest, passForest } from '../../world/forest.js';
 import { createThemedNet } from '../../assets/nets.js';
 import { createGlow } from '../../assets/glow.js';
 import { createBursts } from '../../assets/burst.js';
@@ -160,8 +160,9 @@ export function buildOrientExpress({ scene, stage, shared, renderer, atmosphere:
     if (Math.abs(z - river(x)) > 13) (r() < 0.6 ? green : gold).push({ kind: r() < 0.7 ? 'fichte' : 'laub', x, y: floor(x, z) - 0.4, z, h: 9 + r() * 9 }); // prettier-ignore
   }
   const far = (t) => Math.abs(t.x) * 2.1;
-  way.add(createForest(land, gold, { renderer, tint: look.leaves, far }));
-  way.add(createForest(land, green, { renderer, tint: look.needles, far }));
+  way.add(createForest(land, gold, { renderer, tint: look.leaves, far, passing: true }));
+  way.add(createForest(land, green, { renderer, tint: look.needles, far, passing: true }));
+  const woods = way.group.children.map((half) => [half, passForest(half)]);
 
   // Der Zug: Salonwagen vorn, dahinter schieben zwei Loks, jede mit ihren Schlafwagen
   const wagon = createWagon(shared, look.wagon);
@@ -207,6 +208,7 @@ export function buildOrientExpress({ scene, stage, shared, renderer, atmosphere:
     joltIn = 1;
   onUpdate((dt, time) => {
     way.update(dt, time);
+    for (const [half, pass] of woods) pass(half.position.z);
     const from = way.at(LINE.tunnel[0]),
       to = from + LINE.tunnel[1] - LINE.tunnel[0];
     dark = smoothstep(26, -4, from) * smoothstep(-8, 20, to);
@@ -225,7 +227,7 @@ export function buildOrientExpress({ scene, stage, shared, renderer, atmosphere:
     if ((joltIn -= dt) < 0) joltIn = 25 / way.speed;
     const jolt = Math.exp(-(25 / way.speed - joltIn) * 9) * Math.sin((25 / way.speed - joltIn) * 34);
     stage.position.y = 0.006 * jolt + 0.006 * Math.sin(time * 5.3);
-    stage.rotation.set(0.0005 * jolt, 0, lean * 0.009 + 0.0012 * Math.sin(time * 2.7));
+    stage.rotation.set(0.0004 * jolt, 0, lean * 0.006 + 0.0008 * Math.sin(time * 2.7));
   });
 
   return {

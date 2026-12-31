@@ -1,9 +1,9 @@
 /** Größe der Ortsnamen, Radius der Ortsmarken und des Balls darin in Karteneinheiten. */
-export const NAME = 50,
-  DOT = 36,
-  BALL = 18,
+export const NAME = 38,
+  DOT = 30,
+  BALL = 15,
   /** Zeilenabstand, wenn ein langer Name auf zwei Zeilen steht. */
-  LINE = 42;
+  LINE = 33;
 
 /**
  * Setzt den Namen neben die Ortsmarke. `side`: right, left, above oder below, `nudge`: feine Verschiebung [x, y].

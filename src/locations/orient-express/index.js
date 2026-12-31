@@ -19,7 +19,6 @@ export default {
   country: 'Rumänien',
   lonLat: [25.2, 45.5],
   mapSide: 'above',
-  mapName: ['Orient-', 'Express'],
   intro:
     'Dein Platz ist ein offener Salonwagen im Orient-Express. Zwei Dampfloks schieben ihn durch die herbstlichen Karpaten, über Brücken und durch den Tunnel.',
 
@@ -63,7 +62,7 @@ export default {
   },
 
   minigame: {
-    id: 'koffer',
+    id: 'champagner',
     operator: {
       jacket: { color: '#16254a', collar: '#16254a', button: '#d3a549' },
       kepi: { color: '#16254a', band: '#8e1f1a', badge: '#d3a549' },
@@ -74,8 +73,8 @@ export default {
       hair: '#6b4a34',
       skin: '#e0b492',
     },
-    goal: 8,
-    seconds: 50,
+    goal: 55,
+    seconds: 45,
     interval: 2.5,
     look: { cloth: '#0f4a3a' },
   },
@@ -85,7 +84,7 @@ export default {
     label: 'Geisterstunde in Transsilvanien',
     time: 'nacht',
     ball: { color: YELLOW },
-    minigame: { goal: 10, seconds: 50 },
+    minigame: { goal: 68, seconds: 45, pace: 1.35 },
     atmosphere: {
       azimuth: 24,
       cover: 0.3,

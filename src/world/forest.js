@@ -136,6 +136,7 @@ function grown(shared, kind, trees, tint) {
       mesh.castShadow = true;
       mesh.receiveShadow = !leafy;
       mesh.frustumCulled = false;
+      mesh.userData.stands = list.map((t) => t.z);
       group.add(mesh);
     }
   }
@@ -145,12 +146,12 @@ function grown(shared, kind, trees, tint) {
 /**
  * Wald oder einzelne Bäume. `trees`: Liste aus { kind, x, y, z, h }, Arten in `assets/trees/species.js`.
  * `tint` färbt alle Kronen, `keep`: auch auf schwachen Geräten nie lichten. Nahe Bäume sind echt, ferne sind Bilder von ihnen,
- * `far` sagt, wie weit weg einer steht.
+ * `far` sagt, wie weit weg einer steht. `passing`: Der Wald fährt vorbei, dann werden Bäume erst in der Nähe echt, siehe `passForest`.
  */
 export function createForest(
   shared,
   trees,
-  { renderer, tint = '#ffffff', keep = false, far = (t) => Math.hypot(t.x, t.z) } = {},
+  { renderer, tint = '#ffffff', keep = false, far = (t) => Math.hypot(t.x, t.z), passing = false } = {},
 ) {
   // Nahe Bäume bleiben immer stehen, ferne werden auf schwächeren Geräten gelichtet
   if (quality.trees < 1 && !keep)
@@ -164,15 +165,59 @@ export function createForest(
         .filter((t) => far(t) < NEAR)
         .sort((a, b) => far(a) - far(b))
         .slice(0, Math.round(MOST * quality.trees)),
-      rest = list.filter((t) => !near.includes(t));
+      rest = passing ? list : list.filter((t) => !near.includes(t));
     if (near.length) group.add(grown(shared, kind, near, shade));
     // Große Wälder bekommen zwei verschiedene Bäume je Art
     const kinds = rest.length > 30 && quality.trees > 0.5 ? 2 : 1;
     for (let k = 0; k < kinds; k++) {
       const part = rest.filter((_, i) => i % kinds === k);
-      if (part.length) group.add(pictures(shared, renderer, kind, part, shade, 7 + k * 31));
+      if (!part.length) continue;
+      const mesh = pictures(shared, renderer, kind, part, shade, 7 + k * 31);
+      // Diese Bäume gibt es doppelt: als Bild und echt
+      if (passing) mesh.userData.twins = part.flatMap((t, i) => (near.includes(t) ? [[i, t.z]] : []));
+      group.add(mesh);
     }
   }
   return group;
+}
+/**
+ * Zeichnet in einem vorbeifahrenden Wald (`passing`) nur die Bäume als echte, die gerade nah am Platz sind. Alle anderen sind Bilder, sonst
+ * zeichnet die Grafikkarte Äste und Blätter von Bäumen, die Hunderte Meter weit weg oder hinter der Kamera stehen.
+ * `root`: der Teil der Strecke, in dem der Wald steckt. Liefert eine Funktion, die jedes Bild mit der Lage dieses Teils aufgerufen wird.
+ */
+export function passForest(root, [from, to] = [-62, 46]) {
+  const real = [],
+    twins = [],
+    none = new THREE.Matrix4().makeScale(0, 0, 0);
+  root.traverse((o) => {
+    if (!o.isInstancedMesh) return;
+    const { stands, twins: t } = o.userData,
+      all = () => ({ o, m: o.instanceMatrix.array.slice(), c: o.instanceColor.array.slice(), was: null });
+    if (stands) real.push({ ...all(), stands });
+    if (t?.length) twins.push({ ...all(), t });
+  });
+  const near = (z) => z > from && z < to;
+  return (at) => {
+    for (const r of real) {
+      const on = r.stands.flatMap((z, i) => (near(at + z) ? [i] : [])),
+        now = on.join();
+      if (now === r.was) continue;
+      r.was = now;
+      on.forEach((i, k) => {
+        r.o.instanceMatrix.array.set(r.m.subarray(i * 16, i * 16 + 16), k * 16);
+        r.o.instanceColor.array.set(r.c.subarray(i * 3, i * 3 + 3), k * 3);
+      });
+      r.o.count = on.length;
+      r.o.visible = on.length > 0;
+      r.o.instanceMatrix.needsUpdate = r.o.instanceColor.needsUpdate = true;
+    }
+    for (const r of twins) {
+      const now = r.t.map(([, z]) => +near(at + z)).join('');
+      if (now === r.was) continue;
+      r.was = now;
+      r.t.forEach(([i, z]) => r.o.instanceMatrix.array.set(near(at + z) ? none.elements : r.m.subarray(i * 16, i * 16 + 16), i * 16)); // prettier-ignore
+      r.o.instanceMatrix.needsUpdate = true;
+    }
+  };
 }
 const kindOf = (t) => (t.h < 3.6 && !t.kind.endsWith('fichte') && t.kind !== 'kahl' ? 'busch' : t.kind);

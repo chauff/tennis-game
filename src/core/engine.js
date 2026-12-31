@@ -35,7 +35,7 @@ export class Engine {
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       this.lost = true;
-      demote();
+      demote(true);
       this.onLost?.();
     });
     canvas.addEventListener('webglcontextrestored', () => {
