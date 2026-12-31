@@ -1,8 +1,9 @@
 import { ballTexture } from '../assets/tennis-ball.js';
 import { createBunting } from '../assets/bunting.js';
+import { createCafeGuests } from '../assets/cafe-guests.js';
 import * as THREE from 'three';
 import { MAP } from '../campaign/projection.js';
-import { rng, fbm, clamp, damp } from '../core/noise.js';
+import { rng, fbm } from '../core/noise.js';
 import { quality } from '../core/quality.js';
 import { canvasTexture } from '../core/materials.js';
 import { Figure } from '../tennis/figure.js';
@@ -97,14 +98,6 @@ const box = (w, h, d, uv = 0.2) => {
   }
   return g;
 };
-
-/** Dreht den Kopf eines Zuschauers weich zum Ball, so weit ein Hals das mitmacht. */
-const gaze = new THREE.Vector3();
-function watch(figure, ball, dt) {
-  figure.root.worldToLocal(gaze.copy(ball.position));
-  figure.glance = damp(figure.glance ?? 0, clamp(Math.atan2(-gaze.x, -gaze.z), -1.25, 1.25), 9, dt);
-  figure.update(dt);
-}
 
 /** Der Innenhof mit dem Wandbild. `mural` ist die Leinwand, auf die die Karte gemalt wird. */
 export function createCourtyard(playerLook, opponentLook) {
@@ -334,24 +327,14 @@ export function createCourtyard(playerLook, opponentLook) {
     f.root.rotation.y = turn * 1.25;
     scene.add(f.root);
   }
-  const crowd = [
-    [{ shirt: '#e0a13a', bottom: '#5a2f52', skin: '#8a5638', hair: '#1d1014' }, -2.3, 2.1, 2.6, 'annoyed'],
-    [{ shirt: '#2f9a94', bottom: '#e9d7b4', skin: '#d9a684', hair: '#6b3a22', long: true }, -1.55, 2.2, 3.5, 'clap'],
-    [{ shirt: '#c9384f', bottom: '#2f3560', skin: '#c08560', hair: '#2a1622' }, 1.9, 2.1, 3.3, 'annoyed'],
-  ];
-  const people = crowd.map(([look, x, z, turn, mood]) => {
-    const f = new Figure(look);
-    f.racket.removeFromParent();
-    f.idle = x * 3;
-    f.feel(mood);
-    inkFigure(f.root, line);
-    f.root.position.set(x, 0, z);
-    f.root.rotation.y = turn;
-    scene.add(f.root);
-    f.root.updateMatrixWorld();
-    for (let i = 0; i < 30; i++) f.update(0.03);
-    return f;
-  });
+  // Hinter dem Zaun sitzen zwei am Bistrotisch, unterhalten sich und trinken etwas. Nur ab und zu schauen sie auf den Platz
+  const talk = { ground: () => ({ y: 0 }), focus: null },
+    cafe = createCafeGuests({ tables: [[0, 0]], from: 1 }, { place: talk }),
+    court = new THREE.Vector3(-3, 1, 0);
+  inkFigure(cafe.object, line);
+  cafe.object.position.set(-1.9, 0, 2.1);
+  cafe.object.rotation.y = Math.PI / 2;
+  scene.add(cafe.object);
   const ball = mesh(new THREE.SphereGeometry(0.055, 16, 12), toon({ map: ballTexture('#e2f23c', { fuzz: 0 }) }));
   ball.add(new THREE.Mesh(ball.geometry, inkLine(0.014)));
   const hits = [P, Q].map((f) => {
@@ -395,7 +378,8 @@ export function createCourtyard(playerLook, opponentLook) {
         ball.position.y = 0.06 + q * (to.world.y - 0.06) + 0.35 * 4 * q * (1 - q);
       }
       ball.position.y = Math.max(0.06, ball.position.y);
-      for (const p of people) watch(p, ball, dt);
+      talk.focus = time % 17 > 13 ? court : null;
+      cafe.update(dt, time);
       P.update(dt);
       Q.update(dt);
     },

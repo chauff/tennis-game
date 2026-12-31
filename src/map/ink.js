@@ -33,11 +33,20 @@ export function inkFigure(root, line = inkLine()) {
     if (!seen.has(m))
       seen.set(
         m,
-        toon({ color: m.color, map: m.map, side: m.side, transparent: m.transparent, depthWrite: m.depthWrite, alphaTest: m.alphaTest, vertexColors: m.vertexColors }), // prettier-ignore
+        toon({ color: m.color, map: m.map, side: m.side, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, alphaTest: m.alphaTest, vertexColors: m.vertexColors }), // prettier-ignore
       );
     o.material = seen.get(m);
     if (m.transparent || m.alphaTest) continue;
-    const hull = o.isSkinnedMesh ? o.clone(false) : new THREE.Mesh(o.geometry);
+    const hull = o.isSkinnedMesh
+      ? o.clone(false)
+      : o.isInstancedMesh
+        ? new THREE.InstancedMesh(o.geometry, line, o.count)
+        : new THREE.Mesh(o.geometry);
+    // Arme und Beine mehrerer Leute stecken in einem Netz: Die Linie folgt denselben Lagen
+    if (o.isInstancedMesh) {
+      hull.instanceMatrix = o.instanceMatrix;
+      hull.frustumCulled = false;
+    }
     hull.material = line;
     hull.castShadow = false;
     hull.raycast = () => {};
