@@ -2,6 +2,9 @@ import { createAnglers } from './anglers.js';
 import { createSails } from './boats.js';
 import { createCloudWhale } from './quirks/cloud-whale.js';
 import { createMonkAngler } from './quirks/monk-angler.js';
+import { createHandcarChase } from './quirks/handcar.js';
+import { createVampire } from './quirks/vampire.js';
+import { createPassingTrain } from './railway/passing-train.js';
 import { createBalloonFleet } from './sky/balloon.js';
 import { createBells } from './bells.js';
 import { createBirdfeeder } from './birdfeeder.js';
@@ -176,6 +179,9 @@ export const LIFE = {
   'vacuum-witch': createVacuumWitch,
   'sneaky-tree': createSneakyTree,
   'bull-boat': createBullBoat,
+  'handcar-chase': createHandcarChase,
+  vampire: createVampire,
+  'passing-train': createPassingTrain,
   'monk-angler': createMonkAngler,
   'cloud-whale': createCloudWhale,
 };

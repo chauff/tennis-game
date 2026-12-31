@@ -144,10 +144,14 @@ function grown(shared, kind, trees, tint) {
 
 /**
  * Wald oder einzelne Bäume. `trees`: Liste aus { kind, x, y, z, h }, Arten in `assets/trees/species.js`.
- * `tint` färbt alle Kronen, `keep`: auch auf schwachen Geräten nie lichten. Nahe Bäume sind echt, ferne sind Bilder von ihnen.
+ * `tint` färbt alle Kronen, `keep`: auch auf schwachen Geräten nie lichten. Nahe Bäume sind echt, ferne sind Bilder von ihnen,
+ * `far` sagt, wie weit weg einer steht.
  */
-export function createForest(shared, trees, { renderer, tint = '#ffffff', keep = false } = {}) {
-  const far = (t) => Math.hypot(t.x, t.z);
+export function createForest(
+  shared,
+  trees,
+  { renderer, tint = '#ffffff', keep = false, far = (t) => Math.hypot(t.x, t.z) } = {},
+) {
   // Nahe Bäume bleiben immer stehen, ferne werden auf schwächeren Geräten gelichtet
   if (quality.trees < 1 && !keep)
     trees = [...trees.filter((t) => far(t) < 90), ...thin(trees.filter((t) => far(t) >= 90), quality.trees)]; // prettier-ignore

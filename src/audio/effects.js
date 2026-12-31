@@ -372,6 +372,13 @@ export const EFFECTS = {
     s.tone(420, 900, 0.09, 0.1, 'sine', 0.13);
   },
   /** Verschwindet in einer Wolke: nur ein weicher Hauch. */
+  /** Ein Koffer bekommt einen Schlag ab oder plumpst hin: Leder, hohl, mit Inhalt. */
+  thud(s, p = 1) {
+    s.burst(620, 0.9, 0.05, 0.55 * p, 'lowpass');
+    s.tone(118 * jitter(0.12), 70, 0.13, 0.7 * p);
+    s.tone(263 * jitter(0.1), 190, 0.05, 0.22 * p, 'triangle');
+    s.burst(2100, 2.4, 0.035, 0.1 * p, 'bandpass', 1500, 0.03);
+  },
   poof(s) {
     s.burst(520, 0.5, 0.5, 0.42, 'lowpass', 180, 0.06);
     s.burst(2400, 0.4, 0.42, 0.1, 'bandpass', 900, 0.08);

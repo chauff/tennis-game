@@ -29,13 +29,24 @@ export function hipRoof(w, d, h) {
 const at = (x, y, z, turn = 0) => new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z);
 
 /** Ein Haus aus Bruchstein und Putz, das bis in den Fels hinunterreicht. `balcony`: Holzerker auf der Seite +z. */
-function house(b, frame, r, { x, z, w, d, h, turn = 0, y = 0, deep = 9, wall, balcony, floors = Math.max(1, Math.round(h / 3.1)) }) {
+function house(
+  b,
+  frame,
+  r,
+  { x, z, w, d, h, turn = 0, y = 0, deep = 9, wall, balcony, floors = Math.max(1, Math.round(h / 3.1)) },
+) {
   b.at.copy(frame).multiply(at(x, y, z, turn));
   const color = wall ?? WALLS[(r() * WALLS.length) | 0];
   b.box('stone', w, h + deep, d, 0, (h - deep) / 2, 0, color);
   b.box('white', w + 0.35, 0.22, d + 0.35, 0, h + 0.05, 0, '#c9b896');
   b.add('tiles', hipRoof(w + 1.1, d + 1.1, Math.min(w, d) * 0.27), 0, h + 0.14, 0, TILE);
-  for (const [len, off, dir] of [[w, d / 2, 0], [w, d / 2, Math.PI], [d, w / 2, Math.PI / 2], [d, w / 2, -Math.PI / 2]]) { // prettier-ignore
+  for (const [len, off, dir] of [
+    [w, d / 2, 0],
+    [w, d / 2, Math.PI],
+    [d, w / 2, Math.PI / 2],
+    [d, w / 2, -Math.PI / 2],
+  ]) {
+    // prettier-ignore
     const n = Math.max(1, Math.round(len / 2.7));
     b.at.copy(frame).multiply(at(x, y, z, turn + dir));
     for (let f = 0; f < floors; f++)
@@ -69,7 +80,14 @@ function church(b, frame, { x, z, turn, s = 1 }) {
   b.box('stone', 7.4, 14, 10, 0, -1.4, 0, wall);
   for (const y of [1.4, 3, 4.6]) b.box('white', 7.52, 0.16, 10.12, 0, y, 0, '#8f4a30');
   b.add('tiles', hipRoof(8.6, 11.2, 1.9), 0, 5.6, 0, TILE);
-  for (const [px, pz, r, y, h] of [[0, 0.6, 2.35, 5.4, 3.4], [-2.4, -3, 1.05, 5.6, 1.9], [2.4, -3, 1.05, 5.6, 1.9], [-2.4, 4, 1.05, 5.6, 1.9], [2.4, 4, 1.05, 5.6, 1.9]]) { // prettier-ignore
+  for (const [px, pz, r, y, h] of [
+    [0, 0.6, 2.35, 5.4, 3.4],
+    [-2.4, -3, 1.05, 5.6, 1.9],
+    [2.4, -3, 1.05, 5.6, 1.9],
+    [-2.4, 4, 1.05, 5.6, 1.9],
+    [2.4, 4, 1.05, 5.6, 1.9],
+  ]) {
+    // prettier-ignore
     b.add('stone', new THREE.CylinderGeometry(r, r, h, 8), px, y + h / 2, pz, wall);
     b.add('white', new THREE.CylinderGeometry(r * 1.07, r * 1.07, 0.16, 8), px, y + h, pz, '#8f4a30');
     for (let i = 0; i < 8; i++) {
@@ -113,7 +131,14 @@ function hoist(b, frame, { x, z, turn }) {
  */
 export function createMonasteries(shared, list, { lit = 0 } = {}) {
   const b = new Batch();
-  for (const { at: [x, y, z], turn = 0, size = 10, seed = 1, small } of list) { // prettier-ignore
+  for (const {
+    at: [x, y, z],
+    turn = 0,
+    size = 10,
+    seed = 1,
+    small,
+  } of list) {
+    // prettier-ignore
     const r = rng(seed),
       frame = at(x, y, z, turn),
       R = size;

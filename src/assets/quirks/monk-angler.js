@@ -27,13 +27,35 @@ function catches() {
     c.push(q.r, q.g, q.b);
   }
   body.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
-  attach(fish, body, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.25 }), 0, -0.42, 0);
+  attach(
+    fish,
+    body,
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.25 }),
+    0,
+    -0.42,
+    0,
+  );
   const tail = new THREE.Group();
-  attach(tail, new THREE.CircleGeometry(0.26, 16, 3.5, 2.4).rotateY(Math.PI / 2), Object.assign(m('#e08a35'), { side: 2 }), 0, 0.02, 0);
+  attach(
+    tail,
+    new THREE.CircleGeometry(0.26, 16, 3.5, 2.4).rotateY(Math.PI / 2),
+    Object.assign(m('#e08a35'), { side: 2 }),
+    0,
+    0.02,
+    0,
+  );
   tail.position.set(0, -0.75, 0);
   fish.add(tail);
-  attach(fish, new THREE.CircleGeometry(0.2, 12, 0, 2.2).rotateY(Math.PI / 2), Object.assign(m('#d97b2c'), { side: 2 }), 0, -0.4, 0.14);
-  for (const s of [-1, 1]) attach(fish, new THREE.SphereGeometry(0.032, 10, 8), m('#0d0c0c', 0.1), s * 0.075, -0.18, -0.02);
+  attach(
+    fish,
+    new THREE.CircleGeometry(0.2, 12, 0, 2.2).rotateY(Math.PI / 2),
+    Object.assign(m('#d97b2c'), { side: 2 }),
+    0,
+    -0.4,
+    0.14,
+  );
+  for (const s of [-1, 1])
+    attach(fish, new THREE.SphereGeometry(0.032, 10, 8), m('#0d0c0c', 0.1), s * 0.075, -0.18, -0.02);
   const hide = m('#5a3a22', 0.6);
   attach(boot, new THREE.CylinderGeometry(0.115, 0.1, 0.42, 16), hide, 0, -0.28, 0);
   attach(boot, new THREE.CapsuleGeometry(0.1, 0.2, 6, 14).rotateX(Math.PI / 2).scale(1, 0.85, 1), hide, 0, -0.5, -0.1);
@@ -117,7 +139,11 @@ export function createMonkAngler({ at: [x, z], y = -0.6, size = 2.1 }, { place, 
         up = smoothstep(8.4, 9.6, t) * smoothstep(13.4, 12.6, t);
       if (before < 8.6 && t >= 8.6) sound?.call('whoop', { at: craft.position, level: 0.18, far: 0.4 });
       pull = damp(pull, bite * (0.75 + 0.25 * Math.sin(time * 17)), 9, dt);
-      craft.position.set(x + Math.sin(time * 0.1) * 0.9, y + Math.sin(time * 0.62) * 0.12, z + Math.sin(time * 0.07 + 1) * 0.5);
+      craft.position.set(
+        x + Math.sin(time * 0.1) * 0.9,
+        y + Math.sin(time * 0.62) * 0.12,
+        z + Math.sin(time * 0.07 + 1) * 0.5,
+      );
       craft.rotation.set(Math.sin(time * 0.5) * 0.02 + pull * 0.05, -1.15 + 0.1 * Math.sin(time * 0.13), Math.sin(time * 0.71) * 0.035 - pull * 0.05, 'YXZ'); // prettier-ignore
       craft.updateMatrix();
       p.object.position.copy(V(0, 0.5 * size, 0.42 * size).applyMatrix4(craft.matrix));
@@ -134,7 +160,11 @@ export function createMonkAngler({ at: [x, z], y = -0.6, size = 2.1 }, { place, 
       for (const s of [0, 1]) {
         const q = s ? 1 : -1;
         p.leg(s, foot.set(q * 0.13, -0.12, -0.5), pole.set(q * 0.3, 1, -0.5));
-        hand[s].set(0.05 + q * 0.015, 0.24 + (s ? 0.16 : -0.02), -0.36 - Math.tan(Math.max(0, lift * 1.5 - 0.1)) * (0.2 + (s ? 0.16 : 0)));
+        hand[s].set(
+          0.05 + q * 0.015,
+          0.24 + (s ? 0.16 : -0.02),
+          -0.36 - Math.tan(Math.max(0, lift * 1.5 - 0.1)) * (0.2 + (s ? 0.16 : 0)),
+        );
         if (joy > 0 && !s) hand[s].set(-0.34, 0.62 + 0.08 * Math.sin(time * 13), -0.12);
         p.arm(s, hand[s], pole.set(q, -0.6, 0.2));
       }
@@ -142,7 +172,11 @@ export function createMonkAngler({ at: [x, z], y = -0.6, size = 2.1 }, { place, 
       object.worldToLocal(top.getWorldPosition(tip));
       // Die Schnur hängt in die Wolken, beim Fang schwingt das Ding daran in die Höhe
       const deep = lerp(4.6, 1.15, up) - 0.5 * pull;
-      end.set(tip.x + 0.25 * Math.sin(time * 2.3) * (up + 0.3 * pull), tip.y - deep * size * 0.8, tip.z + 0.1 * Math.sin(time * 1.9) * up);
+      end.set(
+        tip.x + 0.25 * Math.sin(time * 2.3) * (up + 0.3 * pull),
+        tip.y - deep * size * 0.8,
+        tip.z + 0.1 * Math.sin(time * 1.9) * up,
+      );
       const a = string.geometry.attributes.position;
       a.setXYZ(0, tip.x, tip.y, tip.z);
       a.setXYZ(1, end.x, end.y, end.z);

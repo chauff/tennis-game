@@ -49,13 +49,19 @@ export function createSack(k, { h = 0.95, r = 0.4, font = 'sans-serif' } = {}) {
     line = inkLine(0.028),
     m = new THREE.Mesh(geo, toon({ map: cloth(k, 5 * (1 + (k % 3)), font) })),
     hull = new THREE.Mesh(geo, line),
-    knot = new THREE.Mesh(new THREE.TorusGeometry(r * 0.26, 0.035, 8, 18).rotateX(Math.PI / 2), toon({ color: '#c4302b' }));
+    knot = new THREE.Mesh(
+      new THREE.TorusGeometry(r * 0.26, 0.035, 8, 18).rotateX(Math.PI / 2),
+      toon({ color: '#c4302b' }),
+    );
   // Die Zahl schaut nach vorn
   m.rotation.y = Math.PI / 2;
   knot.position.y = h / 2 - 0.09;
   g.add(m, hull, knot);
   g.traverse((o) => (o.castShadow = o.isMesh && o !== hull));
-  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1, 6).translate(0, 0.5, 0), toon({ color: '#6b4a2a' }));
+  const rope = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.022, 0.022, 1, 6).translate(0, 0.5, 0),
+    toon({ color: '#6b4a2a' }),
+  );
   return { body: g, rope };
 }
 
@@ -65,8 +71,16 @@ export function paintedFlame() {
     drop = (r, h) => new THREE.LatheGeometry(new THREE.SplineCurve([[0.001, 0], [r * 0.8, h * 0.08], [r, h * 0.28], [r * 0.55, h * 0.62], [0.001, h]].map((p) => new THREE.Vector2(...p))).getPoints(20), 18), // prettier-ignore
     outer = drop(0.3, 2);
   g.add(new THREE.Mesh(outer, inkLine(0.035)));
-  g.add(new THREE.Mesh(outer, new THREE.MeshBasicMaterial({ color: '#ff8a1f', transparent: true, opacity: 0.92, depthWrite: false })));
-  const inner = new THREE.Mesh(drop(0.17, 1.25), new THREE.MeshBasicMaterial({ color: '#ffe06a', transparent: true, depthTest: false }));
+  g.add(
+    new THREE.Mesh(
+      outer,
+      new THREE.MeshBasicMaterial({ color: '#ff8a1f', transparent: true, opacity: 0.92, depthWrite: false }),
+    ),
+  );
+  const inner = new THREE.Mesh(
+    drop(0.17, 1.25),
+    new THREE.MeshBasicMaterial({ color: '#ffe06a', transparent: true, depthTest: false }),
+  );
   inner.renderOrder = 1;
   g.add(inner);
   return g;

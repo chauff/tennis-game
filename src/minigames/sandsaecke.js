@@ -58,7 +58,8 @@ export default class Sandsaecke extends Drill {
     this.flames = [-4.1, 4.1].map((x) => {
       put(new THREE.CylinderGeometry(0.2, 0.15, 0.4, 14), toon({ color: COLORS.teal }), x, BEAM + 0.25);
       put(new THREE.CylinderGeometry(0.2, 0.15, 0.4, 14), inkLine(0.03), x, BEAM + 0.25);
-      put(new THREE.CylinderGeometry(0.03, 0.03, 9, 6).translate(0, 4.5, 0), rope, x * 1.08, BEAM).rotation.z = -x * 0.05;
+      put(new THREE.CylinderGeometry(0.03, 0.03, 9, 6).translate(0, 4.5, 0), rope, x * 1.08, BEAM).rotation.z =
+        -x * 0.05;
       const f = paintedFlame();
       f.position.set(x, BEAM + 0.42, Z);
       s.add(f);
@@ -67,7 +68,18 @@ export default class Sandsaecke extends Drill {
     this.sacks = SPOTS.slice(0, options.goal).map(([x, y], i) => {
       const { body, rope: line } = createSack(i, { r: R, h: H, font: LETTERING });
       s.add(body, line);
-      return { mesh: body, line, x, long: BEAM - y - H / 2, a: (Math.random() - 0.5) * 0.16, v: 0, b: 0, w: 0, y, down: false };
+      return {
+        mesh: body,
+        line,
+        x,
+        long: BEAM - y - H / 2,
+        a: (Math.random() - 0.5) * 0.16,
+        v: 0,
+        b: 0,
+        w: 0,
+        y,
+        down: false,
+      };
     });
     this.cross = createCrosshair();
     s.add(this.cross);
@@ -168,7 +180,8 @@ export default class Sandsaecke extends Drill {
     }
     this.heat = Math.max(0, (this.heat ?? 0) - dt);
     const fire = 0.16 + Math.min(1, this.heat * 1.4);
-    for (const f of this.flames) f.scale.set(0.6 + 0.4 * fire, fire * (0.86 + 0.14 * Math.sin(this.clock * 31)), 0.6 + 0.4 * fire);
+    for (const f of this.flames)
+      f.scale.set(0.6 + 0.4 * fire, fire * (0.86 + 0.14 * Math.sin(this.clock * 31)), 0.6 + 0.4 * fire);
     const { x, y } = this.spotted;
     this.cross.position.set(x, y, Z + 0.55);
     this.cross.visible = !this.finished;

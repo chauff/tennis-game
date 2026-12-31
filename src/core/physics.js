@@ -210,6 +210,11 @@ function createReal({ ground, solids, onWater, gravity = 9.8, friction = 0.6, bo
         move: (p) => b.setNextKinematicTranslation(p),
       };
     },
+    /** Zieht alles zusätzlich zur Seite (m/s²), zum Beispiel in einer Kurve. */
+    tilt(x, z = 0) {
+      world.gravity = { x, y: -gravity, z };
+      if (Math.hypot(x, z) > gravity * 0.12) this.wake();
+    },
     /** Weckt alles, zum Beispiel wenn eine Stütze fehlt. */
     wake() {
       for (const e of bodies) e.body.wakeUp();
@@ -272,6 +277,7 @@ function createPlain({ ground = () => FLAT, onWater, gravity = 9.8, bounce = 0.1
       return e;
     },
     fixed: () => ({ enable() {}, move() {} }),
+    tilt() {},
     wake() {},
     warm() {},
     update(dt) {

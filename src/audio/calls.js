@@ -569,13 +569,20 @@ export const CALLS = {
     c.noise({ at: 0.7 + v * 0.12, dur: 2.2, f: curve(260, 150, 90), q: 0.7, vol: 0.45, attack: 0.12, fall: 3 });
     return c;
   },
-  /** Knisternde Sterne nach dem Knall. */
   /** Brenner eines Heißluftballons: Ventil klackt, dann faucht die Flamme. */
   burner(v) {
     const c = new Clip(3.1, 60 + v),
       long = c.between(1.7, 2.4);
     c.noise({ dur: 0.02, f: 2600, q: 2, vol: 0.5, attack: 0.001 });
-    c.noise({ at: 0.05, dur: long, f: curve(900, 620, 560), q: 0.45, vol: (q) => 0.9 - 0.25 * q, attack: 0.09, fall: 0.3 });
+    c.noise({
+      at: 0.05,
+      dur: long,
+      f: curve(900, 620, 560),
+      q: 0.45,
+      vol: (q) => 0.9 - 0.25 * q,
+      attack: 0.09,
+      fall: 0.3,
+    });
     c.noise({ at: 0.05, dur: long, f: 190, q: 0.9, type: 'low', vol: 0.8, attack: 0.12, fall: 0.3 });
     c.noise({ at: 0.06, dur: long, f: 4200, q: 0.5, type: 'high', vol: 0.12, attack: 0.1, fall: 0.6 });
     return c.noise({ at: long + 0.05, dur: 0.5, f: curve(500, 160), q: 0.6, vol: 0.25, attack: 0.03 });
@@ -595,6 +602,50 @@ export const CALLS = {
     }
     return c;
   },
+  /** Dampfpfeife: ein Akkord aus drei Tönen, der anschwillt und beim Loslassen absackt. */
+  steamwhistle(v) {
+    const c = new Clip(4.2, 800 + v),
+      blasts = v % 2 ? [[0.05, 0.4], [0.62, 1.9]] : [[0.05, 1.5], [1.75, 0.5]]; // prettier-ignore
+    for (const [at, dur] of blasts) {
+      for (const [f, vol] of [[523, 0.6], [622, 0.5], [784, 0.42], [1046, 0.16]]) c.tone({ at, dur, f: curve(f * 0.93, f, f, f * 0.995, f * 0.9), vol, attack: 0.07, fall: 0.25 }); // prettier-ignore
+      c.noise({ at, dur, f: 2300, q: 0.6, vol: 0.32, attack: 0.05, fall: 0.3 });
+      c.noise({ at: at + dur * 0.92, dur: 0.5, f: curve(1600, 500), q: 0.6, vol: 0.14, attack: 0.03 });
+    }
+    return c;
+  },
+  /** Ein Gegenzug rauscht vorbei und wird dabei tiefer. */
+  passing(v) {
+    const c = new Clip(8, 810 + v);
+    c.noise({
+      dur: 7.6,
+      f: curve(420, 620, 500, 260, 180),
+      q: 0.5,
+      vol: (q) => Math.exp(-(((q - 0.36) * 3.6) ** 2)),
+      attack: 0.3,
+      fall: 0.6,
+    });
+    c.noise({
+      dur: 7.6,
+      f: 110,
+      q: 0.7,
+      type: 'low',
+      vol: (q) => 0.9 * Math.exp(-(((q - 0.4) * 3) ** 2)),
+      attack: 0.3,
+      fall: 0.6,
+    });
+    for (let t = 1.3; t < 6.4; t += 0.33) for (const d of [0, 0.075]) c.noise({ at: t + d, dur: 0.05, f: curve(820 - t * 60, 420), q: 1.2, vol: 0.9 * Math.exp(-(((t / 7.6 - 0.4) * 3) ** 2)), attack: 0.002 }); // prettier-ignore
+    for (const f of [466, 554, 698]) c.tone({ at: 0.25, dur: 2.6, f: curve(f * 1.05, f * 1.05, f * 1.02, f * 0.88, f * 0.86), vol: 0.13, attack: 0.1, fall: 0.5 }); // prettier-ignore
+    return c;
+  },
+  /** Ein Wolf heult in der Ferne, manchmal antwortet ein zweiter. */
+  wolf(v) {
+    const c = new Clip(5.4, 820 + v),
+      cry = (at, f, dur, vol) => c.voice({ at, dur, f: curve(f * 0.62, f * 0.95, f, f * 0.99, f * 0.97, f * 0.72), formants: [[480, 2, 1], [950, 2.4, 0.5], [2300, 3, 0.06]], vol, attack: 0.25, fall: 0.35 }); // prettier-ignore
+    cry(0.05, 430 + 30 * v, 2.9, 0.7);
+    if (v % 2) cry(1.7, 520, 2.8, 0.35);
+    return c;
+  },
+  /** Knisternde Sterne nach dem Knall. */
   crackle(v) {
     const c = new Clip(1.9, 700 + v);
     repeat(60, () => {

@@ -36,6 +36,7 @@ export const makeShared = (clouds = noClouds()) => ({
 /**
  * MeshStandardMaterial mit eigenem GLSL. `surface` setzt `col`, `rough` und `bump` (Meter)
  * aus der Weltposition `vWPos` und der Weltnormalen `vWNor`. `facet` 0..1 macht die Dreiecke kantig statt glatt, gut für Bruchfels.
+ * Hat `shared` die Werte `uBend` und `uRoll` (siehe `world/rolling.js`), biegt sich das Ding mit der Strecke, und sein Muster fährt mit der Landschaft mit.
  * `glint`: Körnchen, die im Gegenlicht aufblitzen, für Stein, Sand und Schnee: Stärke, 0 = keine.
  */
 export function surfaceMaterial(
@@ -48,7 +49,7 @@ export function surfaceMaterial(
     s.vertexShader = s.vertexShader
       .replace(
         '#include <common>',
-        `#include <common>\nvarying vec3 vWPos; varying vec3 vWNor; uniform float uTime;\n${vertexPars}`,
+        `#include <common>\nvarying vec3 vWPos; varying vec3 vWNor; uniform float uTime;${shared.uBend ? ' uniform float uBend;' : ''}${shared.uRoll ? ' uniform float uRoll;' : ''}\n${vertexPars}`,
       )
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${vertex}`)
       .replace(
@@ -58,7 +59,9 @@ export function surfaceMaterial(
           #ifdef USE_INSTANCING
             wp = instanceMatrix * wp; wn = mat3(instanceMatrix) * wn;
           #endif
-          vWPos = (modelMatrix * wp).xyz; vWNor = normalize(mat3(modelMatrix) * wn); }`,
+          vWPos = (modelMatrix * wp).xyz; vWNor = normalize(mat3(modelMatrix) * wn);
+          ${shared.uBend ? 'float back = min(vWPos.z, 0.); mvPosition.xyz += viewMatrix[0].xyz * uBend * back * back; gl_Position = projectionMatrix * mvPosition;' : ''}
+          ${shared.uRoll ? 'vWPos.z += uRoll;' : ''} }`,
       );
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${PARS}\n${pars}`)
@@ -83,7 +86,12 @@ export function surfaceMaterial(
         ${glint ? `reflectedLight.directSpecular *= 1. + ${glint.toFixed(1)} * glints(vWPos.xz, uTime, normalize(cameraPosition - vWPos));` : ''}`,
       );
   };
-  mat.customProgramCacheKey = () => (key ?? surface + vertex) + facet + (glint ? `-glint${glint}` : '');
+  mat.customProgramCacheKey = () =>
+    (key ?? surface + vertex) +
+    facet +
+    (glint ? `-glint${glint}` : '') +
+    (shared.uBend ? '-bend' : '') +
+    (shared.uRoll ? '-roll' : '');
   return mat;
 }
 

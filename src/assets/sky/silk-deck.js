@@ -10,9 +10,10 @@ const std = (color, roughness = 0.8, metalness = 0) => new THREE.MeshStandardMat
 
 /** Ein Sandsack: Ursprung an der Öse oben, hängt nach unten. */
 export function sandbagGeometry(r = 0.2, h = 0.52) {
-  const at = [[0.02, 0], [0.05, 0.01], [0.035, -0.04], [0.06, -0.08], [r * 0.7, -0.15], [r * 0.97, -0.3], [r, -h * 0.75], [r * 0.8, -h - 0.02], [0, -h - 0.04]] // prettier-ignore
-    .reverse()
-    .map(([x, y]) => new THREE.Vector2(x, y));
+  const at =
+    [[0.02, 0], [0.05, 0.01], [0.035, -0.04], [0.06, -0.08], [r * 0.7, -0.15], [r * 0.97, -0.3], [r, -h * 0.75], [r * 0.8, -h - 0.02], [0, -h - 0.04]] // prettier-ignore
+      .reverse()
+      .map(([x, y]) => new THREE.Vector2(x, y));
   const g = new THREE.LatheGeometry(new THREE.SplineCurve(at).getPoints(22), 22),
     p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -37,7 +38,17 @@ export const burlap = (shared, color = '#b08d57') =>
  * Schwebender Platz: Ballonseide, straff über einen Korb aus Weidengeflecht gespannt, mit eingenähten Linien.
  * `cloth`, `seam`, `lines`: Farben, `posts`: Stellen der Messingstützen, an denen die Seile hängen.
  */
-export function createSilkDeck(shared, { cloth = '#14606b', other = '#0f4f5c', seam = '#d9a84a', lines = '#f7f1e1', leather = '#6b3a20', cane = '#b07c43' } = {}) {
+export function createSilkDeck(
+  shared,
+  {
+    cloth = '#14606b',
+    other = '#0f4f5c',
+    seam = '#d9a84a',
+    lines = '#f7f1e1',
+    leather = '#6b3a20',
+    cane = '#b07c43',
+  } = {},
+) {
   const g = new THREE.Group(),
     { x: X, z: Z } = DECK,
     put = (geo, m, x = 0, y = 0, z = 0) => {
@@ -99,7 +110,8 @@ export function createSilkDeck(shared, { cloth = '#14606b', other = '#0f4f5c', s
   const lash = [],
     m4 = new THREE.Matrix4(),
     q = new THREE.Quaternion();
-  for (let i = -Math.floor(Z / 0.55); i <= Z / 0.55; i++) for (const s of [-1, 1]) lash.push([s * (X + 0.1), i * 0.55, 0]);
+  for (let i = -Math.floor(Z / 0.55); i <= Z / 0.55; i++)
+    for (const s of [-1, 1]) lash.push([s * (X + 0.1), i * 0.55, 0]);
   for (let i = -Math.floor(X / 0.55); i <= X / 0.55; i++) for (const s of [-1, 1]) lash.push([i * 0.55, s * (Z + 0.1), Math.PI / 2]); // prettier-ignore
   const ties = new THREE.InstancedMesh(new THREE.TorusGeometry(0.14, 0.014, 5, 14), std('#e6cf9a', 0.9), lash.length);
   lash.forEach(([x, z, t], i) => ties.setMatrixAt(i, m4.compose(new THREE.Vector3(x, 0.17, z), q.setFromEuler(new THREE.Euler(0, t, 0)), new THREE.Vector3(1, 1, 1)))); // prettier-ignore

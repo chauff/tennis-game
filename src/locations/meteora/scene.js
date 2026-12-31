@@ -50,13 +50,21 @@ export function buildMeteora({ scene, stage, shared, renderer, atmosphere: a, su
   const r = rng(6),
     trees = rocks.ledges(900).flatMap(([x, y, z, up, p]) => {
       const inside = p.house && Math.hypot(x - p.x, z - p.z) < p.house.size * 1.02;
-      return inside || r() < 0.35 ? [] : [{ kind: r() < 0.7 ? 'busch' : 'eiche', x, y: y - 0.5, z, h: 1.6 + r() * 2.8 + up * 1.4 }];
+      return inside || r() < 0.35
+        ? []
+        : [{ kind: r() < 0.7 ? 'busch' : 'eiche', x, y: y - 0.5, z, h: 1.6 + r() * 2.8 + up * 1.4 }];
     });
   for (const { at, size } of homes)
     for (let i = 0; i < 9; i++) {
       const t = r() * 6.28,
         q = size * (0.35 + r() * 0.72);
-      trees.push({ kind: 'zypresse', x: at[0] + Math.sin(t) * q, y: at[1] - 1.5, z: at[2] + Math.cos(t) * q, h: 7 + r() * 5 });
+      trees.push({
+        kind: 'zypresse',
+        x: at[0] + Math.sin(t) * q,
+        y: at[1] - 1.5,
+        z: at[2] + Math.cos(t) * q,
+        h: 7 + r() * 5,
+      });
     }
   land.add(createForest(shared, trees, { renderer }));
 
@@ -74,7 +82,13 @@ export function buildMeteora({ scene, stage, shared, renderer, atmosphere: a, su
   // Vier große Ballons tragen den Platz. Von der Kamera aus sieht man die beiden hinteren
   const brass = new THREE.MeshStandardMaterial({ color: '#c99a3f', roughness: 0.28, metalness: 0.85 }),
     rope = new THREE.MeshStandardMaterial({ color: '#cdb27c', roughness: 0.9 }),
-    carriers = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz], i) => { // prettier-ignore
+    carriers = [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ].map(([sx, sz], i) => {
+      // prettier-ignore
       const b = createBalloon({ r: 8.6, ...look.carriers[i % 2], basket: false, glow: night ? 0.3 : 0.1, fire: night ? 0.75 : 0.3, drop: 5.2 }), // prettier-ignore
         at = new THREE.Vector3(sx * (sz > 0 ? 25 : 13.2), sz > 0 ? 13 : 8.4, sz > 0 ? 24 : -20.5);
       b.object.position.copy(at);
@@ -156,7 +170,8 @@ export function buildMeteora({ scene, stage, shared, renderer, atmosphere: a, su
 
   return {
     bounds: { x: DECK.x - 0.35, z: DECK.z - 0.4 },
-    ground: (x, z) => (Math.abs(x) <= DECK.x + 0.1 && Math.abs(z) <= DECK.z + 0.1 ? { y: 0, kind: 'silk' } : { y: GONE, kind: 'water' }),
+    ground: (x, z) =>
+      Math.abs(x) <= DECK.x + 0.1 && Math.abs(z) <= DECK.z + 0.1 ? { y: 0, kind: 'silk' } : { y: GONE, kind: 'water' },
     onWater: (x, z) => clouds.puff(x, z, GONE - CLOUDS + lift),
     waterY: GONE,
     /** Große Wolkenfetzen, zum Beispiel wenn etwas durch die Decke bricht. */

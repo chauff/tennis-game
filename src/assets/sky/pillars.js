@@ -8,7 +8,11 @@ import { quality } from '../../core/quality.js';
  * `list`: { x, z, r, top, wide, seed }, `r`: Radius am Fuß, `wide`: Radius oben im Verhältnis dazu. `from`: So tief stecken sie in den Wolken, `mist`: Höhe, unter der sie im Dunst (`fog`) verschwinden, `base`: { value } wie weit alles gerade verschoben ist.
  * `ledges(n)` liefert Stellen für Büsche [x, y, z, waagerecht 0..1], `crown(i)` die Höhe oben auf einer Nadel.
  */
-export function createPillars(shared, list, { from = -70, mist = -6, color = '#8d8172', fog = '#ffffff', base = { value: 0 } } = {}) {
+export function createPillars(
+  shared,
+  list,
+  { from = -70, mist = -6, color = '#8d8172', fog = '#ffffff', base = { value: 0 } } = {},
+) {
   const pos = [],
     ix = [],
     spots = [];
@@ -23,14 +27,17 @@ export function createPillars(shared, list, { from = -70, mist = -6, color = '#8
       // Oben dichter, dort sieht man genau hin
       const t = 1 - (1 - j / rows) ** 1.5,
         dome = smoothstep(1 - cap, 1, t),
-        y = from + H * (t < 1 - cap ? t : 1 - cap + cap * Math.sin(dome * 1.45) / 0.993),
+        y = from + H * (t < 1 - cap ? t : 1 - cap + (cap * Math.sin(dome * 1.45)) / 0.993),
         shrink = Math.sqrt(Math.max(0, 1 - Math.max(0, (t - (1 - cap)) / cap) ** 2.6)),
         trunk = lerp(1, wide, smoothstep(0.25, 0.95, t)) * (1 + 0.09 * Math.sin(t * 7 + seed));
       for (let i = 0; i <= cols; i++) {
         const u = i / cols,
           a = u * Math.PI * 2,
           rib = Math.abs(perlin(u * 14, t * 1.1 + seed, 14, seed)),
-          n = 0.2 * fbm(u * 4, t * 2.2 + seed * 0.7, 4, 4, seed) + 0.13 * rib + 0.05 * fbm(u * 24, t * 11, 3, 24, seed + 4),
+          n =
+            0.2 * fbm(u * 4, t * 2.2 + seed * 0.7, 4, 4, seed) +
+            0.13 * rib +
+            0.05 * fbm(u * 24, t * 11, 3, 24, seed + 4),
           belt = 0.035 * Math.sin(t * 38 + 3 * perlin(u * 4, t * 3, 4, seed)) * (1 - dome),
           q = r * trunk * shrink * (1 + n + belt) * (p.oval ? 1 + p.oval * Math.cos(2 * a) : 1);
         pos.push(x + Math.sin(a) * q, y + (dome > 0.4 ? fbm(Math.sin(a) * 1.3 * shrink + seed, Math.cos(a) * 1.3 * shrink, 3) * r * 0.16 : 0), z + Math.cos(a) * q); // prettier-ignore

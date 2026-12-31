@@ -3,6 +3,7 @@ import dosen from './dosen.js';
 import bullseye from './bullseye.js';
 import farbfelder from './farbfelder.js';
 import koerbe from './koerbe.js';
+import koffer from './koffer.js';
 import lava from './lava.js';
 import memory from './memory.js';
 import multiball from './multiball.js';
@@ -26,6 +27,7 @@ export const MINIGAMES = {
   sandsaecke,
   schneemann,
   koerbe,
+  koffer,
   multiball,
   lava,
   memory,

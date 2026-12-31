@@ -86,6 +86,36 @@ export const BEDS = {
     }
     return c.swell((t) => 0.75 + 0.25 * Math.sin((t / 12.4) * 6.2832)).loop();
   },
+  /** Fahrender Zug: Rollen, Schienenstöße im Vierertakt, zwei Dampfloks stampfen dahinter. */
+  rails() {
+    const c = new Clip(10, 41)
+      .noise({ dur: 10, f: 120, q: 0.7, type: 'low', vol: 0.55, attack: 0, fall: 0 })
+      .noise({ dur: 10, f: (q) => 420 + 60 * Math.sin(q * 18.85), q: 0.8, vol: 0.16, attack: 0, fall: 0 });
+    // Stöße: tack-tack … tack-tack, alle 25 Meter
+    for (let t = 0.05; t < 9.4; t += 1.6667)
+      for (const [d, v] of [
+        [0, 1],
+        [0.15, 0.85],
+        [0.62, 0.6],
+        [0.77, 0.5],
+      ]) {
+        c.ring({
+          at: t + d,
+          f: 310 * c.between(0.97, 1.03),
+          parts: [
+            [1, 0.5, 0.05],
+            [2.7, 0.3, 0.03],
+            [5.3, 0.14, 0.02],
+          ],
+          vol: 0.55 * v,
+        });
+        c.noise({ at: t + d, dur: 0.05, f: 900, q: 0.8, vol: 0.5 * v, attack: 0.002 });
+        c.tone({ at: t + d, dur: 0.09, f: curve(96, 62), vol: 0.5 * v, attack: 0.003 });
+      }
+    // Auspuffschläge der Loks, vier je Umdrehung, einer betont
+    for (let i = 0, t = 0.1; t < 9.7; i++, t += 0.25) c.noise({ at: t, dur: 0.2, f: curve(i % 4 ? 620 : 760, 380), q: 0.6, vol: i % 4 ? 0.2 : 0.32, attack: 0.02, fall: 3 }); // prettier-ignore
+    return c.loop();
+  },
   /** Kleine Wellen schwappen und glucksen unter einen Steg. */
   lap() {
     const c = new Clip(11, 3).noise({ dur: 11, f: 500, q: 0.5, vol: 0.1, attack: 0, fall: 0 });

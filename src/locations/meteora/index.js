@@ -98,7 +98,14 @@ export default {
       cloud: '#7f8dba',
       furrow: '#141a35',
       mist: 0.4,
-      deck: { cloth: '#5a1424', other: '#470f1d', seam: '#e6b65a', lines: '#fff3da', leather: '#4a2616', cane: '#8a5a30' },
+      deck: {
+        cloth: '#5a1424',
+        other: '#470f1d',
+        seam: '#e6b65a',
+        lines: '#fff3da',
+        leather: '#4a2616',
+        cane: '#8a5a30',
+      },
       carriers: [
         { pattern: 'streifen', colors: ['#d9402f', '#f0a83a', '#7a1420'] },
         { pattern: 'streifen', colors: ['#1f5f8b', '#f0b84a', '#143a5c'] },

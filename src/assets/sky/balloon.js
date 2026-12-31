@@ -95,7 +95,13 @@ export function wickerTexture(tint = '#a8763f') {
             [0.35, 1.25],
             [1, 0.45],
           ])
-            g.addColorStop(k, `#${base.clone().multiplyScalar(l * q).getHexString()}`);
+            g.addColorStop(
+              k,
+              `#${base
+                .clone()
+                .multiplyScalar(l * q)
+                .getHexString()}`,
+            );
           c.fillStyle = g;
           c.beginPath();
           c.ellipse(x + s / 2, y + s / 4, s * 0.98, s * 0.235, 0, 0, 7);
@@ -146,7 +152,16 @@ export function createFlame(size = 1) {
  * `basket: false`: nur Hülle, Brenner und Seile, wenn er etwas anderes trägt. `glow`: so stark leuchtet der Stoff von selbst (Tageslicht, das durchscheint).
  * `heat`: 0..1 Flamme, sie wärmt auch das Leuchten der Hülle.
  */
-export function createBalloon({ r = 8, pattern = 'streifen', colors, basket = true, glow = 0.12, fire = 0.35, detail = 1, drop = 3.4 }) {
+export function createBalloon({
+  r = 8,
+  pattern = 'streifen',
+  colors,
+  basket = true,
+  glow = 0.12,
+  fire = 0.35,
+  detail = 1,
+  drop = 3.4,
+}) {
   const g = new THREE.Group(),
     { map } = silk(pattern, colors),
     skin = new THREE.MeshStandardMaterial({

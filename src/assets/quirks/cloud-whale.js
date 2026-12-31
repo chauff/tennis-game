@@ -5,7 +5,7 @@ import { attach, onCheer, sometimes } from '../helpers.js';
 /** Umriss von der Schnauze (0) bis zur Schwanzwurzel (1): [Stelle, Breite, oben, unten] in Anteilen der Länge. */
 const SHAPE = [[0, 0.008, 0.012, -0.012], [0.03, 0.05, 0.03, -0.045], [0.1, 0.082, 0.052, -0.085], [0.22, 0.104, 0.075, -0.112], [0.36, 0.108, 0.088, -0.112], [0.5, 0.092, 0.084, -0.09], [0.64, 0.066, 0.066, -0.06], [0.78, 0.04, 0.045, -0.036], [0.9, 0.02, 0.03, -0.024], [1, 0.01, 0.016, -0.014]]; // prettier-ignore
 const at = (u, k) => {
-  const i = Math.min(SHAPE.length - 2, SHAPE.findIndex((s) => s[0] > u) - 1 >>> 0),
+  const i = Math.min(SHAPE.length - 2, (SHAPE.findIndex((s) => s[0] > u) - 1) >>> 0),
     a = SHAPE[i < 0 ? SHAPE.length - 2 : i],
     b = SHAPE[(i < 0 ? SHAPE.length - 2 : i) + 1];
   return lerp(a[k], b[k], smoothstep(0, 1, (u - a[0]) / (b[0] - a[0])));
@@ -35,7 +35,9 @@ function createWhale() {
       pos.push(s * (wide + pleat), (k > 0 ? t * k : -b * k) + pleat, u - 0.42);
       const n = fbm(u * 9 + 3, a * 1.6, 4),
         light = smoothstep(-0.18, -0.4, k + n * 0.35) * smoothstep(0.78, 0.5, u + n * 0.2);
-      c.copy(dark).multiplyScalar(0.8 + 0.5 * (n + 0.4)).lerp(pale, light * (0.75 + 0.25 * Math.sin(a * 34)));
+      c.copy(dark)
+        .multiplyScalar(0.8 + 0.5 * (n + 0.4))
+        .lerp(pale, light * (0.75 + 0.25 * Math.sin(a * 34)));
       if (fbm(u * 60, a * 12, 2) > 0.3) c.lerp(spot, 0.55);
       if (Math.abs(k + 0.12 - (u < 0.24 ? 0 : 9)) < 0.045 && u > 0.012) c.multiplyScalar(0.3);
       col.push(c.r, c.g, c.b);
@@ -66,7 +68,14 @@ function createWhale() {
   attach(g, geo, skin);
   const flukes = new THREE.Group(),
     half = [[0, -0.02], [0.06, 0], [0.13, 0.035], [0.17, 0.085], [0.12, 0.07], [0.06, 0.066], [0.006, 0.05]]; // prettier-ignore
-  for (const s of [-1, 1]) attach(flukes, fin(half, 0.006).rotateX(Math.PI / 2).scale(s, 1, 1), skin);
+  for (const s of [-1, 1])
+    attach(
+      flukes,
+      fin(half, 0.006)
+        .rotateX(Math.PI / 2)
+        .scale(s, 1, 1),
+      skin,
+    );
   flukes.position.set(0, 0, 0.575);
   g.add(flukes);
   const arms = [-1, 1].map((s) => {

@@ -202,7 +202,10 @@ const POSTS = {
       [new THREE.BoxGeometry(0.17, 0.2, 0.17).translate(0, 1.26, 0), iron],
       [new THREE.ConeGeometry(0.14, 0.09, 4).rotateY(0.785).translate(0, 1.4, 0), m],
       ...[0, 1, 2, 3].map((i) => [
-        new THREE.CylinderGeometry(0.055, 0.055, 0.012, 20).rotateX(1.5708).translate(0, 1.26, 0.09).rotateY(i * 1.5708),
+        new THREE.CylinderGeometry(0.055, 0.055, 0.012, 20)
+          .rotateX(1.5708)
+          .translate(0, 1.26, 0.09)
+          .rotateY(i * 1.5708),
         new THREE.MeshStandardMaterial({ color: side > 0 ? '#ff5a3a' : '#5affa0', emissive: side > 0 ? '#ff3a1a' : '#1affa0', emissiveIntensity: 1.6, roughness: 0.2 }), // prettier-ignore
       ]),
     ];

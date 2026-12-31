@@ -122,7 +122,9 @@ export function createCloudSea(a, { y = -14, swell = 22, size = 5200, color, sha
 
   /** So hell sind die Wolken im Mittel, für Nebel vor anderen Dingen. */
   const haze = uniforms.uLit.value.clone().multiplyScalar(0.8).add(uniforms.uShade.value.clone().multiplyScalar(0.2));
-  haze.multiplyScalar(0.35 + a.ambient * 0.55).add(uniforms.uLit.value.clone().multiply(uniforms.uSunCol.value).multiplyScalar(0.1));
+  haze
+    .multiplyScalar(0.35 + a.ambient * 0.55)
+    .add(uniforms.uLit.value.clone().multiply(uniforms.uSunCol.value).multiplyScalar(0.1));
 
   return {
     group,
@@ -145,7 +147,8 @@ export function createCloudSea(a, { y = -14, swell = 22, size = 5200, color, sha
       uniforms.uDrift.value.x += dt * 1.5 * speed;
       uniforms.uDrift.value.y += dt * 0.7 * speed;
       // Blitze flackern und verglimmen
-      for (const f of flashes) if (f.z > 0) f.z = clamp(f.z - dt * (2.2 + f.z * 3) * (Math.random() < 0.12 ? -1.1 : 1), 0, 3);
+      for (const f of flashes)
+        if (f.z > 0) f.z = clamp(f.z - dt * (2.2 + f.z * 3) * (Math.random() < 0.12 ? -1.1 : 1), 0, 3);
       for (const p of puffs) {
         if (!p.g.visible) continue;
         p.u.uAge.value += dt;
