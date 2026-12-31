@@ -109,7 +109,7 @@ test('Straßenmusik und Flamenco: alle Stimmen haben Töne, die in ihr Instrumen
   }
 });
 
-test('Siegerehrung: Alle Stimmen sind gleich lang, und die Ode gibt den zwölf Orten je einen Schlag', () => {
+test('Siegerehrung: Alle Stimmen sind gleich lang, und die Ode gibt den ersten Orten je einen Schlag', () => {
   const o = ode(),
     beat = 60 / ODE.bpm,
     ends = (p) => Object.entries(p.parts).map(([name, notes]) => [name, Math.max(...notes.map((n) => n.t + n.d))]);

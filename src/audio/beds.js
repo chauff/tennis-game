@@ -261,6 +261,16 @@ export const BEDS = {
     }
     return c.noise({ dur: 18, f: 130, q: 3, vol: 0.5, attack: 0, fall: 0 });
   },
+  /** Caféterrasse am Morgen: Stimmen, die ineinanderfließen, und ferne Straße. Klingt groß und weich, denn hier unten ist alles riesig. */
+  terrace() {
+    const c = new Clip(19, 29).noise({ dur: 19, f: 150, type: 'low', vol: 0.7, attack: 0, fall: 0 });
+    for (let t = 0; t < 17; t += c.between(0.12, 0.34)) {
+      const f = c.between(84, 190),
+        o = c.between(0.25, 1);
+      c.voice({ at: t, dur: c.between(0.16, 0.42), f: curve(f, f * c.between(0.95, 1.25), f * 0.86), formants: [[c.between(300, 680), 4, 1], [c.between(850, 1700), 5, 0.5]], rough: 0.12, vol: 0.34 * o, attack: 0.05, fall: 0.8 }); // prettier-ignore
+    }
+    return c;
+  },
   /** Ferner Verkehr einer großen Stadt, ab und zu fährt jemand vorbei. */
   city() {
     const c = new Clip(19, 27).noise({ dur: 19, f: 170, type: 'low', vol: 1.3, attack: 0, fall: 0 });

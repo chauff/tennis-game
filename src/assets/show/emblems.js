@@ -118,6 +118,35 @@ export const EMBLEMS = {
     line(GOLD, 4.6, 'M24 26H76');
     for (const x of [38, 46, 54, 62]) line(WHITE, 2, `M${x} 28V70`);
   },
+  /** Heißluftballon */
+  meteora({ line, fill, both }) {
+    fill(RED, 'M50 4C22 4 10 26 15 44C19 58 34 68 40 76H60C66 68 81 58 85 44C90 26 78 4 50 4Z');
+    fill(GOLD, 'M50 4C36 4 30 26 32 44C34 60 42 68 45 76H55C58 68 66 60 68 44C70 26 64 4 50 4Z');
+    both(() => line(ORANGE, 2.6, 'M41 77L44 85'));
+    fill(ORANGE, 'M41 85H59L57 97H43Z');
+  },
+  /** Dampflok von vorn */
+  'orient-express'({ line, fill, both }) {
+    both(() => line(WHITE, 4, 'M42 12Q30 2 20 10Q12 4 6 12'));
+    fill(BLUE, 'M42 14H58L55 28H45Z');
+    line(BLUE, 5, 'M50 28A24 24 0 1 1 49.9 28Z');
+    line(GOLD, 3.4, 'M50 38A14 14 0 1 1 49.9 38Z');
+    fill(YELLOW, star(50, 52, 9, 4));
+    fill(RED, 'M12 80H88V89H12Z');
+    both(() => {
+      fill(YELLOW, 'M24 66A5 5 0 1 1 23.9 66Z');
+      line(GOLD, 4, 'M28 90L20 99');
+    });
+  },
+  /** Eiffelturm */
+  paris({ line, fill, both }) {
+    both(() => line(GOLD, 4.4, 'M50 6Q47 48 16 97'));
+    both(() => line(ORANGE, 3, 'M34 97Q36 78 50 77'));
+    line(GOLD, 4, 'M29 72H71');
+    line(GOLD, 3.6, 'M39 48H61');
+    both(() => line(YELLOW, 2.4, 'M47 26L56 47M41 50L62 71'));
+    fill(WHITE, star(50, 7, 7, 3));
+  },
   /** Doppelbogenbrücke mit Mond */
   verzasca({ line, fill }) {
     fill(WHITE, 'M66 6A17 17 0 1 0 82 34A14 14 0 0 1 66 6Z');

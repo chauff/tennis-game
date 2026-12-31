@@ -8,7 +8,7 @@ import { scaleCloth } from '../enchanted.js';
 import { oilskin } from '../raincoat.js';
 import { dot, sub } from './build.js';
 import { band, clip, join, rebone, geometryOf, inflate, pattern, relax, rims, shape, subdivide } from './mesh.js';
-import { cableVest, evening, knitted, polo } from './patterns.js';
+import { breton, cableVest, evening, knitted, polo } from './patterns.js';
 
 /** Zieht einen Körper nach einem Aussehen an: Haut, Haare, Kleidung und Schuhe als Netze, die dem Skelett folgen. */
 
@@ -313,14 +313,14 @@ export function dress(look, build) {
     trim(wool, l.knit.base, atNeck, roll(0.009));
     trim(wool, l.knit.accent ?? l.knit.base, atSleeve, roll(0.0055));
     cover.sleeve = wristAt;
-  } else if (l.polo || waist || l.collar) {
+  } else if (l.polo || waist || l.collar || l.striped) {
     const blouse = relax(tucked(get('blouse')), 3),
       to = build.upper * 0.62,
       white = () => folds(fabric(l.shirt), 'blouseFolds', 1.1);
     // Das Hemd ist seitlich geschlitzt, darunter schließt der Stoff
     add(
       clip(trunkOnly(relax(tucked(inflate(get('tee'), -0.024)), 3)), (p) => 0.11 - p[1]),
-      fabric(l.polo?.base ?? l.shirt),
+      fabric(l.polo?.base ?? l.striped?.base ?? l.shirt),
     );
     if (waist) {
       add(blouse, white());
@@ -344,7 +344,16 @@ export function dress(look, build) {
       cover.sleeve = -0.04;
     } else {
       const shirt = short(blouse, to);
-      if (l.polo) {
+      if (l.striped) {
+        printParts(
+          shirt,
+          () => folds(fabric('#ffffff'), 'blouseFolds'),
+          breton(l.striped, 11),
+          breton(l.striped, 5),
+          to,
+        );
+        edge(sleevesOnly(shirt), (p) => to - on.arm(p), l.striped.stripe, 0.008);
+      } else if (l.polo) {
         printParts(shirt, () => folds(fabric('#ffffff'), 'blouseFolds'), polo(l.polo), plain(l.polo.base), to);
         edge(sleevesOnly(shirt), (p) => to - on.arm(p), l.polo.trim, 0.016);
       } else {

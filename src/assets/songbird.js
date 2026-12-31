@@ -82,14 +82,14 @@ export function blade(points, color, tip) {
 /**
  * Kleiner Singvogel von etwa 14 cm, Blick nach -z, Füße auf dem Ursprung.
  * `pose({ fold, phase, peck, turn })`: fold 1 = Flügel angelegt, 0 = ausgebreitet, `phase` läuft mit dem Flügelschlag,
- * peck 0..1 beugt ihn nach vorn, `turn` dreht den Kopf.
+ * peck 0..1 beugt ihn nach vorn, `turn` dreht den Kopf. `feather`: eigenes Material für das Gefieder, wenn er riesig im Bild steht.
  */
-export function createSongbird(kind = 'blaumeise') {
+export function createSongbird(kind = 'blaumeise', { feather: near } = {}) {
   const k = PLUMAGE[kind],
     object = new THREE.Group(),
     trunk = new THREE.Group(),
     head = new THREE.Group(),
-    feather = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
+    feather = near ?? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
     plain = (color, roughness = 0.6) => new THREE.MeshStandardMaterial({ color, roughness }),
     add = (parent, geo, mat, x, y, z) => {
       const m = new THREE.Mesh(geo, mat);

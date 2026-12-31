@@ -44,7 +44,7 @@ export const fanfare = () =>
 
 /**
  * Musik für das Ende der Reise: „Ode an die Freude“ von Beethoven, die Hymne Europas, in D-Dur.
- * Nach `INTRO` Schlägen beginnt die Melodie. Ihre ersten zwölf Töne sind lauter Viertel, zu jedem geht ein Ort auf.
+ * Nach `INTRO` Schlägen beginnt die Melodie. Ihre ersten zwölf Töne sind lauter Viertel, zu jedem geht ein Ort auf, weitere Orte schlüpfen auf Achtel dazwischen.
  */
 export const ODE = { bpm: 80, intro: 8, phrase: 16 };
 export const ode = () => {

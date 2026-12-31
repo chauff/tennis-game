@@ -16,7 +16,7 @@ export const COATS = {
 const STEP = 0.2,
   DUTY = 0.64;
 
-/** Eine Katze. Blickrichtung ist -z, Schulterhöhe etwa 25 cm. `pose({ phase, move, sit, look, nod, time })` stellt sie. */
+/** Eine Katze. Blickrichtung ist -z, Schulterhöhe etwa 25 cm. `pose({ phase, move, sit, look, nod, time, reach })` stellt sie, reach: [x, y, z, 0..1] streckt die rechte Vorderpfote dorthin. */
 export function createCat(shared, coat = 'rot') {
   const c = COATS[coat],
     root = new THREE.Group(),
@@ -199,7 +199,7 @@ export function createCat(shared, coat = 'rot') {
     top = V(0, 0, 0),
     q = V(0, 0, 0),
     e = new THREE.Euler();
-  function pose({ phase = 0, move = 1, sit = 0, look = 0, nod = 0, time = 0 }) {
+  function pose({ phase = 0, move = 1, sit = 0, look = 0, nod = 0, time = 0, reach = null }) {
     const s = smoothstep(0, 1, sit),
       w = move * (1 - s),
       pitch = s * 0.86 + w * 0.018 * Math.sin(phase * 12.566);
@@ -233,6 +233,7 @@ export function createCat(shared, coat = 'rot') {
         top.set(l.side * 0.034, -0.022, -0.205).applyMatrix4(torso.matrix);
         const restZ = lerp(hip.z - 0.215, top.z - 0.012, s);
         foot.set(x, 0.012 + lift, restZ + walkZ);
+        if (reach && l.side > 0) foot.lerp(q.fromArray(reach), reach[3]);
         q.copy(foot);
         q.y += 0.012;
         const elbow = joint(top, q, 0.1, 0.115, -1);

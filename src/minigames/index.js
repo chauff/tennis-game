@@ -1,3 +1,4 @@
+import ameisen from './ameisen.js';
 import burgen from './burgen.js';
 import dosen from './dosen.js';
 import bullseye from './bullseye.js';
@@ -21,6 +22,7 @@ import zugeschneit from './zugeschneit.js';
  * Minispiele gegen die Uhr mit Ballmaschine erben von `Drill` in drill.js, alle anderen von `Minigame` in minigame.js.
  */
 export const MINIGAMES = {
+  ameisen,
   dosen,
   farbfelder,
   bullseye,

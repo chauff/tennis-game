@@ -4,6 +4,10 @@ import { createCloudWhale } from './quirks/cloud-whale.js';
 import { createMonkAngler } from './quirks/monk-angler.js';
 import { createHandcarChase } from './quirks/handcar.js';
 import { createVampire } from './quirks/vampire.js';
+import { createTableBird } from './breakfast/table-bird.js';
+import { createLadybird } from './breakfast/ladybird.js';
+import { createTableCat } from './quirks/table-cat.js';
+import { createMouseWaltz } from './quirks/mouse-waltz.js';
 import { createPassingTrain } from './railway/passing-train.js';
 import { createBalloonFleet } from './sky/balloon.js';
 import { createBells } from './bells.js';
@@ -94,6 +98,10 @@ import { createBullBoat } from './quirks/bull-boat.js';
  * `kit` enthält `shared`, `atmosphere`, `sound` und `place` (das, was `build` des Orts zurückgibt).
  */
 export const LIFE = {
+  'table-bird': createTableBird,
+  ladybird: createLadybird,
+  'table-cat': createTableCat,
+  'mouse-waltz': createMouseWaltz,
   'balloon-fleet': createBalloonFleet,
   anglers: createAnglers,
   bells: createBells,

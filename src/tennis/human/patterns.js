@@ -169,6 +169,20 @@ export const evening = ({ color }) =>
     }
   });
 
+/** Bretonisches Ringelhemd mit `rows` Streifen, oben um die Schultern bleibt es einfarbig. */
+export const breton = ({ base, stripe }, rows) =>
+  canvasTexture(256, 512, (c, r, w, h) => {
+    c.fillStyle = base;
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = stripe;
+    const step = (h * 0.8) / rows;
+    for (let i = 0; i < rows; i++) c.fillRect(0, h * 0.97 - i * step - step * 0.42, w, step * 0.42);
+    for (let y = 0; y < h; y += 3) {
+      c.fillStyle = `rgba(0,0,0,${0.02 + r() * 0.04})`;
+      c.fillRect(0, y, w, 1.2);
+    }
+  });
+
 /** Feines Polohemd: Knopfleiste vorn, Zierstreifen am Saum. Vorn liegt in der Mitte der Textur. */
 export const polo = ({ base, trim }) =>
   canvasTexture(1024, 512, (c, r, w, h) => {

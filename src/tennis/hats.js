@@ -35,7 +35,11 @@ export function createFlyer({ color = '#5a3520', glass = '#9fc7cf', strap = '#2c
     [new THREE.TorusGeometry(0.1, 0.006, 6, 40).rotateX(Math.PI / 2).scale(0.93, 1.6, 1.1).rotateX(-0.1).translate(0, 0.074, 0), dark], // prettier-ignore
   ];
   for (const s of [-1, 1]) {
-    const at = (g) => g.rotateX(0.32).rotateY(-s * 0.36).translate(s * 0.035, 0.077, -0.105);
+    const at = (g) =>
+      g
+        .rotateX(0.32)
+        .rotateY(-s * 0.36)
+        .translate(s * 0.035, 0.077, -0.105);
     parts.push(
       [at(new THREE.TorusGeometry(0.026, 0.0065, 8, 24)), brass],
       [at(new THREE.CylinderGeometry(0.025, 0.025, 0.006, 24).rotateX(Math.PI / 2)), lens],

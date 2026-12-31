@@ -8,7 +8,8 @@ export default {
   country: 'Österreich',
   lonLat: [13.06, 47.42],
   mapOffset: [26, -14],
-  mapSide: 'right',
+  mapSide: 'above',
+  mapNudge: [32, 0],
   intro:
     'Eine verschneite Alm am Hochkönig, kurz bevor die Sonne untergeht. Der Rasenplatz ist freigeschaufelt, aber es schneit leicht, und der Schnee bleibt nach und nach liegen. Rundherum leuchten Lichterketten, und nebenan ziehen Langläufer ihre Spur. Von der Kapelle läuten die Glocken, eine Pistenraupe zieht ihre Runde, und zwei Kinder bauen einen Schneemann. Ganz selten kommt ein kleiner Vogel ans Futterhaus. Auf Rasen springt der Ball flach ab, im Schnee bleibt er stecken.',
 

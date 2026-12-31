@@ -18,7 +18,8 @@ export default {
   name: 'Orient-Express',
   country: 'Rumänien',
   lonLat: [25.2, 45.5],
-  mapSide: 'right',
+  mapSide: 'above',
+  mapName: ['Orient-', 'Express'],
   intro:
     'Dein Platz ist ein offener Salonwagen im Orient-Express. Zwei Dampfloks schieben ihn durch die herbstlichen Karpaten, über Brücken und durch den Tunnel.',
 

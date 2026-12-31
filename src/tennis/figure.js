@@ -93,7 +93,7 @@ const PELVIS = 0.28;
  * Aus einer Haltung (strokes.js) werden hier Gelenke berechnet, `Rig` legt daraus die Knochen, `dress` zieht die Figur an.
  * `look`: shirt, bottom, skin, hair, shoes, racket, `build` ('f' oder 'm', sonst entscheidet `long`), `style` (Frisur, siehe `HAIR` in human/wardrobe.js), beard, cap, `shades`: Sonnenbrille,
  *  `kilt`, `skirt` ({ color, trim }): Faltenrock, `trousers`: lange Hose, `straw` ({ color, band }): Strohhut,
- *  `polo` ({ base, trim, sleeveless }): feines Polohemd mit Zierstreifen, `waistcoat` ({ color, bow }): Weste mit Fliege für den Konzertsaal,
+ *  `striped` ({ base, stripe }): Ringelhemd, `polo` ({ base, trim, sleeveless }): feines Polohemd mit Zierstreifen, `waistcoat` ({ color, bow }): Weste mit Fliege für den Konzertsaal,
  *  `knit` ({ base, pattern, accent }): Norwegerpullover, `barefoot`: ohne Schuhe,
  *  `jacket` ({ color, collar, button, rough, plush }): kurze Jacke, zum Beispiel aus Leder mit Fellkragen (`plush`), `flyer` ({ color, glass }): Fliegerhaube mit Brille, `beret`, `kepi` ({ color, band, badge }): Schaffnermütze, `toque`: Kochmütze,
  *  für den Winter: `warm` (lange Ärmel und Hose, Handschuhe in `gloves`), `beanie` mit `band`, `scarf`,

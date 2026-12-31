@@ -1,7 +1,7 @@
 import countryShapes from '../../data/europe.js';
 import { MAP, project } from '../campaign/projection.js';
 import { rng } from '../core/noise.js';
-import { BALL, DOT, NAME, placeName } from './labels.js';
+import { BALL, DOT, LINE, NAME, placeName } from './labels.js';
 import { canvas, dab, brushed, weather, INK, COLORS, LETTERING } from './paint.js';
 
 /** Bildpunkte je Karteneinheit. */
@@ -243,7 +243,7 @@ function stop(g, [x, y], i, state, tasks, { final, name, location }, selected) {
     r = rng(i + 5),
     R = state === 'locked' ? 22 : BALL,
     edge = state === 'locked' ? R : DOT,
-    title = location?.name ?? name ?? `Ort ${i + 1}`;
+    title = location?.mapName ?? location?.name ?? name ?? `Ort ${i + 1}`;
   g.save();
   g.translate(x, y);
   if (selected) {
@@ -307,7 +307,7 @@ function stop(g, [x, y], i, state, tasks, { final, name, location }, selected) {
   if (state === 'locked') word(g, final ? '?' : String(i + 1), x + 36, y + 42, 38, COLORS.cream);
   else {
     const n = placeName([x, y], title, mapSide, mapNudge);
-    word(g, title, n.x, n.y, NAME, COLORS.yellow, { align: n.align, tilt: -0.03 });
+    n.lines.forEach((l, k) => word(g, l, n.x, n.y - (n.lines.length - 1 - k) * LINE, NAME, COLORS.yellow, { align: n.align, tilt: -0.03 })); // prettier-ignore
   }
 }
 

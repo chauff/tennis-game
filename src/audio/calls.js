@@ -530,6 +530,67 @@ export const CALLS = {
       [40, 47, 52, 56, 59, 64].forEach((n, i) => pluck(t + up + i * 0.008, n, 0.3 + 0.08 * k, k < 3 ? 0.25 : 1.9));
     return c;
   },
+  /** Musette-Walzer auf dem Akkordeon, ein paar Häuser weiter: Bass, zwei Akkordschläge und eine Melodie aus drei leicht verstimmten Zungen. */
+  musette(v) {
+    const beat = 0.33,
+      c = new Clip(beat * 48 + 1.2, 470 + v),
+      hz = (n) => 440 * 2 ** ((n - 69) / 12),
+      reed = (at, dur, n, vol) => {
+        for (const d of [-0.006, 0, 0.007]) c.tone({ at, dur, f: hz(n) * (1 + d), over: [0.5, 0.42, 0.22, 0.2, 0.1, 0.08], vol: vol / 3, attack: 0.025, fall: 0.35 }); // prettier-ignore
+      },
+      bars = [[45, [57, 60, 64]], [45, [57, 60, 64]], [50, [57, 62, 65]], [50, [57, 62, 65]], [40, [56, 59, 62]], [40, [56, 59, 62]], [45, [57, 60, 64]], [45, [57, 60, 64]], [50, [57, 62, 65]], [50, [57, 62, 65]], [45, [57, 60, 64]], [45, [57, 60, 64]], [40, [56, 59, 62]], [40, [56, 59, 62]], [45, [57, 60, 64]], [45, [57, 60, 64]]], // prettier-ignore
+      // [Ton, Schläge]
+      tune = [
+        [[76, 2], [75, 0.5], [76, 0.5], [81, 2], [76, 1], [77, 2], [76, 0.5], [77, 0.5], [74, 3], [74, 2], [73, 0.5], [74, 0.5], [80, 2], [77, 1], [76, 2], [75, 0.5], [76, 0.5], [72, 3], [77, 1], [79, 1], [81, 1], [82, 2], [81, 1], [76, 1], [77, 1], [79, 1], [81, 2], [79, 1], [80, 1], [77, 1], [74, 1], [71, 1], [76, 1], [68, 1], [69, 3], [69, 2]], // prettier-ignore
+        [[69, 1], [72, 1], [76, 1], [81, 3], [77, 1], [74, 1], [69, 1], [74, 3], [71, 1], [74, 1], [80, 1], [83, 2], [80, 1], [81, 1], [76, 1], [72, 1], [69, 3], [74, 1], [77, 1], [81, 1], [86, 2], [81, 1], [84, 1], [81, 1], [76, 1], [72, 2], [76, 1], [71, 1], [76, 1], [80, 1], [83, 1], [80, 1], [76, 1], [81, 3], [81, 2]], // prettier-ignore
+      ][v % 2];
+    bars.forEach(([low, chord], i) => {
+      const t = 0.05 + i * 3 * beat;
+      c.tone({ at: t, dur: beat * 0.95, f: hz(low), over: [0.6, 0.3, 0.15], vol: 0.55, attack: 0.012, fall: 2 });
+      for (const k of [1, 2]) for (const n of chord) reed(t + k * beat, beat * 0.45, n, 0.26);
+    });
+    let t = 0.05;
+    for (const [n, b] of tune) {
+      reed(t, b * beat * 0.94, n, 0.85);
+      t += b * beat;
+    }
+    return c;
+  },
+  /** Löffel rührt in der Tasse, dann wird eine Untertasse abgestellt. */
+  crockery(v) {
+    const c = new Clip(2.6, 474 + v),
+      f = [2480, 2830, 2210][v % 3];
+    let t = 0.02;
+    for (let i = 0; i < 5 + v; i++) {
+      c.ring({ at: t, f: f * c.between(0.985, 1.015), parts: [[1, 0.6, 0.22], [1.62, 0.35, 0.14], [2.9, 0.2, 0.07]], vol: c.between(0.35, 0.7) }); // prettier-ignore
+      t += c.between(0.13, 0.21);
+    }
+    c.ring({
+      at: t + 0.35,
+      f: f * 0.47,
+      parts: [
+        [1, 0.8, 0.3],
+        [2.3, 0.6, 0.18],
+        [3.9, 0.3, 0.08],
+      ],
+      vol: 0.9,
+    });
+    return c.noise({ at: t + 0.35, dur: 0.05, f: 2600, q: 0.7, vol: 0.4, attack: 0.001 });
+  },
+  /** Fahrradklingel, einmal vorbei: kling-kling. */
+  bikebell(v) {
+    const c = new Clip(1.9, 478 + v);
+    for (const t of v % 2 ? [0.02, 0.2, 0.62, 0.8] : [0.02, 0.18])
+      for (let i = 0; i < 4; i++) c.ring({ at: t + i * 0.034, f: 2090 + 60 * v, parts: [[1, 0.5, 0.7], [2.71, 0.3, 0.4], [4.2, 0.12, 0.2]], vol: 0.5 }); // prettier-ignore
+    return c;
+  },
+  /** Schnurren einer riesigen Katze: tief, im Takt des Atems. */
+  purr(v) {
+    const c = new Clip(4.6, 481 + v);
+    for (let i = 0; i < 3; i++)
+      c.voice({ at: 0.05 + i * 1.45, dur: i % 2 ? 1.2 : 1.4, f: i % 2 ? 25 : 22, formants: [[95, 1.6, 1], [230, 2, 0.7], [520, 2, 0.3]], rough: 0.4, vol: i % 2 ? 0.75 : 1, attack: 0.25, fall: 0.4 }); // prettier-ignore
+    return c;
+  },
   /** Ruder, die eintauchen, durchziehen und abtropfen. */
   oars(v) {
     const c = new Clip(5.6, 460 + v);

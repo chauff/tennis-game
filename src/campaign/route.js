@@ -12,6 +12,7 @@ import lapland from '../locations/lapland/index.js';
 import alm from '../locations/alm/index.js';
 import heidelberg from '../locations/heidelberg/index.js';
 import hamburg from '../locations/hamburg/index.js';
+import paris from '../locations/paris/index.js';
 import sevilla from '../locations/sevilla/index.js';
 import unterwasser from '../locations/unterwasser/index.js';
 
@@ -33,6 +34,7 @@ export const ROUTE = [
   { location: alm },
   { location: heidelberg },
   { location: hamburg },
+  { location: paris },
   { location: sevilla },
   // Tennis unter Wasser: öffnet sich, wenn an allen Orten beide Runden geschafft sind
   { final: true, location: unterwasser },

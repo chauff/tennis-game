@@ -18,6 +18,8 @@ const BEAT = 60 / ODE.bpm,
     fall: [FIRST + 23.5, FIRST + 30],
     board: FIRST + 34.5,
   },
+  /** Schläge, auf denen die Orte landen: zwölf Viertel, und was darüber hinausgeht, schlüpft auf Achtel am Ende der Takte dazwischen. */
+  landings = (n) => [...Array(12).keys(), ...[3.5, 7.5, 11.5, 1.5, 5.5, 9.5, 2.5, 6.5, 10.5, 0.5, 4.5, 8.5].slice(0, Math.max(0, n - 12))].sort((a, b) => a - b), // prettier-ignore
   /** So viele Schläge braucht eine Perle von der Muschel bis an ihren Platz. */
   FLIGHT = 3.4,
   FOV = 46,
@@ -41,6 +43,7 @@ export class Finale extends Ceremony {
     this.onEnd = onEnd;
     this.stops = stops;
     this.tour = stops.filter((s) => !s.last).length;
+    this.lands = landings(this.tour);
     this.hero = this.enter(player, { mood: 'wonder' });
     this.friend = this.enter(friend, { yaw: 0.12, mood: 'wonder' });
     this.chart = createPearlChart(stops);
@@ -123,17 +126,24 @@ export class Finale extends Ceremony {
     ripples.hit(x, this.stops[i].last ? HERO_Z : -3 - (i % 4) * 3, this.stops[i].last ? 1.6 : 0.8);
   }
 
+  /** Wie viele Perlen der Faden nach `ring` Schlägen verbindet, zwischen zwei Landungen fließend. */
+  threaded(ring) {
+    const at = this.lands,
+      k = at.findIndex((l) => l > ring);
+    if (k < 0) return this.tour - 1;
+    return k ? k - 1 + (ring - at[k - 1]) / (at[k] - at[k - 1]) : 0;
+  }
   play(dt) {
     const { place } = this.world,
       { beat, chart, stops } = this,
       done = this.calm ? 1 : ease(clamp((beat - CUE.night[0]) / (CUE.night[1] - CUE.night[0])));
     place.night(done);
-    // Die Orte der Rundreise, einer je Schlag
+    // Die Orte der Rundreise im Takt der Melodie
     let nr = 0;
     stops.forEach((s, i) => {
       const p = chart.state[i];
       if (s.last) return;
-      const land = FIRST + nr,
+      const land = FIRST + this.lands[nr],
         u = clamp((beat - land + FLIGHT) / FLIGHT);
       this.fly(p.pos, chart.home(i, w), u, nr++);
       p.size = smoothstep(0, 0.12, u) * lerp(0.75, 1, u);
@@ -144,7 +154,7 @@ export class Finale extends Ceremony {
     });
     const ring = beat - FIRST;
     // Der Faden folgt den Perlen und schließt sich am Ende zum Kreis
-    chart.reach = clamp(ring, 0, this.tour - 1) + clamp((beat - CUE.ring[0]) / 1.6);
+    chart.reach = this.threaded(ring) + clamp((beat - CUE.ring[0]) / 1.6);
     chart.flash = Math.exp(-Math.max(0, beat - CUE.ring[0] - 1.6) * 0.7) * (beat > CUE.ring[0] + 1.6 ? 1 : 0) + Math.exp(-Math.max(0, beat - CUE.fall[1]) * 0.5) * (beat > CUE.fall[1] ? 1.2 : 0); // prettier-ignore
     this.last(beat);
     chart.update(dt, this.scale);

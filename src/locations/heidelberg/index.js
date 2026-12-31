@@ -6,7 +6,7 @@ export default {
   name: 'Heidelberg',
   country: 'Deutschland',
   lonLat: [8.71, 49.41],
-  mapSide: 'left',
+  mapSide: 'above',
   intro:
     'Die Alte Brücke über dem Neckar, vor dem Brückentor mit den zwei runden Türmen. Der Platz ist auf das Pflaster gemalt, statt eines Netzes steht ein Metallgitter quer über die Fahrbahn. Es ist Hochsommer: Auf beiden Seiten springen Leute von der Brücke in den Neckar, und dicht am Feld schlendern die Spaziergänger vorbei.',
 

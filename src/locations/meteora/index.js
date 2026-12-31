@@ -7,7 +7,8 @@ export default {
   name: 'Meteora',
   country: 'Griechenland',
   lonLat: [21.63, 39.72],
-  mapSide: 'left',
+  mapOffset: [-14, -30],
+  mapSide: 'above',
   intro:
     'Dein Platz hängt an vier Heißluftballons hoch über den Klosterfelsen von Meteora. Unter dir liegt ein Meer aus Wolken. Was ins Aus geht, kommt nicht wieder.',
 

@@ -87,6 +87,33 @@ const SEATS = {
     for (const s of [-1, 1]) b.add('wood', new THREE.CylinderGeometry(0.1, 0.11, 0.3, 12), s * 0.42, 0.15, 0, wood);
     return 0.435;
   },
+  /** Zwei Würfel Zucker nebeneinander. */
+  sugar(b) {
+    for (const [x, t] of [
+      [-0.3, 0.05],
+      [0.3, -0.04],
+    ])
+      b.add(
+        'stone',
+        new THREE.ExtrudeGeometry(
+          new THREE.Shape(
+            [
+              [-0.25, -0.19],
+              [0.25, -0.19],
+              [0.25, 0.19],
+              [-0.25, 0.19],
+            ].map((p) => new THREE.Vector2(...p)),
+          ),
+          { depth: 0.46, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 },
+        ).translate(0, 0, -0.23),
+        x,
+        0.22,
+        0,
+        '#f7f2e9',
+        { ry: t },
+      );
+    return 0.44;
+  },
   crate(b, { wood = WOOD }) {
     for (let i = 0; i < 4; i++)
       for (const s of [-1, 1]) {
