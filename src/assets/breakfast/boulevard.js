@@ -234,7 +234,7 @@ export function createBoulevard(renderer, { night = false, radius = 150, y = 9, 
       return geo;
     },
     targets = [blur(c, night ? 24 : 27, 1024, night ? 5 : 1.5), blur(c2, 11, 1024, 0)];
-  targets.forEach((t, i) => {
+  const shells = targets.map((t, i) => {
     const m = new THREE.Mesh(
       dome(radius - i * 45),
       new THREE.MeshBasicMaterial({ map: t.texture, fog: false, transparent: i > 0, depthWrite: false, color: new THREE.Color(1, 1, 1).multiplyScalar(power * (i && night ? 0.6 : 1)) }), // prettier-ignore
@@ -248,6 +248,7 @@ export function createBoulevard(renderer, { night = false, radius = 150, y = 9, 
     m.renderOrder = -5 + i * 3;
     m.frustumCulled = false;
     object.add(m);
+    return { m, color: m.material.color.clone() };
   });
 
   // Bewegte Unschärfe: Leute, Räder, Autos als weiche Flecken und Lichter als Scheiben
@@ -301,7 +302,7 @@ export function createBoulevard(renderer, { night = false, radius = 150, y = 9, 
   const mesh = new THREE.Mesh(
     geo,
     new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: 0 } },
+      uniforms: { uTime: { value: 0 }, uDim: { value: 1 } },
       transparent: true,
       depthWrite: false,
       blending: THREE.CustomBlending,
@@ -311,11 +312,12 @@ export function createBoulevard(renderer, { night = false, radius = 150, y = 9, 
         void main(){ vU = position.xy * 2.; vT = tint; vK = 1.; float a = radians(where.x + position.x * where.z), e = radians(where.y + position.y * where.w), R = ${(radius - 12).toFixed(1)};
           if (tint.a > 1.5) { float s = sin(where.x * 91.7 + where.y * 47.3) * 43.7; vK = ${night ? '.55 + .75 * pow(.5 + .5 * sin(uTime * (1.2 + 3. * fract(s)) + s * 9.), 3.)' : '.4 + .9 * pow(.5 + .5 * sin(uTime * (.4 + .7 * fract(s)) + s * 9.), 2.)'}; }
           gl_Position = projectionMatrix * modelViewMatrix * vec4(sin(a) * R, tan(e) * R, -cos(a) * R, 1.); }`,
-      fragmentShader: `varying vec2 vU; varying vec4 vT; varying float vK;
+      fragmentShader: `varying vec2 vU; varying vec4 vT; varying float vK; uniform float uDim;
         void main(){ float d, al; vec3 c = vT.rgb;
           if (vT.a > 1.5) { d = length(vU); al = smoothstep(1., .86, d) * (.72 + .28 * smoothstep(.5, .95, d)); gl_FragColor = vec4(c * al * vK, 0.); }
           else if (vT.a > .5) { vec2 q = abs(vU); d = pow(pow(q.x, 3.) + pow(q.y * 1.05 + .1 * q.x, 3.), .3333); al = smoothstep(1., .35, d); c = mix(c, vec3(.35, .4, .45), smoothstep(.0, .5, vU.y) * .5); gl_FragColor = vec4(c * al, al) * .85; }
           else { float w = mix(.62, .95, smoothstep(.9, .1, vU.y)); d = length(vec2(vU.x / w, max(0., abs(vU.y) - .35) / .65)); al = smoothstep(1., .25, d); c = mix(c, vec3(.55, .36, .26) * (.4 + dot(c, vec3(.4))), smoothstep(.52, .66, vU.y)); c = mix(c, c * .35, smoothstep(-.1, -.4, vU.y)); gl_FragColor = vec4(c * al, al) * .8; }
+          gl_FragColor.rgb *= uDim;
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -325,6 +327,9 @@ export function createBoulevard(renderer, { night = false, radius = 150, y = 9, 
   mesh.frustumCulled = false;
   object.add(mesh);
   object.position.y = y;
+  const SHINE = night ? 0.9 : 0.55,
+    shine = { value: SHINE },
+    hue = new THREE.Color();
   let time = 0;
   const update = (dt) => {
     time += dt;
@@ -350,7 +355,14 @@ export function createBoulevard(renderer, { night = false, radius = 150, y = 9, 
     view: {
       map: targets[0].texture,
       span: new THREE.Vector4(-VIEW.side, -VIEW.down, 2 * VIEW.side, VIEW.up + VIEW.down),
-      shine: night ? 0.9 : 0.55,
+      shine,
+    },
+    /** Zur Siegerehrung wird es Abend: 0 = wie gemalt, 1 = dunkel und blau. */
+    dusk(k) {
+      for (const { m, color } of shells)
+        m.material.color.copy(color).multiply(hue.setRGB(1 - 0.84 * k, 1 - 0.86 * k, 1 - 0.7 * k));
+      mesh.material.uniforms.uDim.value = 1 - 0.6 * k;
+      shine.value = SHINE * (1 - 0.8 * k);
     },
     dispose: () => targets.forEach((t) => t.dispose()),
   };

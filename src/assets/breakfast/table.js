@@ -10,7 +10,7 @@ export function createBistroTable(shared, { radius = 30, center = [0, -4], view,
       color,
       roughness: 0.2,
       key: `bistromarmor${wet ? '-nass' : ''}`,
-      uniforms: { uView: { value: view.map }, uSpan: { value: view.span }, uShine: { value: view.shine } },
+      uniforms: { uView: { value: view.map }, uSpan: { value: view.span }, uShine: view.shine },
       pars: 'uniform sampler2D uView; uniform vec4 uSpan; uniform float uShine;',
       surface: /* glsl */ `
         vec2 p = vWPos.xz; vec4 n = texture2D(uNoise, p * .011), m = texture2D(uNoise, p * .045 + n.rg * .35), f = texture2D(uNoise, p * .19 + n.gb * .2);

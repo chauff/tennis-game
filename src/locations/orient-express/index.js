@@ -74,7 +74,7 @@ export default {
       hair: '#6b4a34',
       skin: '#e0b492',
     },
-    goal: 10,
+    goal: 8,
     seconds: 50,
     interval: 2.5,
     look: { cloth: '#0f4a3a' },
@@ -85,7 +85,7 @@ export default {
     label: 'Geisterstunde in Transsilvanien',
     time: 'nacht',
     ball: { color: YELLOW },
-    minigame: { goal: 12, seconds: 50 },
+    minigame: { goal: 10, seconds: 50 },
     atmosphere: {
       azimuth: 24,
       cover: 0.3,

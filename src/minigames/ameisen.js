@@ -10,10 +10,10 @@ import { Drill } from './drill.js';
 
 /** Weg der Ameisenstraße [x, y, z]: links über die Tischkante, in Schlangenlinien über das hintere Feld, rechts wieder hinunter. */
 const TRAIL = [[-33.5, -5, -4.6], [-31.9, -1.2, -4.8], [-30.4, -0.12, -5], [-20, -0.1, -5.4], [-12, -0.1, -5.5], [-7.2, 0, -5], [-3, 0, -4.7], [1.6, 0, -4.8], [4.3, 0, -5.6], [4.5, 0, -7.2], [2, 0, -8.2], [-2, 0, -8.2], [-4.4, 0, -8.9], [-4.5, 0, -10.6], [-2, 0, -11.6], [2, 0, -11.6], [7, 0, -11.9], [10, -0.1, -12.4], [17, -0.1, -12.6], [26, -0.1, -12.6], [28.9, -0.12, -12.8], [30.4, -1.4, -13], [32, -5, -13]]; // prettier-ignore
-const GAP = 2.75,
+const GAP = 3.4,
   DEPTH = 8.2,
   SCATTER = 0.16,
-  HIT = 0.62,
+  HIT = 0.44,
   /** So viele heruntergefallene Leckereien bleiben höchstens liegen. */
   KEEP = 9;
 
@@ -113,7 +113,7 @@ export default class Ameisen extends Drill {
         t = clamp(((p.x - before.x) * dx + (p.z - before.z) * dz) / l2),
         ox = before.x + dx * t - p.x,
         oy = before.y + dy * t - p.y;
-      if (oy > 1.75 || Math.hypot(ox, before.z + dz * t - p.z) > HIT) continue;
+      if (oy > 1.5 || Math.hypot(ox, before.z + dz * t - p.z) > HIT) continue;
       const v = b.vel;
       this.rescue(a, new THREE.Vector3(v.x * 0.22 - ox * 3, 4.4 + Math.random() * 1.4, v.z * 0.2 - 0.6));
       b.vel.set(v.x * 0.3 + ox * 2, Math.abs(v.y) * 0.4 + 2, v.z * 0.35);

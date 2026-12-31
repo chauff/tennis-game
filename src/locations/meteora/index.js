@@ -65,7 +65,7 @@ export default {
       hair: '#cfcac0',
       skin: '#d3a37f',
     },
-    goal: 10,
+    goal: 8,
     seconds: 45,
     interval: 2.5,
     look: { cloth: '#14606b' },
@@ -76,7 +76,7 @@ export default {
     label: 'Gewitter unter den Füßen',
     time: 'nacht',
     ball: { color: YELLOW },
-    minigame: { goal: 12, seconds: 45 },
+    minigame: { goal: 10, seconds: 45 },
     atmosphere: {
       azimuth: -46,
       cover: 0.12,

@@ -52,7 +52,8 @@ export function buildParis({ scene, stage, shared, renderer, atmosphere: a, sun,
   // Der Schatten muss bis zu Teller und Tasse reichen
   Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34 });
   sun.shadow.camera.updateProjectionMatrix();
-  sun.shadow.normalBias = 0.07;
+  sun.shadow.normalBias = 0.1;
+  sun.shadow.bias = -0.0012;
   const contacts = [];
   // Hinten links der Teller, hinten rechts die Tasse
   put(createPlate(shared, 7.6), -12.5, -22.5);
@@ -156,6 +157,7 @@ export function buildParis({ scene, stage, shared, renderer, atmosphere: a, sun,
     onWater: (x, z) => splash.at(hit.set(x, FLOOR, z), 1),
     waterY: FLOOR,
     gone: 'tumble',
+    dusk: evening ? null : street.dusk,
     table: TABLE,
     street,
     lights: evening ? [[-4.8, 7, -28.6]] : [],

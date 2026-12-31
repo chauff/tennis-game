@@ -54,6 +54,8 @@ export function createDusk({ world, renderer, exposure = 1, post }) {
       a.sunk = k > 0.25;
       // Die Lichtbahnen der Sonne gehen mit ihr unter. Die Kamera steht hier tief, darum sind sie von Anfang an schwächer
       if (beams) world.beams.power = beams * 0.3 * Math.max(0, 1 - k * 4);
+      // Gemalte Hintergründe dunkeln selbst ab
+      place.dusk?.(k);
       const own = !!place.night;
       if (own) place.night(k * 0.95);
       else if (!night && !inside) {

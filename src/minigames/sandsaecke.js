@@ -65,7 +65,7 @@ export default class Sandsaecke extends Drill {
       s.add(f);
       return f;
     });
-    this.sacks = SPOTS.slice(0, options.goal).map(([x, y], i) => {
+    this.sacks = SPOTS.slice(0, options.goal + 2).map(([x, y], i) => {
       const { body, rope: line } = createSack(i, { r: R, h: H, font: LETTERING });
       s.add(body, line);
       return {
@@ -111,9 +111,9 @@ export default class Sandsaecke extends Drill {
       const p = k.mesh.position,
         dx = x - p.x,
         dy = y - p.y;
-      if (Math.abs(dy) > H / 2 + 0.05 || Math.abs(dx) > R + 0.07) {
+      if (Math.abs(dy) > H / 2 + 0.12 || Math.abs(dx) > R + 0.14) {
         // Knapp vorbei: Der Luftzug lässt ihn schaukeln
-        if (Math.hypot(dx, dy) < 1.1) k.v += Math.sign(-dx) * 0.7;
+        if (Math.hypot(dx, dy) < 1.1) k.v += Math.sign(-dx) * 0.4;
         continue;
       }
       this.cut(k, b, dx);
@@ -156,7 +156,7 @@ export default class Sandsaecke extends Drill {
 
   play(dt) {
     this.clock = (this.clock ?? 0) + dt;
-    const breeze = 0.16 * Math.sin(this.clock * 0.8) + 0.1 * Math.sin(this.clock * 1.9);
+    const breeze = 0.09 * Math.sin(this.clock * 0.8) + 0.05 * Math.sin(this.clock * 1.9);
     for (const k of this.sacks) {
       const m = k.mesh;
       if (k.down) {
@@ -166,7 +166,7 @@ export default class Sandsaecke extends Drill {
         k.a += k.v * dt;
       } else {
         // Zwei Pendel: quer und längs
-        k.v += ((-9.8 / (k.long + H / 2)) * Math.sin(k.a) + breeze * (0.7 + 0.3 * Math.sin(k.x * 7)) - k.v * 0.12) * dt;
+        k.v += ((-9.8 / (k.long + H / 2)) * Math.sin(k.a) + breeze * (0.7 + 0.3 * Math.sin(k.x * 7)) - k.v * 0.5) * dt;
         k.a += k.v * dt;
         k.w += ((-9.8 / (k.long + H / 2)) * Math.sin(k.b) + 0.1 * Math.sin(this.clock * 1.3 + k.x) - k.w * 0.2) * dt;
         k.b += k.w * dt;

@@ -70,7 +70,7 @@ export function createCroissant(shared, size = 11) {
           vec3 pale = vec3(.76, .43, .13), gold = vec3(.5, .19, .03), dark = vec3(.21, .062, .012);
           col = mix(pale, gold, smoothstep(.05, .5, b)); col = mix(col, dark, smoothstep(.55, 1.05, b));
           col *= .84 + .3 * g.r; col = mix(col, vec3(.9, .68, .36), smoothstep(.62, .74, g.g + .12 * f.r) * .45 * (1. - b));
-          rough = .3 + .35 * f.r + .2 * (1. - b); bump = f.g * .05 + g.r * .03;`,
+          rough = .3 + .35 * f.r + .2 * (1. - b); bump = f.g * .02 + g.r * .012;`,
       }),
     );
   mesh.castShadow = mesh.receiveShadow = true;
@@ -208,7 +208,7 @@ export function createSugar(shared, spots, size = 1.5) {
     p.setXYZ(i, v.x * k, v.y * k, v.z * k);
   }
   g.computeVertexNormals();
-  const m = new THREE.InstancedMesh(g, surfaceMaterial(shared, { color: '#f6f1e8', roughness: 0.75, key: 'zucker', surface: 'vec3 an = abs(vWNor); vec2 q = an.y > .6 ? vWPos.xz : an.x > .6 ? vWPos.zy : vWPos.xy; vec4 n = texture2D(uNoise, q * 1.3), f = texture2D(uNoise, q * 4.7); col *= .82 + .16 * n.r + .16 * f.g; bump = (f.g + f.r * .6) * .05; rough = .55 + .4 * f.r;', glint: 3 }), spots.length), // prettier-ignore
+  const m = new THREE.InstancedMesh(g, surfaceMaterial(shared, { color: '#f6f1e8', roughness: 0.75, key: 'zucker', surface: 'vec3 an = abs(vWNor); vec2 q = an.y > .6 ? vWPos.xz : an.x > .6 ? vWPos.zy : vWPos.xy; vec4 n = texture2D(uNoise, q * 1.3), f = texture2D(uNoise, q * 4.7); col *= .82 + .16 * n.r + .16 * f.g; bump = (f.g + f.r * .6) * .02; rough = .55 + .4 * f.r;', glint: 3 }), spots.length), // prettier-ignore
     o = new THREE.Object3D();
   spots.forEach(([x, y, z, t = 0], i) => {
     o.position.set(x, y + size * 0.42, z);

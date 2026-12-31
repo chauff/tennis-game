@@ -72,7 +72,7 @@ export default {
     label: 'Blaue Stunde nach dem Regen',
     time: 'nacht',
     ball: { color: YELLOW },
-    minigame: { goal: 12, seconds: 45, pace: 1.6 },
+    minigame: { goal: 11, seconds: 45, pace: 1.6 },
     atmosphere: {
       azimuth: 40,
       cover: 0.2,
