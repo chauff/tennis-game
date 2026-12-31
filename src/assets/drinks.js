@@ -3,6 +3,25 @@ import { Batch } from './street/batch.js';
 
 const DRINKS = ['#ff7a1c', '#e8443a', '#f2c230'];
 
+/** Glühweinbecher: roter Steingutbecher mit hellem Ring und Henkel. Gleiche Bedienung wie `createDrinks`. */
+export function createMugs(count) {
+  const b = new Batch();
+  b.add('m', new THREE.LatheGeometry([[0, 0.002], [0.034, 0], [0.041, 0.012], [0.043, 0.06], [0.041, 0.1], [0.037, 0.1], [0.038, 0.06], [0.036, 0.02], [0, 0.014]].map(([x, y]) => new THREE.Vector2(x, y)), 20), 0, 0, 0, '#a3222b'); // prettier-ignore
+  b.add('m', new THREE.CylinderGeometry(0.0436, 0.0436, 0.012, 20, 1, true), 0, 0.066, 0, '#f3ead8');
+  b.add('m', new THREE.TorusGeometry(0.026, 0.0065, 7, 16, Math.PI).rotateZ(-Math.PI / 2), 0.04, 0.052, 0, '#a3222b');
+  const cup = b.build({ m: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.32 }) }).children[0],
+    wine = new THREE.CircleGeometry(0.0375, 18).rotateX(-Math.PI / 2),
+    red = new THREE.MeshStandardMaterial({ color: '#3d0610', roughness: 0.08 });
+  return Array.from({ length: count }, () => {
+    const object = new THREE.Group(),
+      level = new THREE.Mesh(wine, red);
+    object.add(cup.clone(), level);
+    const fill = (v) => (level.position.y = 0.03 + 0.056 * v);
+    fill(0.9);
+    return { object, fill };
+  });
+}
+
 /** Bauchiges Glas mit Eiswürfel, Orangenscheibe und Halm. `fill(0..1)` stellt, wie voll es ist. */
 export function createDrinks(count) {
   const wine = new THREE.LatheGeometry(

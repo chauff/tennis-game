@@ -107,6 +107,7 @@ export class Rally {
     const fig = new Figure(look);
     if (side < 0) fig.root.rotation.y = Math.PI;
     this.world.stage.add(fig.root);
+    this.world.soak(fig.root);
     const pos = new THREE.Vector3(0, 0, side * 12.4);
     this.world.place.players.push(pos);
     return {

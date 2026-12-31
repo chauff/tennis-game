@@ -30,6 +30,9 @@ export const makeShared = (clouds = noClouds()) => ({
   uTime: { value: 0 },
   uWet: { value: 0 },
   uSnow: { value: 0 },
+  /** Wie durchnässt Kleidung und Taschen sind, und wie voll die Pfützen (siehe world/changing.js). */
+  uSoak: { value: 0 },
+  uPool: { value: 0 },
   uNoise: { value: noiseTexture() },
 });
 

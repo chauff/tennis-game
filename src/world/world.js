@@ -78,7 +78,11 @@ export function createWorld(location, conditions, renderer, sound) {
     scene.add(l.object);
     updaters.push(l.update);
   }
-  if (location.gear) stage.add(createGear(location.gear, [playerLook(location), location.match.opponent.look]));
+  if (location.gear) {
+    const gear = createGear(location.gear, [playerLook(location), location.match.opponent.look]);
+    stage.add(gear);
+    changing?.soak(gear);
+  }
   const rain = createPrecipitation(a);
   if (rain) scene.add(rain.mesh);
   // Was hier schon steht, gehört zum Ort. Figuren, Bälle und Ziele kommen erst mit dem Spiel dazu
@@ -91,6 +95,8 @@ export function createWorld(location, conditions, renderer, sound) {
     place,
     shared,
     clouds,
+    /** Lässt eine Figur im Regen nass werden, wenn sich das Wetter hier ändert. */
+    soak: (o) => changing?.soak(o),
     /** Lichtbahnen in der Luft für die Nachbearbeitung, wenn eine tiefe Sonne im Bild steht (`beams` in `atmosphere`). */
     beams: a.beams ? { dir: a.sunDir, power: a.beams * a.dim } : null,
     life,

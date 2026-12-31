@@ -13,6 +13,7 @@ import { createSnowCaps } from '../../assets/winter/snow-caps.js';
 import { createSmoke } from '../../assets/winter/smoke.js';
 import { createEiffelTower } from '../../assets/rooftops/eiffel.js';
 import { Faces, PART, chimney, createRoofscape, houseMaterial } from '../../assets/rooftops/houses.js';
+import { createPuddles } from '../../assets/street/puddles.js';
 import { createGoldenDome, createIronwork, createTerrace, createWhiteBasilica } from '../../assets/rooftops/terrace.js'; // prettier-ignore
 
 /** Halbe Maße der Dachterrasse und der Fliesen darauf, Höhe der Straße darunter. */
@@ -20,6 +21,8 @@ export const ROOF = { x: 10.6, z: 16.8, tiles: [5.5, 14.4], street: -24 };
 /** Cafétische rechts am Geländer: [x, z], dazwischen stehen die Schirme. */
 export const TABLES = [[9.15, -10.6], [9.15, -7.2], [9.15, -3.8]], // prettier-ignore
   SHADES = [[9.95, -8.9], [9.95, -5.5], [-10, -13]]; // prettier-ignore
+/** Senken in den Fliesen und im Zink. */
+const PUDDLES = [[-2.1, 5.4, 0.62, 0.4], [2.7, 8.9, 0.5, 0.34], [0.9, 2.3, 0.4, 0.3], [1.6, -4.9, 0.55, 0.42], [-2.5, -9.3, 0.5, 0.4], [-6.3, 8.2, 0.8, 0.45], [6.4, 5.2, 0.6, 0.5], [-6.9, -9.6, 0.6, 0.4], [6, -12.8, 0.7, 0.4]]; // prettier-ignore
 /** Der Turm und die Hügel in der Ferne: [x, z] in Metern. */
 const TOWER = [330, -1720],
   HILL = [-470, -1180],
@@ -212,6 +215,9 @@ export function buildParis({ scene, stage, shared, atmosphere: a, onUpdate }, lo
 
   const dust = createBursts(scene, { color: '#cfc7b8', glow: '#6a6256', count: 40 }),
     hit = new THREE.Vector3();
+  // Nach dem Schauer bleiben Pfützen stehen: [x, z, halbe Breite, halbe Länge]
+  const puddles = a.changing?.some((p) => p.rain) && createPuddles(shared, PUDDLES, { glow: '#39424c', tint: '#cfd6dc', clear: 1, drying: true }); // prettier-ignore
+  if (puddles) stage.add(puddles.object);
   let spark = 0;
   const self = {
     bounds: { x: 6.7, z: ROOF.z - 0.9 },
@@ -219,8 +225,15 @@ export function buildParis({ scene, stage, shared, atmosphere: a, onUpdate }, lo
       const ax = Math.abs(x),
         az = Math.abs(z);
       if (ax > ROOF.x || az > ROOF.z) return { y: ROOF.street, kind: 'water' };
-      return ax > X - 0.16 || az > Z - 0.16 ? { y: 1.15, kind: 'wall' } : { y: 0, kind: 'stone' };
+      return ax > X - 0.16 || az > Z - 0.16
+        ? { y: 1.15, kind: 'wall' }
+        : { y: 0, kind: puddles && puddles.covers(x, z) ? 'puddle' : 'stone' };
     },
+    onBounce: (p, v) => puddles && puddles.covers(p.x, p.z) && puddles.hit(p, 0.6 + v * 0.22),
+    /** Wer durch eine Pfütze läuft, tritt Wasser nach vorn weg. */
+    onStep:
+      puddles &&
+      ((p, turn) => puddles.covers(p.x, p.z) && puddles.hit(p, 0.45, [-Math.sin(turn) * 0.7, -Math.cos(turn) * 0.7])),
     onWater: (x, z) => dust.at(hit.set(x, ROOF.street, z), 1),
     waterY: ROOF.street,
     gone: 'tumble',
@@ -242,6 +255,7 @@ export function buildParis({ scene, stage, shared, atmosphere: a, onUpdate }, lo
   onUpdate((dt, time) => {
     for (const u of updates) u(dt, time);
     dust.update(dt);
+    if (puddles) puddles.update(dt, a.air.rain);
     self.sparkle -= dt;
     // Abends funkelt der Turm von selbst immer wieder ein paar Sekunden
     const own = look.tower && time % 38 > 26 ? 1 : 0;

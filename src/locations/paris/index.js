@@ -182,9 +182,9 @@ export default {
       ],
     },
     life: [
-      { ...GUESTS, wear: 'winter' },
+      { ...GUESTS, wear: 'winter', hot: true },
       { ...PAINTER, motif: 'sterne' },
-      { ...BAKER, look: { vest: '#5a4030', sleeve: 'long' } },
+      { ...BAKER, asset: 'mulled-wine' },
       { ...DOG, look: { coat: '#2f4f5c', beanie: '#e3754b', gloves: '#e3754b' }, umbrella: '#e3b04b' },
       { ...SMOKER, look: { coat: '#4a3a2c', beanie: '#8a3a2a', gloves: '#2a2420' } },
       {

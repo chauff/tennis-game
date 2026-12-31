@@ -9,7 +9,7 @@ import { createDance } from './lakeland/dance.js';
 import { createPyre } from './lakeland/pyre.js';
 import { createCarryRace } from './quirks/carry-race.js';
 import { createRaftBand } from './quirks/raft-band.js';
-import { createBaker, createDogWalker, createPipeSmoker } from './rooftops/regulars.js';
+import { createBaker, createDogWalker, createMulledWine, createPipeSmoker } from './rooftops/regulars.js';
 import { createLaundry } from './laundry.js';
 import { createCatBurglar } from './quirks/cat-burglar.js';
 import { createPainter } from './rooftops/painter.js';
@@ -111,6 +111,7 @@ export const LIFE = {
   'carry-race': createCarryRace,
   'raft-band': createRaftBand,
   baker: createBaker,
+  'mulled-wine': createMulledWine,
   'dog-walker': createDogWalker,
   'pipe-smoker': createPipeSmoker,
   laundry: createLaundry,
