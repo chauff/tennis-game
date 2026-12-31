@@ -41,7 +41,7 @@ Alles, was an mehreren Orten vorkommen kann, liegt hier einmal und wird nur eing
 | `birdfeeder.js` | Futterhaus, an das ab und zu Singvögel aus `songbird.js` (`blaumeise`, `rotkehlchen`, `gimpel`) zum Picken kommen | Zeile in `life`: `at`, `trees`, `every`, `kinds` |
 | `sky/` | Ballonflotte mit Brennern, Sandsäcke zum Abwerfen, gemalte Flamme | `balloon-fleet` als Zeile in `life`, Säcke im Minispiel `sandsaecke.js` |
 | `../world/rolling.js`, `../world/ridges.js` | Landschaft, die an einem fahrenden Platz vorbeizieht: `createRolling(shared, { length, speed, curve })` liefert `land` und `train` als `shared` für die Materialien, dazu `at(z)` und `turn`; Bergketten am Horizont | in `scene.js` (Beispiel: Orient-Express) |
-| `railway/` | Dampflok, Schlafwagen, offener Salonwagen, Dampf, Gleise, Telegrafenmasten, Tunnel, Schafherde, Gepäck; Gegenzug `passing-train` als Zeile in `life` | in `scene.js`, bauen in einen `Batch` |
+| `railway/` | Dampflok, Schlafwagen, offener Salonwagen, Dampf, Gleise, Telegrafenmasten, Tunnel, Schafherde, gemalte Champagnertürme; Gegenzug `passing-train` als Zeile in `life` | in `scene.js`, bauen in einen `Batch` |
 | `carpathia/village.js` | Bauernhäuser, Heuschober, Zäune, Holzkirche und Burg | in `scene.js`, bauen in einen `Batch` |
 | `breakfast/` | Riesiges Frühstück: Gebäck und Obst (`pastry.js`), Geschirr und Gläser (`crockery.js`), Tisch, Deckchen, Zeitung, Kerze, Tropfen (`table.js`), völlig unscharfe Straße mit Lichtscheiben (`boulevard.js`), gemalte Ameisen (`ant.js`); `table-bird` und `ladybird` als Zeile in `life` | in `scene.js` (Beispiel: Paris) |
 | `bells.js` | Kirchenglocken, die ab und zu läuten, die Glocke im Turm schwingt mit | Zeile in `life`, der Ort liefert `bell` |

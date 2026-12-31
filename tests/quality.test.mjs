@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseLevel, levelByName, thin } from '../src/core/quality.js';
+import { chooseLevel, levelByName, thin, demote, quality, setLevel } from '../src/core/quality.js';
 import * as THREE from 'three';
 import { Pace } from '../src/core/pace.js';
 import { showAll } from '../src/core/warm.js';
@@ -132,4 +132,11 @@ test('Hinter der Ladetafel ist alles einmal sichtbar, danach steht alles wie vor
     [group.visible, mesh.frustumCulled, many.count, off.visible, on.visible],
     [false, true, 0, true, true],
   );
+});
+test('Gibt die Grafikkarte auf, geht es eine Stufe tiefer weiter, auch wenn der Spieler die Stufe gewählt hat', () => {
+  setLevel('maximal');
+  assert.equal(demote(), false);
+  assert.equal(demote(true), true);
+  assert.equal(quality.level, 'hoch');
+  assert.equal(quality.auto, false);
 });

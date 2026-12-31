@@ -28,14 +28,17 @@ export function inkFigure(root, line = inkLine()) {
   const seen = new Map(),
     meshes = [];
   root.traverse((o) => o.isMesh && meshes.push(o));
-  for (const o of meshes) {
-    const m = o.material;
+  const drawn = (m) => {
     if (!seen.has(m))
       seen.set(
         m,
         toon({ color: m.color, map: m.map, side: m.side, transparent: m.transparent, opacity: m.opacity, depthWrite: m.depthWrite, alphaTest: m.alphaTest, vertexColors: m.vertexColors }), // prettier-ignore
       );
-    o.material = seen.get(m);
+    return seen.get(m);
+  };
+  for (const o of meshes) {
+    const m = o.material;
+    o.material = Array.isArray(m) ? m.map(drawn) : drawn(m);
     if (m.transparent || m.alphaTest) continue;
     const hull = o.isSkinnedMesh
       ? o.clone(false)
