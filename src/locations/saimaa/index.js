@@ -37,7 +37,7 @@ export default {
   name: 'Saimaa-See',
   country: 'Finnland',
   lonLat: [28.9, 61.9],
-  mapSide: 'right',
+  mapSide: 'left',
   intro:
     'Mittsommer in Finnland: Die Sonne geht heute nicht unter. Gespielt wird auf dem alten Tanzboden am See, und die Kapelle spielt Tango dazu.',
 
@@ -95,6 +95,14 @@ export default {
       banks: 0.7,
       fog: 0.0016,
       wind: 0.3,
+      // Der Nebel zieht ab, dann fegt der Wind durch die Birken, ein kurzer Schauer, und der Nebel kommt zurück
+      changing: [
+        { last: 16, mist: 0.75, gust: 0.05 },
+        { last: 22, mist: 0.1, gust: 0.25 },
+        { last: 16, gust: 0.95, gloom: 0.45 },
+        { last: 13, gust: 0.5, gloom: 0.8, rain: 0.7, mist: 0.4 },
+        { last: 20, gust: 0.1, mist: 0.6 },
+      ],
       tag: {
         elevation: 13,
         light: 15,
@@ -189,6 +197,14 @@ export default {
     banks: 0.4,
     fog: 0.00032,
     wind: 0.16,
+    // Ein Mittsommerabend: klar, dann Wolken mit Wind, ein paar Tropfen im Gegenlicht, dann steigt Dunst aus dem See
+    changing: [
+      { last: 30, gust: 0.15 },
+      { last: 12, gust: 0.8, gloom: 0.4 },
+      { last: 12, gust: 0.5, gloom: 0.6, rain: 0.6 },
+      { last: 20, gust: 0.1, mist: 0.5 },
+      { last: 14, gust: 0.4 },
+    ],
     abend: {
       // Mitternachtssonne: knapp über den Wäldern, links hinter dem Gegner
       elevation: 6.5,

@@ -195,14 +195,14 @@ export function createRaftBand({ at, turn = 0, first = 7, pause = 26, level = 0.
       // Am Anfang jedes vierten Takts und beim Schlussakkord gehen die Düsen los
       const now = on ? Math.floor(beat / 16) : -1;
       if (now !== bar) {
-        if (on || bar >= 0) fire = on ? 0.9 : 1.6;
+        if (on || bar >= 0) fire = on ? 1.5 : 2.2;
         bar = now;
       }
       fire = Math.max(0, fire - dt);
       const blast = smoothstep(0, 0.35, fire);
       count = damp(count, blast, blast > count ? 22 : 7, dt);
       uA.value = count;
-      uSize.value.set(0.5 + 0.55 * count, 0.3 + 3.4 * count);
+      uSize.value.set(0.6 + 0.75 * count, 0.3 + 3.4 * count);
       if (glow.material) glow.material.opacity = 0.7 * count;
 
       object.position.y = place.waterY + 0.03 * Math.sin(time * 0.9) + 0.012 * play * Math.sin(w);

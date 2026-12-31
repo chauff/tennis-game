@@ -65,7 +65,7 @@ export function buildSaimaa({ scene, stage, shared, renderer, atmosphere: a, sun
   const ground = meadowMaterial(shared, meadow);
   scene.add(
     water.mesh,
-    createTerrain(shared, { height, sizeX: 2600, minZ: -2400, maxZ: 700, cx: 0, cz: -12, nx: 330, nz: 330, material: ground, waterY: WATER, relief: 0.5 }), // prettier-ignore
+    createTerrain(shared, { height, sizeX: 2600, minZ: -2400, maxZ: 700, cx: 0, cz: -12, nx: 260, nz: 260, material: ground, waterY: WATER, relief: 0.5 }), // prettier-ignore
   );
 
   // Birken rings um den Tanzboden, Fichten dahinter, Wald auf den Inseln
@@ -119,7 +119,13 @@ export function buildSaimaa({ scene, stage, shared, renderer, atmosphere: a, sun
     else if (Math.abs(y - WATER) < 0.12 && stones.length < 46 && r() < 0.14) stones.push([x, WATER - 0.05, z, 0.25 + r() ** 2 * 1.1, 1.1 + r() * 0.5]); // prettier-ignore
   }
   scene.add(
-    createDuneGrass(shared, grass, { color: meadow.tuft, size: 0.42, dry: meadow.sere, wind: 0.4 + a.wind * 0.5 }),
+    createDuneGrass(shared, grass, {
+      color: meadow.tuft,
+      size: 0.42,
+      dry: meadow.sere,
+      wind: 0.4 + a.wind * 0.5,
+      blades: 7,
+    }),
     createDuneGrass(shared, reeds, {
       color: look.reed,
       size: 1.55,
