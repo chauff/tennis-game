@@ -154,6 +154,59 @@ const POSTS = {
       [new THREE.SphereGeometry(0.06, 16, 12).translate(0, 1.15, 0), brass()],
     ];
   },
+  /** Messing, darauf ein kleiner Heißluftballon als Knauf. */
+  ballon: (shared, { color = '#c4302b' }) => {
+    const m = brass(),
+      gores = new THREE.SphereGeometry(0.15, 32, 20),
+      p = gores.attributes.position,
+      c = [],
+      [a, b] = [new THREE.Color(color), new THREE.Color('#fbf3df')];
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i) / 0.15,
+        k = y < 0 ? 1 - 0.42 * y * y : 1,
+        turn = Math.floor(((Math.atan2(p.getX(i), p.getZ(i)) / Math.PI + 1) / 2) * 12 + 0.01);
+      p.setXYZ(i, p.getX(i) * k, p.getY(i) * (y < 0 ? 1.25 : 1) + 1.52, p.getZ(i) * k);
+      const q = turn % 2 ? a : b;
+      c.push(q.r, q.g, q.b);
+    }
+    gores.computeVertexNormals();
+    gores.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    return [
+      [tube(0.045, 0.04, 1.12, 0.56), m],
+      [tube(0.13, 0.07, 0.06, 0.03), m],
+      [tube(0.055, 0.062, 0.09, 1.15), mat('#8a5a30', 0.8)],
+      ...[0, 1, 2, 3].map((i) => [tube(0.05, 0.004, 0.2, 1.27, 4).rotateY(i * 1.57), mat('#6d5a3a')]),
+      [gores, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 })],
+    ];
+  },
+  /** Eine Kuchengabel, die mit den Zinken nach oben im Tisch steckt. */
+  gabel: () => {
+    const steel = mat('#d7dade', 0.18, 0.95),
+      flat = (points, thick = 0.026) => {
+        const s = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+        return new THREE.ExtrudeGeometry(s, { depth: thick, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 3, curveSegments: 8 }).translate(0, 0, -thick / 2); // prettier-ignore
+      };
+    const left = [[0.028, 0], [0.024, 0.55], [0.03, 0.78], [0.075, 0.92], [0.1, 1.02]], // prettier-ignore
+      tines = [-0.084, -0.028, 0.028, 0.084].map((x) => flat([[x - 0.016, 1.01], [x + 0.016, 1.01], [x + 0.012, 1.42], [x, 1.47], [x - 0.012, 1.42]])); // prettier-ignore
+    return [[flat([...left, ...left.map(([x, y]) => [-x, y]).reverse()]), steel], ...tines.map((g) => [g, steel])];
+  },
+  /** Gusseisen und Messing, oben eine kleine Signallaterne. */
+  signal: (shared, { side = 1 }) => {
+    const iron = mat('#1d2430', 0.42, 0.4),
+      m = brass();
+    return [
+      [tube(0.1, 0.06, 0.1, 0.05), iron],
+      [tube(0.042, 0.042, 1.1, 0.6), iron],
+      [tube(0.06, 0.06, 0.03, 0.14), m],
+      [tube(0.06, 0.06, 0.03, 1.08), m],
+      [new THREE.BoxGeometry(0.17, 0.2, 0.17).translate(0, 1.26, 0), iron],
+      [new THREE.ConeGeometry(0.14, 0.09, 4).rotateY(0.785).translate(0, 1.4, 0), m],
+      ...[0, 1, 2, 3].map((i) => [
+        new THREE.CylinderGeometry(0.055, 0.055, 0.012, 20).rotateX(1.5708).translate(0, 1.26, 0.09).rotateY(i * 1.5708),
+        new THREE.MeshStandardMaterial({ color: side > 0 ? '#ff5a3a' : '#5affa0', emissive: side > 0 ? '#ff3a1a' : '#1affa0', emissiveIntensity: 1.6, roughness: 0.2 }), // prettier-ignore
+      ]),
+    ];
+  },
   /** Weiß und rot geringelter Pfahl aus dem Hafen. */
   harbour: () => [
     ...[0, 1, 2, 3, 4].map((i) => [
@@ -307,6 +360,38 @@ const RIBBONS = {
     c.fillRect(0, h * 0.14, w, 5);
     c.fillRect(0, h * 0.8, w, 5);
   },
+  /** Rot-weiß kariert wie eine Bistrotischdecke. */
+  karo(c, w, h) {
+    fill(c, w, h, '#fbf6ea');
+    c.fillStyle = 'rgba(190,28,36,.62)';
+    const s = h / 4;
+    for (let x = 0; x < w; x += s * 2) c.fillRect(x, 0, s, h);
+    for (let y = 0; y < h; y += s * 2) c.fillRect(0, y, w, s);
+  },
+  /** Zacken in den Farben der Ballons. */
+  zacken(c, w, h) {
+    fill(c, w, h, '#fbf3df');
+    zigzag(c, w, h * 0.5, h * 0.3, 5, '#c4302b', 13);
+    zigzag(c, w, h * 0.5 + 15, h * 0.3, 5, '#e2a62a', 6);
+    zigzag(c, w, h * 0.5 - 15, h * 0.3, 5, '#14606b', 6);
+  },
+  /** Nachtblau mit goldener Borte und Sternen wie ein alter Luxuszug. */
+  salon(c, w, h) {
+    fill(c, w, h, '#16254a');
+    c.fillStyle = '#d9ac52';
+    c.fillRect(0, 5, w, 4);
+    c.fillRect(0, h - 9, w, 4);
+    for (let i = 0; i < 4; i++) {
+      const x = ((i + 0.5) / 4) * w;
+      c.beginPath();
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * 6.2832,
+          r = k % 2 ? 5 : k % 4 ? 11 : 17;
+        c.lineTo(x + Math.sin(a) * r, h / 2 - Math.cos(a) * r);
+      }
+      c.fill();
+    }
+  },
   /** Klaviertasten: je sieben weiße mit den fünf schwarzen darüber. */
   keys(c, w, h) {
     fill(c, w, h, '#fbf6ea');
@@ -408,6 +493,9 @@ export const NETS = {
   kletterseil: { net: { wear: 0.15, cord: '#27517f', cell: 0.17, thick: 3.8, ribbon: twisted('#f08a24', '#8e2f16'), band: '#f08a24', bandHeight: 0.07 }, post: ['timber', { color: '#5b4430', rope: '#f08a24' }], extra: carabiners }, // prettier-ignore
   edelweiss: { net: { wear: 0, cord: '#2a2018', ribbon: RIBBONS.edelweiss, band: '#a8231f', bandHeight: 0.095 }, post: ['timber', { color: '#7a5434', rope: '#a8231f' }] }, // prettier-ignore
   hafen: { net: { wear: 0.1, cord: '#1c2430', cell: 0.12, thick: 3, ribbon: RIBBONS.signals, band: '#f4f2ea', bandHeight: 0.105 }, post: ['harbour'] }, // prettier-ignore
+  ballonfahrt: { net: { wear: 0.1, cord: '#5b4426', cell: 0.15, thick: 3.6, ribbon: RIBBONS.zacken, band: '#fbf3df', bandHeight: 0.1 }, post: ['ballon'] }, // prettier-ignore
+  bistro: { net: { wear: 0, cord: '#f3efe4', cell: 0.13, thick: 3, ribbon: RIBBONS.karo, band: '#fbf6ea', bandHeight: 0.11 }, post: ['gabel'] }, // prettier-ignore
+  gepaecknetz: { net: { wear: 0.1, mesh: 'diamond', cord: '#c9a35a', cell: 0.13, thick: 3.2, ribbon: RIBBONS.salon, band: '#16254a', bandHeight: 0.1 }, post: ['signal'] }, // prettier-ignore
   spitze: { net: { wear: 0, mesh: 'lace', cord: '#fffaf0', cell: 0.19, thick: 2.2, ribbon: RIBBONS.lunares, band: '#c81f2c', bandHeight: 0.095 }, post: ['brass'] }, // prettier-ignore
 };
 

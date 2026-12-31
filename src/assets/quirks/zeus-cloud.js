@@ -14,7 +14,7 @@ const ZEUS = { top: '#f4efe2', gown: '#f4efe2', shoes: '#c9963c', hair: '#f4f2ec
 const TALL = 1.35;
 
 /** Bauschige Wolke aus vielen Ballen, oben hell, unten blaugrau. */
-function createCloud() {
+export function createCloud() {
   const r = rng(21),
     balls = [];
   for (let i = 0; i < 26; i++) {

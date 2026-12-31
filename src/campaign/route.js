@@ -5,6 +5,7 @@ import skagen from '../locations/skagen/index.js';
 import gardasee from '../locations/gardasee/index.js';
 import rom from '../locations/rom/index.js';
 import athen from '../locations/athen/index.js';
+import meteora from '../locations/meteora/index.js';
 import verzasca from '../locations/verzasca/index.js';
 import lapland from '../locations/lapland/index.js';
 import alm from '../locations/alm/index.js';
@@ -25,6 +26,7 @@ export const ROUTE = [
   { location: gardasee },
   { location: rom },
   { location: athen },
+  { location: meteora },
   { location: verzasca },
   { location: alm },
   { location: heidelberg },

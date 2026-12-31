@@ -75,6 +75,17 @@ function babble(c, people) {
  * Ein Ort nennt sie in `sound.beds` beim Namen, z. B. `{ lap: 0.8 }`. Bei 1 sind alle gleich laut.
  */
 export const BEDS = {
+  /** Hoch oben: dünner, weiter Wind, der an Seilen und Seide zupft. */
+  heights() {
+    const c = new Clip(13, 31)
+      .noise({ dur: 13, f: (q) => 210 + 60 * Math.sin(q * 12.566), q: 0.6, vol: 0.5, attack: 0, fall: 0 })
+      .noise({ dur: 13, f: (q) => 620 + 130 * Math.sin(q * 18.85 + 1), q: 5, vol: 0.06, attack: 0, fall: 0 });
+    for (let i = 0; i < 9; i++) {
+      const at = c.rnd() * 12;
+      for (let k = 0; k < 4; k++) c.noise({ at: at + k * c.between(0.06, 0.11), dur: 0.05, f: c.between(700, 1500), q: 0.8, vol: 0.12 * c.rnd(), attack: 0.008 }); // prettier-ignore
+    }
+    return c.swell((t) => 0.75 + 0.25 * Math.sin((t / 12.4) * 6.2832)).loop();
+  },
   /** Kleine Wellen schwappen und glucksen unter einen Steg. */
   lap() {
     const c = new Clip(11, 3).noise({ dur: 11, f: 500, q: 0.5, vol: 0.1, attack: 0, fall: 0 });

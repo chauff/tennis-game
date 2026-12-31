@@ -14,6 +14,53 @@ function grains(s, n, { f, dur = 0.03, over = 0.1, vol, q = 1.2, from = 0 }) {
 
 /** Ballaufsprung und Schritt je Untergrund. */
 const GROUNDS = {
+  /** Straff gespannte Ballonseide über einem Korb: federt wie das Fell einer Trommel. */
+  silk: {
+    bounce(s, p) {
+      s.tone(148 * jitter(0.04), 104, 0.17, 0.62 * p);
+      s.tone(236 * jitter(0.04), 196, 0.11, 0.24 * p);
+      s.burst(1900, 0.7, 0.022, 0.42 * p, 'bandpass', 1000, 0.001);
+      s.burst(3600, 0.5, 0.07, 0.1 * p, 'highpass', 2400, 0.004, 0.012);
+    },
+    step(s, p) {
+      s.tone(112 * jitter(0.08), 82, 0.1, 0.55 * p);
+      s.burst(2900 * jitter(0.1), 0.6, 0.06, 0.22 * p, 'bandpass', 1900, 0.01);
+      // Weidengeflecht knarzt
+      if (Math.random() < 0.14) for (let i = 0; i < 5; i++) s.burst(900 + i * 60, 9, 0.02, 0.5 * p, 'bandpass', 960 + i * 60, 0.002, 0.03 + i * 0.017); // prettier-ignore
+    },
+  },
+  /** Leinen auf einer Marmorplatte: gedämpft, darunter kurz der Stein, und manchmal klirrt Geschirr mit. */
+  linen: {
+    bounce(s, p) {
+      s.tone(196 * jitter(0.04), 128, 0.075, 0.6 * p);
+      s.burst(820, 0.8, 0.045, 0.6 * p, 'lowpass', 320, 0.0015);
+      s.burst(2500, 1.1, 0.012, 0.3 * p, 'bandpass', 1500, 0.001);
+      if (Math.random() < 0.3)
+        for (const [f, v] of [
+          [2350, 0.06],
+          [3720, 0.035],
+        ])
+          s.tone(f * jitter(0.02), f * 0.998, 0.22, v * p, 'sine', 0.012);
+    },
+    step(s, p) {
+      s.burst(620 * jitter(0.12), 0.8, 0.05, 0.42 * p, 'lowpass', 260, 0.003);
+      s.burst(3100, 0.6, 0.05, 0.1 * p, 'bandpass', 2100, 0.01);
+    },
+  },
+  /** Teakdielen auf einem fahrenden Waggon: trockenes Holz, darunter dröhnt das Eisen. */
+  wagon: {
+    bounce(s, p) {
+      s.burst(1250, 1.2, 0.022, 0.6 * p, 'bandpass', 760, 0.001);
+      s.tone(206 * jitter(0.03), 150, 0.08, 0.5 * p);
+      s.tone(88, 71, 0.2, 0.4 * p);
+      s.tone(612 * jitter(0.03), 604, 0.13, 0.09 * p, 'triangle');
+    },
+    step(s, p) {
+      s.tone(172 * jitter(0.09), 118, 0.07, 0.6 * p);
+      s.tone(74, 62, 0.12, 0.3 * p);
+      s.burst(980, 1.3, 0.026, 0.4 * p);
+    },
+  },
   /** Holzponton, hohl über dem Wasser. */
   wood: {
     bounce(s, p) {
@@ -323,6 +370,23 @@ export const EFFECTS = {
     s.burst(900, 0.6, 0.55, 0.55, 'bandpass', 350, 0.01);
     s.tone(300, 720, 0.13, 0.18);
     s.tone(420, 900, 0.09, 0.1, 'sine', 0.13);
+  },
+  /** Verschwindet in einer Wolke: nur ein weicher Hauch. */
+  poof(s) {
+    s.burst(520, 0.5, 0.5, 0.42, 'lowpass', 180, 0.06);
+    s.burst(2400, 0.4, 0.42, 0.1, 'bandpass', 900, 0.08);
+  },
+  /** Fällt vom fahrenden Zug: Schotter spritzt und bleibt zurück. */
+  gravel(s) {
+    grains(s, 9, { f: [1300, 4200], dur: 0.03, over: 0.22, vol: 0.5 });
+    s.tone(180, 90, 0.08, 0.35);
+    s.burst(1500, 0.6, 0.5, 0.16, 'bandpass', 420, 0.03);
+  },
+  /** Fällt vom Tisch, viel später tief unten ein leises Pock. */
+  tumble(s) {
+    s.tone(900, 240, 0.42, 0.09, 'sine');
+    s.burst(1100, 0.8, 0.04, 0.2, 'lowpass', 400, 0.002, 0.5);
+    s.tone(210, 130, 0.09, 0.16, 'sine', 0.5);
   },
   /** Ball oder Schuh in einer Pfütze: kurzes, flaches Platschen auf Stein. */
   puddle(s, p) {

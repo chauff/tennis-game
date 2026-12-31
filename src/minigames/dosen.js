@@ -45,7 +45,7 @@ export default class Dosen extends Drill {
       ground: world.place.ground,
       onWater: ({ mesh, p }) => {
         mesh.visible = false;
-        this.sound.play('splash');
+        this.sound.play(world.place.gone ?? 'splash');
         world.place.onWater?.(p.x, p.z);
       },
     });

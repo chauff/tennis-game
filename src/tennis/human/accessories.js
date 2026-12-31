@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { beltGeometry, kiltGeometry, tartanCloth } from '../../assets/kilt.js';
 import { cloth, createBeanie, createCap, createDrape, createStrawHat, createVisor } from '../body.js';
 import { createCoralCrown, pearlBelt, veilSkirt } from '../enchanted.js';
+import { createBeret, createFlyer, createKepi, createToque } from '../hats.js';
 import { createHood, createSouwester, oilskin } from '../raincoat.js';
 import { pleats } from './patterns.js';
 
@@ -36,6 +37,11 @@ export function accessories(l, build, fit, { torso, head, hips }) {
   if (l.straw) hat.add(createStrawHat(l.straw));
   if (l.crown) hat.add(createCoralCrown(l.crown));
   if (l.beanie) hat.add(createBeanie(l.beanie, l.band));
+  if (l.flyer) hat.add(createFlyer(l.flyer));
+  if (l.beret) hat.add(createBeret(l.beret));
+  if (l.kepi) hat.add(createKepi(l.kepi));
+  if (l.toque) hat.add(createToque(l.toque));
+  if (l.scarf) scarf(l.scarf, build, fit, torso);
   if (rain) hat.add((rain.hat ? createSouwester : createHood)(oilskin(rain.color), std(rain.trim ?? '#e9e4d6', 0.6)));
   if (l.shades) {
     const g = std('#141414', 0.12),
@@ -102,6 +108,38 @@ export function accessories(l, build, fit, { torso, head, hips }) {
     belt(pearlBelt(), 0.03, [0.155, 0.141], 0.02);
   }
   return out;
+}
+
+/** Schal um den Hals, die Enden hängen über Brust und Rücken. */
+function scarf(color, build, fit, torso) {
+  const wool = cloth(color, 0.9, 1.1),
+    y = build.shoulder.y + 0.052,
+    [w, z, d] = fit.ring(y - 0.01),
+    ring = (r, up, k) => put(torso, new THREE.TorusGeometry(1, r, 9, 36).rotateX(Math.PI / 2).scale(w * k, 1, d * k), wool, 0, y + up, z); // prettier-ignore
+  wool.side = THREE.DoubleSide;
+  const thick = 0.024;
+  for (const [up, k] of [[0, 1.02], [0.026, 0.94]]) ring(thick, up, k).scale.y = 1; // prettier-ignore
+  const tail = (side, len, front) => {
+    const [, z1, d1] = fit.ring(y - 0.16),
+      at = [
+        [side * w * 0.55, y + 0.005, z + front * d * 0.9],
+        [side * w * 0.62, y - 0.07, z1 + front * (d1 + 0.024)],
+        [side * w * 0.7, y - len, z1 + front * (d1 + 0.03)],
+      ].map((p) => new THREE.Vector3(...p)),
+      g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(at), 14, 0.034, 10);
+    const p = g.attributes.position;
+    // flach drücken
+    const c = new THREE.CatmullRomCurve3(at);
+    for (let i = 0; i < p.count; i++) {
+      const m = c.getPointAt(Math.min(1, Math.floor(i / 11) / 14));
+      p.setZ(i, m.z + (p.getZ(i) - m.z) * 0.32);
+    }
+    g.computeVertexNormals();
+    put(torso, g, wool);
+  };
+  tail(1, 0.27, 1);
+  tail(-0.7, 0.2, 1);
+  tail(-1, 0.22, -1);
 }
 
 /** Zurückgeschlagene Kapuze mit Pelzrand. */

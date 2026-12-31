@@ -95,6 +95,7 @@ const PELVIS = 0.28;
  *  `kilt`, `skirt` ({ color, trim }): Faltenrock, `trousers`: lange Hose, `straw` ({ color, band }): Strohhut,
  *  `polo` ({ base, trim, sleeveless }): feines Polohemd mit Zierstreifen, `waistcoat` ({ color, bow }): Weste mit Fliege für den Konzertsaal,
  *  `knit` ({ base, pattern, accent }): Norwegerpullover, `barefoot`: ohne Schuhe,
+ *  `jacket` ({ color, collar, button, rough, plush }): kurze Jacke, zum Beispiel aus Leder mit Fellkragen (`plush`), `flyer` ({ color, glass }): Fliegerhaube mit Brille, `beret`, `kepi` ({ color, band, badge }): Schaffnermütze, `toque`: Kochmütze,
  *  für den Winter: `warm` (lange Ärmel und Hose, Handschuhe in `gloves`), `beanie` mit `band`, `scarf`,
  *  für die Stadt unter Wasser: `scales` ({ base, shine }): schillerndes Oberteil aus Schuppen, `veil` ({ color, trim }): schwebender Schleierrock, `crown` ({ color, pearl }): Kranz aus Korallen und Perlen,
  *  `raincoat` ({ color, trim, hat }): Öljacke mit Kapuze oder, mit `hat`, einem Südwester, dazu lange Hose und Gummistiefel in der Farbe von `shoes`,

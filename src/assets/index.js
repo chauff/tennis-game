@@ -1,5 +1,8 @@
 import { createAnglers } from './anglers.js';
 import { createSails } from './boats.js';
+import { createCloudWhale } from './quirks/cloud-whale.js';
+import { createMonkAngler } from './quirks/monk-angler.js';
+import { createBalloonFleet } from './sky/balloon.js';
 import { createBells } from './bells.js';
 import { createBirdfeeder } from './birdfeeder.js';
 import { createBirds } from './birds.js';
@@ -88,6 +91,7 @@ import { createBullBoat } from './quirks/bull-boat.js';
  * `kit` enthält `shared`, `atmosphere`, `sound` und `place` (das, was `build` des Orts zurückgibt).
  */
 export const LIFE = {
+  'balloon-fleet': createBalloonFleet,
   anglers: createAnglers,
   bells: createBells,
   birdfeeder: createBirdfeeder,
@@ -172,6 +176,8 @@ export const LIFE = {
   'vacuum-witch': createVacuumWitch,
   'sneaky-tree': createSneakyTree,
   'bull-boat': createBullBoat,
+  'monk-angler': createMonkAngler,
+  'cloud-whale': createCloudWhale,
 };
 
 export const createLife = ({ asset, ...options }, kit) => {

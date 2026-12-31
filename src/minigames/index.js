@@ -9,6 +9,7 @@ import multiball from './multiball.js';
 import nebel from './nebel.js';
 import perlen from './perlen.js';
 import schneemann from './schneemann.js';
+import sandsaecke from './sandsaecke.js';
 import wind from './wind.js';
 import zugeschneit from './zugeschneit.js';
 
@@ -22,6 +23,7 @@ export const MINIGAMES = {
   dosen,
   farbfelder,
   bullseye,
+  sandsaecke,
   schneemann,
   koerbe,
   multiball,

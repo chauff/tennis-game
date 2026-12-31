@@ -272,6 +272,35 @@ export function dress(look, build) {
     );
     add(join([0.02, 0.11, 0.2, 0.29, 0.38].map((y) => stud(coat, y, 0.007))), snap);
     cover.sleeve = wristAt;
+  } else if (l.jacket) {
+    // Kurze Jacke aus Leder oder festem Tuch mit Kragen, Knopfleiste und Bündchen
+    const { color, collar = color, button = '#c99a3f', rough = 0.42, plush = 0 } = l.jacket,
+      hide = () => std(color, rough, { side: THREE.DoubleSide }),
+      coat = shape(relax(inflate(relax(subdivide(loose(get('long'), 0.003, 0.7)), 5), 0.012), 2), (p, n) => {
+        const arm = on.armhole(p) > 0 ? 1 : 0,
+          k =
+            0.0035 * Math.sin(p[1] * (arm ? 95 : 60) + Math.sin(p[0] * 23) * 2.4) * smooth(0.04, 0.2, Math.abs(p[0])) +
+            0.002 * Math.sin(p[0] * 52 + p[1] * 13) -
+            0.01 * smooth(0.02, -0.05, p[1]) * !arm;
+        return p.map((v, i) => v + n[i] * k);
+      });
+    add(coat, folds(hide(), 'blouseFolds', 0.7));
+    const high = plush ? 0.05 : 0.034,
+      thick = plush ? 0.022 : 0.008;
+    for (const loop of rims(coat)) {
+      const y = loop.reduce((s, i) => s + coat.points[i * 3 + 1], 0) / loop.length;
+      if (y > shoulderY - 0.02 && loop.every((i) => Math.abs(coat.points[i * 3]) < 0.16))
+        add(relax(band(coat, loop, [[-0.002, -0.014], [thick, -0.004], [thick + 0.004, high * 0.6], [thick * 0.6, high], [-0.004, high * 0.8], [-0.005, 0]]), 1), std(collar, plush ? 1 : rough, { side: THREE.DoubleSide })); // prettier-ignore
+    }
+    add(
+      inflate(
+        clip(coat, (p) => Math.min(0.014 - Math.abs(p[0]), -0.03 - p[2])),
+        0.003,
+      ),
+      hide(),
+    );
+    add(join([0.03, 0.1, 0.17, 0.24, 0.31, 0.38].map((y) => stud(coat, y, 0.0065))), std(button, 0.3, { metalness: 0.7 })); // prettier-ignore
+    cover.sleeve = wristAt;
   } else if (l.knit) {
     const wool = relax(inflate(loose(get('long')), 0.007), 2);
     printParts(
@@ -474,7 +503,7 @@ export function dress(look, build) {
     still: true,
   });
   const style = HAIR[l.style] ?? (sex === 'f' ? 'ponytail' : 'short'),
-    covered = l.cap || l.beanie || l.straw || l.raincoat;
+    covered = l.cap || l.beanie || l.straw || l.raincoat || l.flyer || l.beret || l.kepi || l.toque;
   let hair = get(style);
   if (covered) hair = clip(hair, (p) => rest.eye[1] + 0.055 + 0.25 * smooth(-0.02, -0.1, p[2]) * -0.05 - p[1]);
   // Unter der Kapuze schaut nur der Haaransatz heraus

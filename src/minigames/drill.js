@@ -219,7 +219,7 @@ export class Drill extends Minigame {
         }
         if (e === 'wall') this.sound.play('bounce', 0.4);
         if (e === 'water') {
-          this.sound.play('splash');
+          this.sound.play(this.world.place.gone ?? 'splash');
           this.world.place.onWater?.(b.pos.x, b.pos.z);
         }
       }

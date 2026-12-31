@@ -444,7 +444,7 @@ export class Rally {
           this.on.wall?.(b.pos, b.bounces);
         }
         if (e === 'water') {
-          this.sound.play('splash');
+          this.sound.play(this.world.place.gone ?? 'splash');
           this.world.place.onWater?.(b.pos.x, b.pos.z);
           this.on.water?.(b.pos, b.bounces - 1);
         }

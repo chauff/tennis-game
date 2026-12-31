@@ -570,6 +570,31 @@ export const CALLS = {
     return c;
   },
   /** Knisternde Sterne nach dem Knall. */
+  /** Brenner eines Heißluftballons: Ventil klackt, dann faucht die Flamme. */
+  burner(v) {
+    const c = new Clip(3.1, 60 + v),
+      long = c.between(1.7, 2.4);
+    c.noise({ dur: 0.02, f: 2600, q: 2, vol: 0.5, attack: 0.001 });
+    c.noise({ at: 0.05, dur: long, f: curve(900, 620, 560), q: 0.45, vol: (q) => 0.9 - 0.25 * q, attack: 0.09, fall: 0.3 });
+    c.noise({ at: 0.05, dur: long, f: 190, q: 0.9, type: 'low', vol: 0.8, attack: 0.12, fall: 0.3 });
+    c.noise({ at: 0.06, dur: long, f: 4200, q: 0.5, type: 'high', vol: 0.12, attack: 0.1, fall: 0.6 });
+    return c.noise({ at: long + 0.05, dur: 0.5, f: curve(500, 160), q: 0.6, vol: 0.25, attack: 0.03 });
+  },
+  /** Stundentrommel eines Klosters: ein Brett, das mit dem Hammer immer schneller geschlagen wird. */
+  semantron(v) {
+    const c = new Clip(7.5, 70 + v);
+    let t = 0.05,
+      gap = 0.62;
+    for (let i = 0; t < 7; i++) {
+      const f = 340 * (i % 3 === 2 ? 1.22 : 1) * c.between(0.99, 1.01),
+        vol = c.between(0.7, 1) * (i % 3 ? 0.75 : 1);
+      c.ring({ at: t, f, parts: [[1, 0.9, 0.16], [2.62, 0.45, 0.07], [4.9, 0.2, 0.04]], vol }); // prettier-ignore
+      c.noise({ at: t, dur: 0.012, f: 2100, q: 1, vol: 0.5 * vol, attack: 0.0006 });
+      t += i % 3 === 1 ? gap * 0.5 : gap;
+      gap = Math.max(0.13, gap * 0.925);
+    }
+    return c;
+  },
   crackle(v) {
     const c = new Clip(1.9, 700 + v);
     repeat(60, () => {
