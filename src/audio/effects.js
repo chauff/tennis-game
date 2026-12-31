@@ -29,22 +29,18 @@ const GROUNDS = {
       if (Math.random() < 0.14) for (let i = 0; i < 5; i++) s.burst(900 + i * 60, 9, 0.02, 0.5 * p, 'bandpass', 960 + i * 60, 0.002, 0.03 + i * 0.017); // prettier-ignore
     },
   },
-  /** Leinen auf einer Marmorplatte: gedämpft, darunter kurz der Stein, und manchmal klirrt Geschirr mit. */
-  linen: {
+  /** Tonfliesen auf einer Dachterrasse: heller, trockener Klack, darunter klingt der hohle Dachboden mit. */
+  tiles: {
     bounce(s, p) {
-      s.tone(196 * jitter(0.04), 128, 0.075, 0.6 * p);
-      s.burst(820, 0.8, 0.045, 0.6 * p, 'lowpass', 320, 0.0015);
-      s.burst(2500, 1.1, 0.012, 0.3 * p, 'bandpass', 1500, 0.001);
-      if (Math.random() < 0.3)
-        for (const [f, v] of [
-          [2350, 0.06],
-          [3720, 0.035],
-        ])
-          s.tone(f * jitter(0.02), f * 0.998, 0.22, v * p, 'sine', 0.012);
+      s.burst(2150, 1.4, 0.014, 0.7 * p, 'bandpass', 1300, 0.0008);
+      s.tone(318 * jitter(0.03), 214, 0.06, 0.55 * p);
+      s.tone(124, 96, 0.15, 0.3 * p);
+      s.tone(1480 * jitter(0.03), 1465, 0.045, 0.1 * p, 'triangle');
     },
     step(s, p) {
-      s.burst(620 * jitter(0.12), 0.8, 0.05, 0.42 * p, 'lowpass', 260, 0.003);
-      s.burst(3100, 0.6, 0.05, 0.1 * p, 'bandpass', 2100, 0.01);
+      s.burst(1500 * jitter(0.12), 1, 0.03, 0.4 * p, 'bandpass', 800, 0.002);
+      s.tone(138 * jitter(0.08), 98, 0.07, 0.35 * p);
+      s.burst(3300, 0.6, 0.05, 0.12 * p, 'bandpass', 2100, 0.012);
     },
   },
   /** Teakdielen auf einem fahrenden Waggon: trockenes Holz, darunter dröhnt das Eisen. */
@@ -379,6 +375,13 @@ export const EFFECTS = {
       s.tone(f, f * 0.996, 0.12 + Math.random() * 0.25, 0.075 * p, 'sine', Math.random() * 0.16);
     }
     grains(s, 7, { f: [3200, 7200], dur: 0.03, over: 0.3, vol: 0.5 * p, q: 5, from: 0.03 });
+  },
+  /** Ein nasser Ball klatscht auf gespannte Leinwand: dumpfe Trommel, dann spritzt Farbe. */
+  paint(s, p) {
+    s.tone(168 * jitter(0.05), 92, 0.16, 0.7 * p);
+    s.burst(900 * jitter(0.1), 0.7, 0.1, 0.7 * p, 'lowpass', 320, 0.002);
+    s.burst(2300, 0.9, 0.09, 0.3 * p, 'bandpass', 900, 0.004, 0.02);
+    grains(s, 6, { f: [700, 1900], dur: 0.03, over: 0.25, vol: 0.22 * p, q: 3, from: 0.05 });
   },
   /** Verschwindet in einer Wolke: nur ein weicher Hauch. */
   poof(s) {

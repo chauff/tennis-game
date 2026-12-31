@@ -556,6 +556,30 @@ export const CALLS = {
     }
     return c;
   },
+  /** Der Höllengalopp von Offenbach auf dem Akkordeon, 32 Viertel zu 0,29 Sekunden. */
+  cancan(v) {
+    const beat = 0.29,
+      c = new Clip(beat * 32 + 1, 590 + v),
+      hz = (n) => 440 * 2 ** ((n - 69) / 12),
+      reed = (at, dur, n, vol) => {
+        for (const d of [-0.006, 0.006]) c.tone({ at, dur, f: hz(n) * (1 + d), over: [0.5, 0.42, 0.22, 0.2, 0.1], vol: vol / 2, attack: 0.012, fall: 0.6 }); // prettier-ignore
+      },
+      // [Ton, Viertel]
+      half = [[72, 2], [74, 0.5], [77, 0.5], [76, 0.5], [74, 0.5], [79, 1], [79, 1], [79, 0.5], [81, 0.5], [76, 0.5], [77, 0.5], [74, 1], [74, 1], [74, 0.5], [77, 0.5], [76, 0.5], [74, 0.5]], // prettier-ignore
+      tune = [...half, [72, 0.5], [84, 0.5], [83, 0.5], [81, 0.5], [79, 0.5], [77, 0.5], [76, 0.5], [74, 0.5], ...half, [72, 0.5], [79, 0.5], [74, 0.5], [76, 0.5], [72, 1], [72, 1]], // prettier-ignore
+      bass = [48, 48, 55, 55, 55, 55, 48, 48];
+    let t = 0.03;
+    for (const [n, q] of tune) {
+      reed(t, q * beat * 0.9, n + (v % 2 ? 2 : 0), 0.8);
+      t += q * beat;
+    }
+    for (let i = 0; i < 32; i++) {
+      const low = bass[(i >> 1) % 8] + (v % 2 ? 2 : 0);
+      if (i % 2) for (const k of [16, 19, 24]) reed(0.03 + i * beat, beat * 0.4, low + k - (low % 12 === 7 ? 5 : 0), 0.2);
+      else c.tone({ at: 0.03 + i * beat, dur: beat * 0.8, f: hz(low), over: [0.6, 0.3, 0.15], vol: 0.6, attack: 0.008, fall: 2 }); // prettier-ignore
+    }
+    return c;
+  },
   /** Löffel rührt in der Tasse, dann wird eine Untertasse abgestellt. */
   crockery(v) {
     const c = new Clip(2.6, 474 + v),
@@ -576,20 +600,6 @@ export const CALLS = {
       vol: 0.9,
     });
     return c.noise({ at: t + 0.35, dur: 0.05, f: 2600, q: 0.7, vol: 0.4, attack: 0.001 });
-  },
-  /** Fahrradklingel, einmal vorbei: kling-kling. */
-  bikebell(v) {
-    const c = new Clip(1.9, 478 + v);
-    for (const t of v % 2 ? [0.02, 0.2, 0.62, 0.8] : [0.02, 0.18])
-      for (let i = 0; i < 4; i++) c.ring({ at: t + i * 0.034, f: 2090 + 60 * v, parts: [[1, 0.5, 0.7], [2.71, 0.3, 0.4], [4.2, 0.12, 0.2]], vol: 0.5 }); // prettier-ignore
-    return c;
-  },
-  /** Schnurren einer riesigen Katze: tief, im Takt des Atems. */
-  purr(v) {
-    const c = new Clip(4.6, 481 + v);
-    for (let i = 0; i < 3; i++)
-      c.voice({ at: 0.05 + i * 1.45, dur: i % 2 ? 1.2 : 1.4, f: i % 2 ? 25 : 22, formants: [[95, 1.6, 1], [230, 2, 0.7], [520, 2, 0.3]], rough: 0.4, vol: i % 2 ? 0.75 : 1, attack: 0.25, fall: 0.4 }); // prettier-ignore
-    return c;
   },
   /** Ruder, die eintauchen, durchziehen und abtropfen. */
   oars(v) {

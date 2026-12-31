@@ -212,10 +212,10 @@ export function createCafeGuests({ tables, from }, { place, sound }) {
     object,
     guests,
     spots: guests.map((g) => g.spot),
-    update(dt, time, stop, at) {
+    update(dt, time, stop = null, at = null) {
       if (!guests.length) return;
       applause -= dt;
-      for (const g of guests) pose(g, dt, time, stop && stop.spot.stand === g.spot.stand ? at : null);
+      for (const g of guests) pose(g, dt, time, stop?.spot?.stand === g.spot.stand ? at : null);
       limbs.flush();
     },
   };

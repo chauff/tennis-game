@@ -1,6 +1,10 @@
 import { YELLOW } from '../../assets/ball-marker.js';
 import { buildParis } from './scene.js';
 
+/** Zwei Tische mit Gästen und der Maler in der Ecke, in beiden Runden dabei. */
+const GUESTS = { asset: 'cafe-guests', tables: [[7.25, -6.4], [7.25, -10.4]], from: 5 }, // prettier-ignore
+  PAINTER = { asset: 'painter', at: [-7.1, -11], turn: 0.25 };
+
 /** Alles, was man an diesem Ort leicht ändern kann, steht in dieser Datei. */
 export default {
   id: 'paris',
@@ -9,7 +13,7 @@ export default {
   lonLat: [2.35, 48.86],
   mapSide: 'left',
   intro:
-    'Dein Platz ist ein Platzdeckchen auf einem Pariser Bistrotisch. Ihr seid drei Zentimeter groß, und das Frühstück ist schon serviert.',
+    'Gespielt wird auf einer Dachterrasse über Paris. Geht der Ball über das Geländer, liegt er sechs Stockwerke tiefer auf der Straße.',
 
   match: {
     opponent: {
@@ -45,26 +49,27 @@ export default {
   /** Sportsachen neben dem Netz, Bausteine in src/assets/gear.js. */
   gear: {
     x: 6.3,
-    mine: { seat: 'sugar', bag: 'holdall', color: '#1f3358', trim: '#f6f1e6', towel: { colors: ['#f6f1e6', '#b3202c'] }, bottle: 'thermos' }, // prettier-ignore
-    theirs: { seat: 'sugar', bag: 'holdall', color: '#b3202c', trim: '#f6f1e6', roll: '#f6f1e6', bottle: 'thermos' },
+    mine: { seat: 'crate', bag: 'holdall', color: '#1f3358', trim: '#f6f1e6', towel: { colors: ['#f6f1e6', '#b3202c'] }, bottle: 'thermos' }, // prettier-ignore
+    theirs: { seat: 'crate', bag: 'holdall', color: '#b3202c', trim: '#f6f1e6', roll: '#f6f1e6', bottle: 'thermos' },
   },
 
   minigame: {
-    id: 'ameisen',
+    id: 'gemaelde',
     operator: {
-      jacket: { color: '#f8f6f0', collar: '#f8f6f0', button: '#2a2a2e' },
-      toque: true,
+      jacket: { color: '#5d7fa8', collar: '#f1ead8', button: '#f1ead8' },
       trousers: true,
-      bottom: '#3a4048',
-      shoes: '#17130f',
-      scarf: '#b3202c',
+      bottom: '#4a4038',
+      beret: '#1c1d26',
+      scarf: '#d8862a',
+      shoes: '#2a1f18',
+      beard: true,
       hair: '#4a3020',
       skin: '#e6bc9c',
     },
-    goal: 10,
-    seconds: 45,
-    interval: 2.3,
-    pace: 1.15,
+    goal: 9,
+    seconds: 50,
+    interval: 1.6,
+    motif: 'morgen',
   },
 
   /** Runde 2, siehe src/campaign/rounds.js: Licht, Wetter und was sonst anders ist. */
@@ -72,7 +77,7 @@ export default {
     label: 'Blaue Stunde nach dem Regen',
     time: 'nacht',
     ball: { color: YELLOW },
-    minigame: { goal: 11, seconds: 45, pace: 1.6 },
+    minigame: { goal: 12, seconds: 60, cols: 4, cell: [1.35, 0.9], roll: 1.1, motif: 'sterne' },
     atmosphere: {
       azimuth: 40,
       cover: 0.2,
@@ -83,14 +88,14 @@ export default {
         sun: '#9fb4e6',
         sunPower: 0.7,
         zenith: '#0d1a40',
-        horizon: '#7a5a70',
+        horizon: '#5d5a7c',
         cloudLight: '#8a86b0',
         cloudDark: '#1a2140',
         ambient: 0.55,
         exposure: 1.05,
       },
     },
-    look: { evening: true, wet: 0.55, marble: '#b9b2ac', street: 0.8, mat: { color: '#17414c', trim: '#d9b36a', line: '#fff3da' } }, // prettier-ignore
+    look: { tower: 0.9, glow: 0.5, windows: { lit: 0.42, glow: 2.4 } },
     opponent: {
       look: {
         polo: { base: '#f3ead4', trim: '#17151c' },
@@ -120,56 +125,77 @@ export default {
       ready: ['clink'],
       calls: [
         { name: 'musette', every: [34, 50], first: [2, 4], level: 0.2, far: 0.55, side: -0.5 },
-        { name: 'crockery', every: [9, 20], first: [5, 8], level: 0.2, far: 0.4 },
-        { name: 'scooter', every: [22, 44], first: [10, 16], level: 0.13, far: 0.6 },
+        { name: 'scooter', every: [18, 40], first: [10, 16], level: 0.12, far: 0.75 },
+        { name: 'churchbells', every: [70, 110], first: [24, 34], level: 0.12, far: 0.85 },
       ],
     },
-    quirk: { asset: 'mouse-waltz' },
-    life: [{ asset: 'ladybird', at: [[-9.5, -16], [-9, -5], [-10, 4], [-8.8, 14]] }], // prettier-ignore
+    quirk: { asset: 'tower-dance' },
+    life: [
+      GUESTS,
+      { ...PAINTER, motif: 'sterne' },
+      {
+        asset: 'moths',
+        lamps: [
+          [-8.1, 4.1, -16.4],
+          [8.1, 4.1, -16.4],
+        ],
+      },
+    ],
   },
 
   sound: {
-    ground: 'linen',
+    ground: 'tiles',
     wind: 0.03,
     tone: 262,
-    beds: { terrace: 0.5 },
+    beds: { rooftops: 0.55 },
     calls: [
-      { name: 'crockery', every: [7, 16], first: [2, 4], level: 0.24, far: 0.35 },
-      { name: 'bikebell', every: [16, 34], first: [6, 10], level: 0.16, far: 0.5 },
+      { name: 'crockery', every: [9, 19], first: [2, 4], level: 0.18, far: 0.3 },
+      { name: 'churchbells', every: [60, 100], first: [12, 20], level: 0.12, far: 0.85 },
       { name: 'musette', every: [60, 95], first: [16, 24], level: 0.13, far: 0.7, side: 0.6 },
     ],
     ready: ['clink'],
   },
-  time: 'tag',
+  time: 'abend',
   atmosphere: {
-    azimuth: 34,
-    cover: 0.3,
-    banks: 0.3,
-    fog: 0.0004,
-    wind: 0.1,
+    azimuth: -46,
+    cover: 0.24,
+    banks: 0.55,
+    fog: 0.00044,
+    wind: 0.2,
     shade: 0.4,
-    tag: {
-      elevation: 36,
-      sun: '#ffe6bd',
-      sunPower: 4.1,
-      zenith: '#6f9fd2',
-      horizon: '#f0e4d2',
-      cloudLight: '#fff8ee',
-      cloudDark: '#b6bccb',
-      ambient: 0.85,
-      exposure: 0.84,
+    abend: {
+      // Goldener Spätnachmittag, die Sonne steht links hinter dem Gegner
+      elevation: 17,
+      light: 22,
+      sun: '#ffd196',
+      sunPower: 4.4,
+      zenith: '#3f7fd0',
+      horizon: '#efcfae',
+      cloudLight: '#fff0da',
+      cloudDark: '#a99fb0',
+      ambient: 0.8,
+      exposure: 0.86,
     },
   },
   camera: { pitch: 8, top: 0.1, upright: { pitch: 15, top: 0.26 } },
   lookAround: { from: [-9, 6, 24], to: [3, 2, -30], far: 40 },
 
-  quirk: { asset: 'table-cat' },
+  quirk: { asset: 'sweeps', at: [6.7, -2.05, -37.5] },
   life: [
-    { asset: 'table-bird', kind: 'rotkehlchen' },
-    { asset: 'ladybird', at: [[9, 14], [8.8, 6], [9.4, -4], [8.8, -13], [6, -19]] }, // prettier-ignore
+    GUESTS,
+    PAINTER,
+    { asset: 'birds', kind: 'taube', count: [3, 6], every: [9, 22], first: [2, 5], height: [3, 9], distance: [30, 70] },
+    {
+      asset: 'butterflies',
+      areas: [
+        [-7.9, -7, -15, -7],
+        [-6.8, -3, -16.6, -15.6],
+      ],
+      count: 4,
+    },
   ],
 
-  look: { street: 1 },
+  look: {},
   build(kit) {
     return buildParis(kit, this.look);
   },
