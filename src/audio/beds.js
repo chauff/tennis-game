@@ -1,0 +1,314 @@
+import { Clip, curve } from './clip.js';
+
+const TAU = 6.28318;
+
+/** Aufsteigende Luftblasen, das Glucksen in jedem Wasser. */
+function bubbles(c, n, { f = [350, 1100], vol = 0.3, dur = [0.02, 0.07] } = {}) {
+  for (let i = 0; i < n; i++) {
+    const g = c.between(...f);
+    c.tone({
+      at: c.rnd() * c.seconds,
+      dur: c.between(...dur),
+      f: curve(g, g * c.between(1.15, 1.7)),
+      vol: vol * c.rnd() ** 2,
+      attack: 0.003,
+    });
+  }
+  return c;
+}
+
+/** Tropfen, die aufschlagen. */
+function drops(c, n, { f = [1800, 7000], vol = 0.5, dur = 0.012, q = 1.2 } = {}) {
+  for (let i = 0; i < n; i++)
+    c.noise({
+      at: c.rnd() * c.seconds,
+      dur: dur * c.between(0.6, 1.8),
+      f: c.between(...f),
+      q,
+      vol: vol * c.rnd() ** 3,
+      attack: 0.0006,
+    });
+  return c;
+}
+
+/** Stimmengewirr: viele Leute reden durcheinander, zu verstehen ist nichts. */
+function babble(c, people) {
+  const vowels = [
+    [700, 1150, 2500],
+    [420, 1950, 2600],
+    [320, 2250, 2900],
+    [480, 900, 2450],
+    [360, 780, 2300],
+  ];
+  for (let p = 0; p < people; p++) {
+    const deep = c.rnd() < 0.5,
+      f0 = deep ? c.between(95, 140) : c.between(175, 240),
+      near = c.between(0.3, 1),
+      size = deep ? 1 : 1.14;
+    for (let t = c.rnd() * 2; t < c.seconds - 0.3;) {
+      // Ein Satz aus einigen Silben, danach hört die Person zu
+      const syllables = 3 + ((c.rnd() * 9) | 0);
+      for (let s = 0; s < syllables && t < c.seconds - 0.3; s++) {
+        const dur = c.between(0.09, 0.24),
+          [a, b, d] = vowels[(c.rnd() * vowels.length) | 0],
+          tune = f0 * (1.18 - (0.3 * s) / syllables) * c.between(0.94, 1.08);
+        if (c.rnd() < 0.45) c.noise({ at: t, dur: 0.05, f: c.between(2500, 5200), vol: 0.12 * near, attack: 0.01 });
+        c.voice({
+          at: t + 0.03,
+          dur,
+          f: curve(tune, tune * c.between(0.9, 1.12)),
+          formants: [[a * size, 6, 1], [b * size, 8, 0.55], [d * size, 9, 0.25]], // prettier-ignore
+          vol: near * c.between(0.6, 1),
+          attack: 0.025,
+          fall: 1.2,
+        });
+        t += dur + c.between(0.02, 0.07);
+      }
+      t += c.between(0.5, 2.8);
+    }
+  }
+  return c;
+}
+
+/**
+ * Dauergeräusche der Orte. Jedes wird einmal berechnet und läuft dann in Schleife.
+ * Ein Ort nennt sie in `sound.beds` beim Namen, z. B. `{ lap: 0.8 }`. Bei 1 sind alle gleich laut.
+ */
+export const BEDS = {
+  /** Kleine Wellen schwappen und glucksen unter einen Steg. */
+  lap() {
+    const c = new Clip(11, 3).noise({ dur: 11, f: 500, q: 0.5, vol: 0.1, attack: 0, fall: 0 });
+    for (let t = 0.1; t < 10; t += c.between(0.55, 1.5)) {
+      const f = c.between(380, 720);
+      c.noise({
+        at: t,
+        dur: 0.55,
+        f: curve(f * 1.7, f, f * 0.6),
+        q: 1.1,
+        vol: c.between(0.5, 1),
+        attack: 0.09,
+        fall: 3,
+      });
+      for (let i = 0; i < 4; i++) {
+        const g = c.between(240, 620);
+        c.tone({ at: t + c.between(0.08, 0.5), dur: 0.08, f: curve(g, g * 1.6), vol: 0.22 * c.rnd(), attack: 0.01 });
+      }
+    }
+    return c;
+  },
+  /** Ruhiger See: leises Auslaufen am Ufer. */
+  lake() {
+    const c = new Clip(12, 5);
+    for (let t = 0; t < 11; t += c.between(1.8, 2.8))
+      c.noise({ at: t, dur: 2.4, f: curve(900, 2100, 1300), q: 0.5, vol: c.between(0.5, 1), attack: 0.9, fall: 2 });
+    return bubbles(c, 40, { f: [500, 1300], vol: 0.2 });
+  },
+  /** Brandung: Wellen rollen an, brechen und laufen zischend aus. */
+  surf() {
+    const c = new Clip(23, 7).noise({ dur: 23, f: 260, type: 'low', vol: 0.55, attack: 0, fall: 0 });
+    for (let t = -1; t < 20; t += c.between(4.2, 6.6)) {
+      const big = c.between(0.65, 1);
+      c.noise({
+        at: t,
+        dur: 6,
+        f: curve(180, 700, 420, 300),
+        q: 0.4,
+        type: 'low',
+        vol: 2.2 * big,
+        attack: 1.7,
+        fall: 2.6,
+      });
+      c.noise({ at: t + 1.3, dur: 5, f: curve(1500, 3400, 5200), q: 0.4, vol: 0.55 * big, attack: 0.5, fall: 3.4 });
+    }
+    return c;
+  },
+  /** Bergfluss, der schnell über Felsen läuft. */
+  river() {
+    const c = new Clip(9, 9)
+      .noise({ dur: 9, f: 520, q: 0.35, vol: 0.8, attack: 0, fall: 0 })
+      .noise({ dur: 9, f: 1900, q: 0.4, vol: 0.45, attack: 0, fall: 0 });
+    return bubbles(c, 520, { f: [380, 1700], vol: 0.55, dur: [0.015, 0.05] });
+  },
+  /** Breiter Strom, der tief unter einer Brücke an den Pfeilern zieht. */
+  stream() {
+    const c = new Clip(12, 11).noise({ dur: 12, f: 330, q: 0.5, vol: 1, attack: 0, fall: 0 });
+    for (let t = 0; t < 10; t += c.between(0.7, 1.6)) {
+      const f = c.between(260, 480);
+      c.noise({ at: t, dur: 1.6, f: curve(f, f * 1.5, f * 0.8), q: 1.8, vol: c.between(0.4, 1), attack: 0.5, fall: 2 });
+    }
+    return bubbles(c, 60, { f: [200, 520], vol: 0.35, dur: [0.04, 0.1] });
+  },
+  /** Regen auf Steinpflaster. */
+  rain() {
+    const c = new Clip(7, 13).noise({ dur: 7, f: 3600, q: 0.3, vol: 0.2, attack: 0, fall: 0 });
+    drops(c, 2600, { vol: 0.9 });
+    return drops(c, 170, { f: [700, 1800], vol: 1.3, dur: 0.03, q: 2.5 });
+  },
+  /** Springbrunnen: gleichmäßiges helles Plätschern. */
+  fountain() {
+    const c = new Clip(8, 15).noise({ dur: 8, f: 1300, q: 0.4, vol: 0.32, attack: 0, fall: 0 });
+    drops(c, 700, { f: [900, 3200], vol: 0.7, dur: 0.03 });
+    return bubbles(c, 480, { f: [600, 2200], vol: 0.7, dur: [0.012, 0.04] });
+  },
+  /** Eisiger Wind, der um eine Hütte pfeift. */
+  whistle() {
+    const c = new Clip(17, 17).noise({ dur: 17, f: 240, type: 'low', vol: 0.5, attack: 0, fall: 0 }),
+      tune = [
+        [430, 610, 380, 700, 520, 430],
+        [760, 690, 940, 820, 610, 760],
+      ];
+    tune.forEach((p, i) =>
+      c.noise({
+        dur: 17,
+        f: curve(...p),
+        q: 16,
+        vol: (q) => (i ? 0.8 : 1.5) * (0.25 + 0.75 * Math.sin(q * 3.14159 * (3 + 2 * i)) ** 2),
+        attack: 0,
+        fall: 0,
+      }),
+    );
+    return c;
+  },
+  /** Grillen einer Sommernacht, jede mit eigenem Takt. */
+  crickets() {
+    const c = new Clip(10, 19);
+    for (let k = 0; k < 6; k++) {
+      const f = c.between(3900, 5000),
+        pause = c.between(0.33, 0.62),
+        vol = [1, 0.7, 0.45, 0.35, 0.25, 0.2][k];
+      for (let t = c.rnd() * pause; t < 9.8; t += pause * c.between(0.96, 1.05))
+        for (let i = 0; i < 3; i++) c.tone({ at: t + i * 0.034, dur: 0.024, f, vol, attack: 0.006, fall: 1 });
+    }
+    return c;
+  },
+  /** Zikaden in der Mittagshitze: Schnarren, das an- und abschwillt. */
+  cicadas() {
+    const c = new Clip(14, 21);
+    for (let k = 0; k < 4; k++) {
+      const f = c.between(4300, 6200),
+        beat = c.between(7.5, 10.5),
+        slow = c.between(0.09, 0.2),
+        shift = c.rnd() * 6;
+      c.noise({
+        dur: 14,
+        f,
+        q: 5,
+        vol: (q) => {
+          const t = q * 14;
+          return (
+            [1, 0.7, 0.5, 0.4][k] *
+            (0.35 + 0.65 * Math.max(0, Math.sin(TAU * beat * t))) *
+            (0.45 + 0.55 * Math.sin(TAU * slow * t + shift)) *
+            (0.7 + 0.3 * Math.sin(TAU * 172 * t))
+          );
+        },
+        attack: 0,
+        fall: 0,
+      });
+    }
+    return c;
+  },
+  /** Leute, die am Platz stehen und reden. */
+  chatter: () => babble(new Clip(13, 23), 7),
+  /** Wind, der durch eine enge Gasse seufzt und in den Kaminen brummt. */
+  alley() {
+    const c = Object.assign(new Clip(18, 25), { near: 1 });
+    for (let t = 0; t < 14; t += c.between(1.7, 3.4)) {
+      const f = c.between(260, 390);
+      c.noise({ at: t, dur: 4, f: curve(f, f * 1.45, f * 0.9), q: 5, vol: (q) => c.near * Math.sin(q * 3.14159) ** 2, attack: 0, fall: 0 }); // prettier-ignore
+      c.near = c.between(0.4, 1);
+    }
+    return c.noise({ dur: 18, f: 130, q: 3, vol: 0.5, attack: 0, fall: 0 });
+  },
+  /** Ferner Verkehr einer großen Stadt, ab und zu fährt jemand vorbei. */
+  city() {
+    const c = new Clip(19, 27).noise({ dur: 19, f: 170, type: 'low', vol: 1.3, attack: 0, fall: 0 });
+    for (let t = 0; t < 14; t += c.between(2, 4)) {
+      const f = c.between(300, 620);
+      c.noise({ at: t, dur: 4.5, f: curve(f, f * 1.7, f * 0.8), q: 0.7, vol: (q) => 0.7 * Math.sin(q * 3.14159) ** 2, attack: 0, fall: 0 }); // prettier-ignore
+    }
+    return c;
+  },
+  /** Straße im Regen gleich hinter den Häusern: Reifen zischen auf nassem Asphalt, Motoren brummen, Leute gehen vorbei. */
+  traffic() {
+    const c = new Clip(21, 31)
+      .noise({ dur: 21, f: 190, type: 'low', vol: 0.6, attack: 0, fall: 0 })
+      .noise({ dur: 21, f: 620, q: 0.5, vol: 0.22, attack: 0, fall: 0 });
+    for (let t = 0; t < 16; t += c.between(1.6, 3.6)) {
+      const f = c.between(1100, 1700),
+        near = c.between(0.4, 1),
+        e = c.between(62, 88),
+        pass = (q) => near * Math.sin(q * 3.14159) ** 3;
+      c.noise({ at: t, dur: 4.6, f: curve(f * 0.8, f * 1.35, f * 0.7), q: 0.6, vol: pass, attack: 0, fall: 0 });
+      c.voice({ at: t, dur: 4.6, f: curve(e * 1.06, e, e * 0.9), formants: [[210, 1.5, 1], [520, 2, 0.5]], rough: 0.2, vol: (q) => 0.7 * pass(q), attack: 0, fall: 0 }); // prettier-ignore
+    }
+    return c;
+  },
+  /** Pistenraupe: tiefer Diesel, rasselnde Ketten und das Singen der Hydraulik. */
+  groomer() {
+    const c = new Clip(7, 33);
+    c.voice({ dur: 7, f: (q) => 58 * (1 + 0.03 * Math.sin(q * 19)), formants: [[150, 1.5, 1], [420, 2, 0.8], [1100, 2.5, 0.35]], rough: 0.28, shake: [14.5, 0.3], vol: 1, attack: 0, fall: 0 }); // prettier-ignore
+    c.tone({ dur: 7, f: (q) => 610 * (1 + 0.015 * Math.sin(q * 31)), over: [0.3], vol: 0.05, attack: 0, fall: 0 });
+    for (let t = 0; t < 6.9; t += 0.105)
+      c.noise({
+        at: t,
+        dur: 0.07,
+        f: c.between(1300, 2300),
+        q: 1.6,
+        vol: c.between(0.25, 0.6),
+        attack: 0.004,
+        fall: 4,
+      });
+    return c;
+  },
+  /** Unter Wasser: tiefes Rauschen, das atmet, dazu Gasblasen aus dem Grund und das feine Knistern eines Riffs. */
+  deep() {
+    const c = new Clip(18, 61)
+      .noise({ dur: 18, f: 170, type: 'low', vol: 1.5, attack: 0, fall: 0 })
+      .noise({ dur: 18, f: 420, q: 0.6, vol: 0.3, attack: 0, fall: 0 })
+      .swell((t) => 0.72 + 0.28 * Math.sin(t * 0.7) * Math.sin(t * 0.31 + 1));
+    for (let i = 0; i < 150; i++) {
+      // Blasen kommen in Trauben, jede steigt im Ton
+      const f = c.between(260, 780),
+        t = (Math.floor(c.rnd() * 9) * 2 + c.rnd() * 1.1) % 17.8;
+      c.tone({
+        at: t,
+        dur: c.between(0.04, 0.1),
+        f: curve(f, f * 1.25, f * 1.9),
+        vol: 0.4 * c.rnd(),
+        attack: 0.006,
+        fall: 3,
+      });
+    }
+    for (let i = 0; i < 240; i++) c.noise({ at: c.rnd() * 17.9, dur: 0.012, f: c.between(2600, 5200), q: 3, vol: 0.3 * c.rnd(), attack: 0.001 }); // prettier-ignore
+    return c;
+  },
+  /** Offenes Feuer: tiefes Lodern, feines Prasseln und ab und zu ein Knacken im Holz. */
+  fire() {
+    const c = new Clip(11, 37)
+      .noise({ dur: 11, f: 190, type: 'low', vol: 0.8, attack: 0, fall: 0 })
+      .noise({ dur: 11, f: 900, q: 0.5, vol: 0.12, attack: 0, fall: 0 });
+    drops(c, 330, { f: [1500, 6000], vol: 0.55, dur: 0.006, q: 1.4 });
+    for (let t = 0.3; t < 10.6; t += c.between(0.25, 1.5))
+      c.noise({ at: t, dur: 0.02, f: c.between(700, 2200), q: 1.2, vol: c.between(0.4, 1), attack: 0.0006 });
+    return c;
+  },
+  /** Stille eines großen Saals: Lüftung, ein Rascheln, ein Knacken im Holz. */
+  hall() {
+    const c = new Clip(16, 29)
+      .noise({ dur: 16, f: 210, type: 'low', vol: 1, attack: 0, fall: 0 })
+      .noise({ dur: 16, f: 700, q: 0.4, vol: 0.12, attack: 0, fall: 0 });
+    for (const t of [2.2, 7.5, 12.1])
+      for (let i = 0; i < 9; i++) c.noise({ at: t + c.rnd() * 0.7, dur: 0.07, f: c.between(1800, 4200), vol: 0.4 * c.rnd(), attack: 0.02 }); // prettier-ignore
+    for (const t of [5.1, 10.4]) c.tone({ at: t, dur: 0.07, f: 420, over: [0.5, 0.3], vol: 0.35, attack: 0.001 });
+    return c;
+  },
+};
+
+/** Berechnet ein Dauergeräusch in einheitlicher Lautstärke. */
+export function bed(name) {
+  if (!BEDS[name]) throw new Error(`Unbekanntes Dauergeräusch: ${name}`);
+  const c = BEDS[name]().loop();
+  c.scale(0.05 / c.rms);
+  return c.scale(Math.min(1, 0.6 / c.peak));
+}

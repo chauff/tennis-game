@@ -1,0 +1,25 @@
+{
+  "name": "tennis-rundreise",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test",
+    "build": "node tools/build-single.mjs",
+    "map": "node tools/build-map.mjs",
+    "rapier": "node tools/vendor-rapier.mjs",
+    "format": "prettier --write src tests tools",
+    "new-place": "node tools/new-place.mjs"
+  },
+  "devDependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "d3-geo": "^3.1.2",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "puppeteer-core": "^26.3.0",
+    "three": "^0.180.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  }
+}

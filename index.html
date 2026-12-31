@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Tennis-Rundreise</title>
+<link rel="icon" href="data:,">
+<meta name="claude:search" content="Ein 3D-Tennisspiel im Browser mit einer Rundreise durch Europa. Auf einer Karte schaltet man Orte frei, spielt dort ein Match und danach ein Minispiel. Die Karte ist ein großes Wandbild in einem Innenhof im warmen Abendlicht. Der erste Ort ist ein schwimmender Ponton auf Loch Ness, das Minispiel ist Dosenschießen mit der Ballmaschine.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body data-mode="map">
+<canvas id="view"></canvas>
+
+<main id="mapscreen">
+  <div id="map"></div>
+  <h1 class="unseen">Tennis-Rundreise</h1>
+  <aside id="board">
+  <section id="panel" aria-live="polite"></section>
+  <div id="tools">
+    <label>Grafik <select id="graphics"></select></label>
+    <label><input type="checkbox" id="workshop"> Zum Testen alles öffnen</label>
+    <small id="ran" hidden></small>
+    <button id="reset" class="link" hidden>Spielstand löschen</button>
+  </div>
+  </aside>
+</main>
+
+<div id="hud">
+  <div id="score" hidden></div>
+  <div id="game" hidden><div><b id="clock">30,0</b><div id="cans" role="img"></div></div><div class="track"><div id="bar"></div></div></div>
+  <div id="corner"><button id="mute"><span>Ton aus</span></button><button id="pause"><span>Menü</span></button></div>
+  <div id="callbox"><div id="call"></div><div id="tally" hidden><small></small><div><b></b><i>:</i><b></b></div></div><div id="sub"></div></div>
+  <div id="feedback"></div>
+  <div id="hint"></div>
+  <div id="power" hidden><i></i><b>voll</b></div>
+  <div id="touch"><div id="pad"><div id="knob"></div></div><div><button data-action="lob">Lob</button><button data-action="drop">Stopp</button><button data-action="slice">Slice</button><button data-action="drive" class="big"><i>◀</i><i>▲</i><span>Schlag</span><i>▼</i><i>▶</i></button></div></div>
+  <div id="lookbar"><span>Ziehen zum Drehen, Scrollen zum Zoomen</span><span id="lookbonus" hidden><label>Tageszeit <select id="time2"></select></label> <label>Wetter <select id="weather2"></select></label></span></div>
+</div>
+
+<div id="dialog" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden><div><h2 id="dtitle"></h2><div id="dtext"></div><label id="dskip" hidden><input type="checkbox"> Nicht mehr anzeigen</label><div id="dbuttons"></div></div></div>
+<section id="result" role="dialog" aria-modal="true" aria-labelledby="rtitle" hidden><h2 id="rtitle"></h2><div id="rboard"></div><p id="rskip">Antippen zum Überspringen</p></section>
+<div id="cut"></div>
+<div id="loading" role="status" hidden><div><i></i><span id="loadtext"></span></div></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

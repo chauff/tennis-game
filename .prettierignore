@@ -1,0 +1,10 @@
+node_modules
+vendor
+dist
+shots
+package-lock.json
+*.md
+*.html
+src/map/*-data.js
+src/campaign/*-data.js
+src/assets/human/data.js
