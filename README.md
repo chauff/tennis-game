@@ -45,6 +45,8 @@ Die Spielstärke gilt auch für die Minispiele. In Edinburgh wandert die Scheibe
 
 ## Die Rundreise
 
+[Alle 17 Plätze im Bildvergleich ansehen](dev/platzvergleich.md)
+
 ![Die Karte ist ein Wandbild in einem Innenhof](screenshots/karte.jpg)
 
 An jedem Ort wartet erst ein Match, dann ein Minispiel. Wer beides schafft, reist weiter. Sind alle Orte besucht, beginnt die zweite Runde mit anderem Wetter und neuem Leben rund um den Platz. Ganz am Ende öffnet sich Baiae auf dem Meeresgrund.
