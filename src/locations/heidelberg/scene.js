@@ -438,7 +438,8 @@ export function buildHeidelberg({ scene, stage, shared, renderer, atmosphere: a,
 
   const power = look.lamps ?? 1;
   if (dark) {
-    stage.add(createGlow(lamps, { size: 2.4, strength: (a.stars ? 0.7 : 0.35) * power }));
+    // Nachts nur den Lichthof der sechs Brückenlaternen verbreitern. Die Fenster und der Platz behalten ihren Kontrast.
+    stage.add(createGlow(lamps, { size: a.stars ? 3.65 : 2.4, strength: (a.stars ? 0.994 : 0.35) * power }));
     for (const p of lamps.slice(0, a.stars ? 6 : 4)) {
       const l = new THREE.PointLight('#ffc27a', (a.stars ? 60 : 14) * power, 26, 1.6);
       l.position.copy(p);
