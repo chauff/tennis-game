@@ -26,3 +26,9 @@ export function placeName([x, y], name, side = 'above', [dx, dy] = [0, 0]) {
     left = align === 'left' ? X : align === 'right' ? X - w : X - w / 2;
   return { align, x: X, y: Y, lines, box: [left, Y - more - NAME * 0.76, left + w, Y + NAME * 0.16] };
 }
+
+/** Name für die Tafel und für Screenreader. Das Fragezeichen verrät vor dem Freispielen keinen Ort. */
+export function stopName(stop, i, locked) {
+  if (stop.final && locked) return '?';
+  return stop.location?.name ?? stop.name ?? `Ort ${i + 1}`;
+}

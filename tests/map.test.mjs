@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ROUTE } from '../src/campaign/route.js';
 import { MAP } from '../src/campaign/projection.js';
-import { DOT, placeName } from '../src/map/labels.js';
+import { DOT, placeName, stopName } from '../src/map/labels.js';
+import { Progress } from '../src/campaign/progress.js';
 import { Hints } from '../src/campaign/hints.js';
 
 const stops = ROUTE.filter((s) => s.location).map(({ at, location: L }) => ({
@@ -38,4 +39,28 @@ test('Erklärungen bleiben abgeschaltet, bis man das Häkchen wegnimmt', () => {
   assert.equal(new Hints(storage).hidden('match'), true);
   h.hide('match', false);
   assert.equal(new Hints(storage).hidden('match'), false);
+});
+
+test('Karte: Das Fragezeichen bleibt bis zum letzten Sieg in Runde zwei, auch bei anderer Reihenfolge', () => {
+  const p = new Progress(ROUTE),
+    last = ROUTE.findIndex((s) => s.final),
+    name = () => stopName(ROUTE[last], last, !p.canPlay(last));
+  assert.equal(name(), '?');
+  for (const round of [1, 2]) {
+    for (let k = 0; k < last; k++) {
+      const i = round === 1 ? k : last - 1 - k;
+      p.win(i, 'match', round);
+      if (round === 2 && i === 0) break;
+      p.win(i, 'game', round);
+    }
+  }
+  assert.equal(name(), '?');
+  assert.deepEqual(p.win(0, 'game', 2), ['bonus']);
+  assert.equal(name(), 'Baiae');
+  assert.equal(p.canPlayGame(last), false);
+  assert.deepEqual(p.win(0, 'game', 2), []);
+  p.win(last, 'match');
+  assert.equal(p.canPlayGame(last), true);
+  p.win(last, 'game');
+  assert.equal(ROUTE.flatMap((_, i) => p.tasks(i)).filter((t) => t.done).length, 66);
 });

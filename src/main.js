@@ -27,6 +27,7 @@ import { installTinIcons } from './assets/tin.js';
 import { hud } from './ui/hud.js';
 import { result } from './ui/result.js';
 import { howToPlay } from './ui/howto.js';
+import { stopName } from './map/labels.js';
 import { installPaintStyle } from './map/paint.js';
 
 const $ = (id) => document.getElementById(id);
@@ -157,14 +158,14 @@ function showPanel() {
     const tasks = ROUTE.flatMap((t, k) => (t.final || !t.location ? [] : progress.tasks(k)));
     let title = 'Freigeschaltet',
       text = 'Du hast diesen Teil der Karte aufgedeckt.';
-    if (s.final) title = L?.name ?? s.name;
+    if (s.final) title = stopName(s, i, !open);
     if (s.final && !open)
-      text = `Hier spielst du Tennis unter Wasser. Die Station öffnet sich, sobald du an allen Orten alles geschafft hast. Bisher sind es ${tasks.filter((t) => t.done).length} von ${tasks.length} Aufgaben.`;
+      text = `Schaffe beide Runden an allen ${TOUR} Orten, um das Fragezeichen aufzudecken. Du hast ${tasks.filter((t) => t.done).length} von ${tasks.length} Aufgaben geschafft.`;
     else if (!open) {
       title = 'Noch gesperrt';
       text = `Schaffe zuerst ${progress.hasGame(i - 1) ? 'das Match und das Minispiel' : 'das Match'} an Station ${i}.`;
     }
-    panel.innerHTML = `<p class="where">${where(i)}</p><h2>${title}</h2><p>${text}${L ? '' : ' Der Ort wird noch gebaut.'}</p>`;
+    panel.innerHTML = `<p class="where">${s.final && !open ? 'Noch gesperrt' : where(i)}</p><h2>${title}</h2><p>${text}${L ? '' : ' Der Ort wird noch gebaut.'}</p>`;
     return;
   }
   const b = progress.bonus,
@@ -455,7 +456,7 @@ const NEWS = {
   runde2:
     'Du hast alle Orte geschafft. Jetzt ist überall Runde 2 offen, mit anderem Licht und Wetter und etwas schwerer.',
   bonus:
-    'Du hast an allen Orten alles geschafft. Im Mittelmeer ist die letzte Station aufgetaucht, und Tageszeit und Wetter kannst du jetzt überall selbst wählen.',
+    'Beide Runden sind geschafft! Auf der Karte hat sich das Fragezeichen verwandelt. Du kannst jetzt auch Licht und Wetter wählen.',
 };
 const clock = (s) => `${s.toFixed(1).replace('.', ',')} Sekunden`;
 /** Was die Spielzeit angeht: wie lange insgesamt, und ab wann gezählt wurde. */
@@ -473,12 +474,16 @@ function finish(mode, won, text) {
   const again = ['Nochmal', () => start(mode)];
   if (!won) return dialog('Diesmal nicht', `${text}.`, [again, ['Zur Karte', showMap]]);
   const news = progress.win(app.selected, mode, app.round),
+    // Beim letzten Sieg der Tour kann jeder beliebige Ort ausgewählt sein.
+    reveal = news.includes('bonus') ? ROUTE.findIndex((s) => s.final) : -1,
     map = [
-      'Zur Karte',
+      reveal >= 0 ? 'Auf der Karte entdecken' : 'Zur Karte',
       () => {
         // Auf der Karte liegt der neue Ort gleich bereit
-        if (news.includes('ort')) app.selected++;
+        if (reveal >= 0) app.selected = reveal;
+        else if (news.includes('ort')) app.selected++;
         showMap();
+        if (reveal >= 0) $('board').scrollTop = 0;
       },
     ],
     next = mode === 'match' && progress.hasGame(app.selected);

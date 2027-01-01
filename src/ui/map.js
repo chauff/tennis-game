@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { damp, clamp } from '../core/noise.js';
 import { createCourtyard, onWall, CLOSE, FRAME } from '../map/courtyard.js';
+import { stopName } from '../map/labels.js';
 import { paintMural, states } from '../map/mural.js';
 
 /** „2 von 4 geschafft“ */
@@ -51,9 +52,10 @@ export class MapView {
       const b = document.createElement('button');
       b.className = `stop${i === selected ? ' sel' : ''}`;
       b.dataset.stop = i;
+      const name = stopName(s, i, st[i] === 'locked');
       b.setAttribute(
         'aria-label',
-        `${s.location?.name ?? s.name ?? `Ort ${i + 1}`}, ${NAMES[st[i]]}${st[i] === 'locked' ? '' : `, ${doneOf(progress, i)}`}`,
+        `${name === '?' ? 'Fragezeichen' : name}, ${NAMES[st[i]]}${st[i] === 'locked' ? '' : `, ${doneOf(progress, i)}`}`,
       );
       b.setAttribute('aria-pressed', i === selected);
       b.onclick = () => onSelect(i);

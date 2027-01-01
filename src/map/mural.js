@@ -280,15 +280,17 @@ function stop(g, [x, y], i, state, tasks, { final, name, location }, selected) {
     g.fillRect(-40, -40, 80, 80);
     for (let k = 0; k < 16; k++)
       dab(g, (r() - 0.5) * 44, (r() - 0.5) * 44, 34, 9, -0.7, k % 2 ? '#94707c' : '#614252', 0.5, r);
-    g.fillStyle = g.strokeStyle = COLORS.cream;
-    g.lineWidth = 3.6;
-    g.beginPath();
-    g.arc(0, -4, 6.5, Math.PI, 0);
-    g.lineTo(6.5, 1);
-    g.moveTo(-6.5, -4);
-    g.lineTo(-6.5, 1);
-    g.stroke();
-    g.fillRect(-10, -1, 20, 14);
+    if (!final) {
+      g.fillStyle = g.strokeStyle = COLORS.cream;
+      g.lineWidth = 3.6;
+      g.beginPath();
+      g.arc(0, -4, 6.5, Math.PI, 0);
+      g.lineTo(6.5, 1);
+      g.moveTo(-6.5, -4);
+      g.lineTo(-6.5, 1);
+      g.stroke();
+      g.fillRect(-10, -1, 20, 14);
+    }
   } else {
     g.fillStyle = state === 'done' ? COLORS.orange : COLORS.ball;
     g.fillRect(-40, -40, 80, 80);
@@ -304,7 +306,9 @@ function stop(g, [x, y], i, state, tasks, { final, name, location }, selected) {
     }
   }
   g.restore();
-  if (state === 'locked') word(g, final ? '?' : String(i + 1), x + 36, y + 42, 38, COLORS.cream);
+  // Die unbekannte Station trägt nur das Fragezeichen, ohne Schloss und Nummer daneben.
+  if (state === 'locked' && final) word(g, '?', x, y + 15, 44, COLORS.yellow, { width: 7 });
+  else if (state === 'locked') word(g, String(i + 1), x + 36, y + 42, 38, COLORS.cream);
   else {
     const n = placeName([x, y], title, mapSide, mapNudge);
     n.lines.forEach((l, k) => word(g, l, n.x, n.y - (n.lines.length - 1 - k) * LINE, NAME, COLORS.yellow, { align: n.align, tilt: -0.03 })); // prettier-ignore
