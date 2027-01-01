@@ -127,3 +127,41 @@ test('Auch beim Einsinken in eine Schneebank zerplatzt der Schneeball genau einm
   game.stopped(f);
   assert.equal(bursts, 1);
 });
+
+test('Burgenschlacht zählt den letzten Ballwechsel samt einstürzender Burg und spielt nur bei Gleichstand weiter', async () => {
+  const { default: Burgen } = await import('../src/minigames/burgen.js');
+  const results = [];
+  let feeds = 0,
+    score = [3, 5];
+  const game = Object.assign(Object.create(Burgen.prototype), {
+    time: 0.01,
+    live: true,
+    wait: 0,
+    show() {},
+    ui: { hint() {} },
+    rally: {
+      ball: { live: true },
+      feed() {
+        feeds++;
+      },
+      opponent: {},
+    },
+    score: () => score,
+    finish: (won) => results.push(won),
+  });
+  game.tick(1 / 30);
+  assert.equal(game.time, 0);
+  game.live = false;
+  game.fallen = {};
+  game.tick(1 / 30);
+  assert.deepEqual(results, []);
+  assert.equal(feeds, 0);
+  score = [5, 5];
+  game.fallen = null;
+  game.tick(1 / 30);
+  assert.equal(feeds, 1);
+  score = [6, 5];
+  game.tick(1 / 30);
+  assert.deepEqual(results, [true]);
+  assert.equal(feeds, 1);
+});
