@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial, roomPane } from '../../assets/interiors.js';
 import * as THREE from 'three';
 import { Batch } from '../../assets/street/batch.js';
 import { surfaceMaterial } from '../../core/materials.js';
@@ -74,8 +75,12 @@ export function createVilla(shared, { w = 24, d = 12, floors = 2, wall = '#e3b56
           T = arch ? 2.5 : 2.1,
           y0 = arch ? 0.35 : 1.1;
         b.box('white', W + 0.4, T + 0.3, 0.12, x, y + y0 + T / 2, z + o * -0.0 - side * 0.04, white);
-        b.box(arch ? 'dark' : 'glass', W, T, 0.1, x, y + y0 + T / 2, z - side * 0.08, arch ? '#4a3a2a' : '#2f3f46');
         if (arch) {
+          const archShape = new THREE.Shape();
+          archShape.moveTo(-W / 2, 0);
+          archShape.lineTo(W / 2, 0);
+          archShape.absarc(0, T, W / 2, 0, Math.PI, false);
+          archShape.closePath();
           b.add(
             'white',
             new THREE.CylinderGeometry(W / 2 + 0.2, W / 2 + 0.2, 0.12, 24).rotateX(Math.PI / 2),
@@ -84,15 +89,10 @@ export function createVilla(shared, { w = 24, d = 12, floors = 2, wall = '#e3b56
             z - side * 0.04,
             white,
           );
-          b.add(
-            'dark',
-            new THREE.CylinderGeometry(W / 2, W / 2, 0.14, 24).rotateX(Math.PI / 2),
-            x,
-            y + y0 + T,
-            z - side * 0.06,
-            '#4a3a2a',
-          );
+          roomPane(b, 'salon', new THREE.ShapeGeometry(archShape), x, y + y0, z - side * 0.14, { ry: Math.PI });
+          b.box('wood', W, 0.055, 0.05, x, y + y0 + T, z - side * 0.16, white);
         } else {
+          roomBox(b, 'glass', W, T, 0.1, x, y + y0 + T / 2, z - side * 0.08);
           for (const s of [-1, 1])
             b.box('wood', 0.62, T, 0.07, x + s * (W / 2 + 0.36), y + y0 + T / 2, z - side * 0.1, '#2f5a41');
           b.box('white', W + 0.7, 0.12, 0.3, x, y + y0 - 0.1, z - side * 0.1, white);
@@ -109,8 +109,8 @@ export function createVilla(shared, { w = 24, d = 12, floors = 2, wall = '#e3b56
     }),
     white: m(),
     wood: m({ roughness: 0.5 }),
-    dark: m({ emissive: '#ffb765', emissiveIntensity: lit * 0.9 }),
-    glass: m({ roughness: 0.08, metalness: 0.5, emissive: '#ffb765', emissiveIntensity: lit * 0.7 }),
+    salon: roomMaterial(shared, 'gallery', lit, 1),
+    glass: roomMaterial(shared, 'home', lit),
     tiles: surfaceMaterial(shared, {
       vertexColors: true,
       roughness: 0.9,

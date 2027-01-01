@@ -90,7 +90,7 @@ export function buildSkagen({ scene, stage, shared, atmosphere: a, sun, onUpdate
   // Ihr Schatten läge als dunkler Kasten genau auf der Seitenlinie
   flag.traverse((o) => (o.castShadow = false));
   scene.add(flag);
-  const light = createLighthouse();
+  const light = createLighthouse(shared, { night: a.stars ? 1 : 0 });
   light.position.set(46, 2, 290);
   light.rotation.y = Math.PI;
   scene.add(light);

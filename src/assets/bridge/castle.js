@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial } from '../interiors.js';
 import * as THREE from 'three';
 import { surfaceMaterial } from '../../core/materials.js';
 import { fbm, rng } from '../../core/noise.js';
@@ -52,7 +53,7 @@ export function createCastle(shared, { lit = 0, stone = '#9c7a6c', roof = '#4a4d
     windows = (x, y, w, rows, cols, h, z, share) => {
       for (let j = 0; j < rows; j++)
         for (let i = 0; i < cols; i++)
-          b.box(r() < share ? 'lamp' : 'dark', 1.35, h * 0.55, 0.12, x + ((i + 0.5) / cols) * w, y + (j + 0.52) * h, z + 0.04, '#ffffff'); // prettier-ignore
+          roomBox(b,r() < share ? 'lamp' : 'unlit', 1.35, h * 0.55, 0.12, x + ((i + 0.5) / cols) * w, y + (j + 0.52) * h, z + 0.04); // prettier-ignore
     };
   // Stützmauer und Altan mit großen Bögen
   b.add('stone', ruinWall(104, 15, { rows: 1, cols: 13, jag: 0.4, sill: 3.2, win: [4.2, 8], arch: true }), -52, -15, 0.8, tone(0.82)); // prettier-ignore
@@ -119,12 +120,8 @@ export function createCastle(shared, { lit = 0, stone = '#9c7a6c', roof = '#4a4d
         surface: 'col = mix(col, vec3(.8,.83,.88), uSnow * .85);',
       }),
       dark: new THREE.MeshStandardMaterial({ color: '#141217', roughness: 0.4 }),
-      lamp: new THREE.MeshStandardMaterial({
-        color: '#2a2320',
-        roughness: 0.4,
-        emissive: '#ffb765',
-        emissiveIntensity: lit * 3.2,
-      }),
+      lamp: roomMaterial(shared, 'gallery', lit, 1),
+      unlit: roomMaterial(shared, 'gallery', lit, 0),
     },
     { shadow: false },
   );

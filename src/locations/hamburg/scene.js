@@ -60,7 +60,7 @@ export function buildHamburg({ scene, stage, shared, atmosphere: a, sun, onUpdat
   sun.shadow.normalBias = 0.05;
   const dark = a.stars ? 1 : a.time === 'abend' ? 0.6 : 0.25,
     r = rng(41),
-    mats = { ...streetMaterials(shared, { lit: dark }), ...palaceMaterials(shared) };
+    mats = { ...streetMaterials(shared, { lit: dark, style: 'office' }), ...palaceMaterials(shared) };
   mats.statue = mats.bronze;
 
   stage.add(

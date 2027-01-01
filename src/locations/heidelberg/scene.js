@@ -1,3 +1,4 @@
+import { roomMaterial } from '../../assets/interiors.js';
 import * as THREE from 'three';
 import { createGridNet } from '../../world/court.js';
 import { createTerrain } from '../../world/terrain.js';
@@ -67,7 +68,13 @@ export function buildHeidelberg({ scene, stage, shared, renderer, atmosphere: a,
   const dark = a.stars ? 1 : a.time === 'abend' ? 0.5 : 0,
     r = rng(31),
     mats = {
-      ...streetMaterials(shared, { lit: look.lit ?? dark }),
+      ...streetMaterials(shared, { lit: dark }),
+      tower: roomMaterial(shared, 'stair', dark, 0),
+      towerLit: roomMaterial(shared, 'tower', dark, 1),
+      lobby: roomMaterial(shared, 'gallery', dark, 0.65),
+      lobbyLit: roomMaterial(shared, 'gallery', dark, 1),
+      hotel: roomMaterial(shared, 'hotel', dark, 0),
+      hotelLit: roomMaterial(shared, 'hotel', dark, 1),
       statue: limestone(shared, '#ffffff'),
       gold: new THREE.MeshStandardMaterial({ color: '#d9a42c', roughness: 0.3, metalness: 0.8 }),
       road: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
@@ -213,6 +220,7 @@ export function buildHeidelberg({ scene, stage, shared, renderer, atmosphere: a,
           trimWidth: 0.12,
           depth: 12,
           casement: true,
+          litShare: look.lit ?? 0.35,
           flue: true,
           pipe: '#7d6a55',
           ...spec,
@@ -224,6 +232,8 @@ export function buildHeidelberg({ scene, stage, shared, renderer, atmosphere: a,
   // rechts vom Tor das große Hotel, links das orange Haus mit den hellen Läden
   const hotel = house(8.6, -47, -0.12, 27, {
     color: PAINT.salmon,
+    room: 'hotel',
+    arcadeRoom: 'lobby',
     floors: [{ h: 4.2, n: 9, w: 1.6, wh: 2.9, arch: true }, ...floors(4, 10, 3, { flowers: 0 })],
     bands: true,
     bandColor: PAINT.trim,

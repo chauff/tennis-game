@@ -1,3 +1,4 @@
+import { roomMaterial } from '../interiors.js';
 import * as THREE from 'three';
 import { surfaceMaterial } from '../../core/materials.js';
 
@@ -10,6 +11,7 @@ export function railwayMaterials(shared, { glow = 1 } = {}) {
     eisen: m('eisen', { roughness: 0.55, metalness: 0.45 }, 'vec4 n = texture2D(uNoise, vWPos.xy * .8 + vWPos.z * .7); col *= .7 + .55 * n.r; rough = .42 + .4 * n.g;'), // prettier-ignore
     messing: m('messing', { roughness: 0.24, metalness: 0.9 }, 'vec4 n = texture2D(uNoise, vWPos.xy * 1.4 + vWPos.z); rough = .17 + .2 * n.r;'), // prettier-ignore
     dach: m('dach', { roughness: 0.75 }, 'vec4 n = texture2D(uNoise, vWPos.xz * vec2(.7, .12)); col *= .72 + .4 * n.r; float s = abs(fract(vWPos.z / 2.5) - .5) * 2.5; col *= 1. - .25 * smoothstep(.05, .0, s);'), // prettier-ignore
+    abteil: roomMaterial(shared, 'coach', glow / 2.6, 1),
     licht: new THREE.MeshStandardMaterial({ vertexColors: true, color: '#201408', emissive: '#ffbd6a', emissiveIntensity: glow, roughness: 0.2 }), // prettier-ignore
   };
 }

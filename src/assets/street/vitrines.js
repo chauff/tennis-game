@@ -204,11 +204,144 @@ function odds(g, r, x0) {
   }
 }
 
-/** Vier Schaufenster nebeneinander: Bücher, Feinkost, Mode, Schläger und Bilder. Warmes Licht von oben, die Tiefe verliert sich. */
+// Änderung: Das Sortiment gehört zum Schild, auch im Glasausschnitt der Tür.
+const display = [3, 2, 0, 2, 1, 4, 1, 2, 6, 7, 5, 2];
+export function shopUV(geo, sign, portion = 1, start = 0, upper = 1) {
+  const k = display[sign] ?? 0,
+    uv = geo.attributes.uv;
+  for (let j = 0; j < uv.count; j++)
+    uv.setXY(
+      j,
+      ((k % 4) + 0.012 + 0.976 * (start + portion * uv.getX(j))) / 4,
+      (1 - Math.floor(k / 4) + 0.012 + 0.976 * (1 - upper + upper * uv.getY(j))) / 2,
+    );
+  return geo;
+}
+function fiddles(g, r, x0) {
+  for (let j = 0; j < 3; j++) {
+    g.save();
+    g.translate(x0 + 82 + j * 165, 305);
+    g.rotate((j - 1) * 0.08);
+    round(g, -56, 0, 112, 0, [21, 63, 38 + j * 4]);
+    const body = new Path2D(
+      'M0 -88 C52 -88 59 -45 39 -33 Q19 -10 46 12 C79 60 41 99 0 94 C-44 99 -78 60 -46 12 Q-20 -10 -39 -33 C-59 -45 -52 -88 0 -88',
+    );
+    g.fill(body);
+    g.lineWidth = 4;
+    g.strokeStyle = '#321e17';
+    g.stroke(body);
+    g.fillStyle = '#281e21';
+    g.fillRect(-8, -219, 16, 197);
+    g.fillRect(-13, 50, 26, 43);
+    for (let k = 0; k < 4; k++) g.fillRect(k % 2 ? -21 : 0, -221 + k * 11, 21, 5);
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(29 * s, -14);
+      g.bezierCurveTo(10 * s, -18, 31 * s, 26, 16 * s, 22);
+      g.stroke();
+    }
+    g.fillStyle = '#f8d7a2';
+    g.fillRect(-19, 16, 38, 5);
+    for (const k of [-6, -2, 2, 6]) g.fillRect(k, -176, 1, 228);
+    g.fillRect(70, -216, 3, 308);
+    g.fillStyle = '#4b261f';
+    g.fillRect(76, -218, 5, 312);
+    g.restore();
+  }
+  board(g, x0, 414);
+  for (let i = 0; i < 5; i++) {
+    g.fillStyle = '#301c18';
+    g.fillRect(x0 + i * 98 + 20, 448, 83, 52);
+    g.fillStyle = '#ad915c';
+    g.fillRect(x0 + i * 98 + 54, 468, 14, 9);
+  }
+}
+function maps(g, r, x0) {
+  for (let j = 0; j < 4; j++) {
+    g.save();
+    g.translate(x0 + 14 + (j % 2) * 245, 26 + Math.floor(j / 2) * 227);
+    g.fillStyle = '#a57b45';
+    g.fillRect(0, 0, 238, 216);
+    g.fillStyle = '#edcf96';
+    g.fillRect(7, 7, 224, 202);
+    g.fillStyle = '#7fa49e';
+    g.fillRect(20, 20, 198, 174);
+    for (let n = 0; n < 5; n++) {
+      const x = 58 + r() * 123,
+        y = 54 + r() * 107;
+      g.beginPath();
+      for (let i = 0; i < 29; i++) {
+        const a = i * 0.225,
+          rad = 12 + r() * 22;
+        g.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+      }
+      g.fillStyle = ['#c2af70', '#cf9660', '#d3c797'][n % 3];
+      g.fill();
+    }
+    g.fillStyle = '#3d3f364c';
+    for (let k = 0; k < 7; k++) {
+      g.fillRect(25, 27 + k * 26, 186, 1);
+      g.fillRect(33 + k * 28, 22, 1, 168);
+    }
+    g.fillRect(28, 173, 62, 7);
+    g.restore();
+  }
+}
+function sweets(g, r, x0) {
+  for (let row = 0; row < 3; row++) {
+    const y = 154 + row * 154;
+    for (let i = 0; i < 6; i++) {
+      const x = x0 + 13 + i * 82;
+      g.fillStyle = '#cbecff55';
+      g.beginPath();
+      g.roundRect(x, y - 106, 70, 106, 14);
+      g.fill();
+      for (let j = 0; j < 45; j++) {
+        g.fillStyle = ['#e1998c', '#acd6b8', '#efc861', '#edb992', '#ede5ce', '#b96279'][(i + (j % 2) + row) % 6];
+        g.beginPath();
+        g.arc(x + 10 + r() * 49, y - 10 - r() * 73, 7, 0, 7);
+        g.fill();
+      }
+      g.fillStyle = '#fff5e3';
+      g.fillRect(x + 12, y - 62, 46, 22);
+      g.fillStyle = '#896343';
+      g.fillRect(x + 19, y - 54, 31, 4);
+      g.fillRect(x + 3, y - 113, 64, 10);
+      g.fillStyle = '#fff8';
+      g.fillRect(x + 5, y - 94, 4, 77);
+    }
+    board(g, x0, y);
+  }
+}
+function paper(g, r, x0) {
+  for (let j = 0; j < 5; j++) {
+    for (let i = 0; i < 4; i++) {
+      g.save();
+      g.translate(x0 + 16 + i * 124, 45 + j * 94);
+      g.fillStyle = ['#ece4cb', '#d2a580', '#bacdc4', '#d19888'][(i + j) % 4];
+      g.fillRect(0, 0, 103, 63);
+      g.strokeStyle = '#97684b';
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.lineTo(51, 36);
+      g.lineTo(103, 0);
+      g.stroke();
+      g.fillStyle = '#992f32';
+      g.beginPath();
+      g.arc(51, 35, 10, 0, 7);
+      g.fill();
+      g.restore();
+    }
+    board(g, x0, 108 + j * 94);
+  }
+}
 export const vitrines = () =>
-  canvasTexture(W * 4, H, (g, r) => {
-    [books, pantry, clothes, odds].forEach((fill, k) => {
-      const x0 = k * W,
+  canvasTexture(W * 4, H * 2, (g, r) => {
+    [books, pantry, clothes, odds, fiddles, maps, sweets, paper].forEach((fill, k) => {
+      g.save();
+      g.translate(0, H * Math.floor(k / 4));
+      const x0 = (k % 4) * W,
         back = g.createLinearGradient(0, 0, 0, H);
       back.addColorStop(0, '#6a4e33');
       back.addColorStop(1, '#1d150f');
@@ -231,6 +364,7 @@ export const vitrines = () =>
         g.fillStyle = l;
         g.fillRect(x0, 0, W, H);
       }
+      g.restore();
       g.restore();
     });
   });

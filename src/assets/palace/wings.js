@@ -1,3 +1,4 @@
+import { roomBox } from '../interiors.js';
 import * as THREE from 'three';
 import {
   balusters,
@@ -57,7 +58,7 @@ export function arcadeWing(b, w, { bays, color, trim, dark, copper, gables = 3, 
   b.box('stone', w, 0.3, 4.2, w / 2, G - 0.3, -2.1, dark);
   each((x, i) => {
     voussoirs(b, 'stone', x, arch.h - R, R, trim, { d: 0.52, out: 0.2 });
-    b.box(i % 3 ? 'glass' : 'glassLit', 1.3, 2.3, 0.05, x, 1.9, -4.02, '#5a5348');
+    roomBox(b, i % 3 ? 'glass' : 'glassLit', 1.3, 2.3, 0.05, x, 1.9, -4.02);
     for (const q of [-0.33, 0.33]) b.box('wood', 0.06, 2.3, 0.07, x + q, 1.9, -3.99, '#3a2c20');
   });
   for (let i = 0; i <= bays; i++) {
@@ -156,7 +157,7 @@ export function cornerBlock(b, w, { h = 15.2, depth = 10, color, trim, dark, cop
     b.add('ashlar', new THREE.CylinderGeometry(R * 1.36, R * 1.16, 0.3, 20), x, y - 0.1, -0.2, trim);
   for (let i = 0; i < 5; i++) {
     const a = -1.2 + i * 0.6;
-    b.box('glass', 0.3, 0.75, 0.06, x + Math.sin(a) * R * 0.98, h + 0.75, -0.2 + Math.cos(a) * R * 0.98, '#1d252b', {
+    roomBox(b, 'glass', 0.3, 0.75, 0.06, x + Math.sin(a) * R * 0.98, h + 0.75, -0.2 + Math.cos(a) * R * 0.98, {
       ry: a,
     });
   }
@@ -194,7 +195,7 @@ export function palazzoWing(b, w, { bays, gate = -1, color, trim, dark, frame = 
       voussoirs(b, 'ashlar', x, 4.75 - s * 0.37, s * 0.37, trim, { n: 13, d: 0.42 });
       // hinter der Durchfahrt die helle Straße
       b.box('render', s, G, 0.2, x, G / 2, -8.2, '#c3d0d2');
-      b.box('glassLit', s * 0.4, 2.2, 0.1, x - 0.5, 1.6, -8, '#8fb0a8');
+      roomBox(b, 'glassLit', s * 0.4, 2.2, 0.1, x - 0.5, 1.6, -8);
       continue;
     }
     low.push({ x, y: 1.05, w: W, h: 2, style: {} }, { x, y: 4.05, w: 1.3, h: 0.75, style: { trimWidth: 0.1 } });
@@ -247,7 +248,7 @@ export function clockTower(b, { w = 9, h = 34, color, trim, copper }) {
       dz = Math.cos(a) * (w / 2 + 0.1);
     for (const y of [h * 0.63, h * 0.4])
       for (const q of [-1.5, 1.5])
-        b.box('glass', 1.3, 4, 0.1, dx + Math.cos(a) * q, y, dz - Math.sin(a) * q, '#1d252b', { ry: a });
+        roomBox(b, 'glass', 1.3, 4, 0.1, dx + Math.cos(a) * q, y, dz - Math.sin(a) * q, { ry: a });
     b.add('render', new THREE.CylinderGeometry(2, 2, 0.2, 32).rotateX(Math.PI / 2), dx, h * 0.89, dz, '#e9d9a8', {
       ry: a,
     });

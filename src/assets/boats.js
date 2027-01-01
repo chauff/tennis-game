@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial } from './interiors.js';
 import * as THREE from 'three';
 import { Batch } from './street/batch.js';
 import { between } from './helpers.js';
@@ -119,7 +120,7 @@ export function createRunabout() {
 }
 
 /** Weiße Autofähre mit zwei Decks, rund 45 m, Bug bei -z. */
-export function createFerry({ lit = 0 } = {}) {
+export function createFerry(shared, { lit = 0 } = {}) {
   const b = new Batch(),
     h = hull(
       46,
@@ -136,14 +137,20 @@ export function createFerry({ lit = 0 } = {}) {
     [7.4, 8.4, 25, 3.5],
   ]) {
     b.box('m', w, 2.6, l, 0, y, z, '#f6f5f0');
-    b.box('glass', w + 0.08, 1.05, l * 0.94, 0, y + 0.2, z, '#26394a');
+    const gap = (l * 0.9) / 11;
+    for (const s of [-1, 1])
+      for (let i = 0; i < 11; i++)
+        roomBox(b, 'salon', 0.08, 1.05, gap - 0.2, (s * w) / 2, y + 0.2, z - l * 0.45 + (i + 0.5) * gap);
     for (let i = 0; i < 12; i++)
       for (const s of [-1, 1])
         b.box('m', 0.12, 1.1, 0.35, s * (w / 2 + 0.04), y + 0.2, z - l * 0.45 + (i * l * 0.9) / 11, '#f6f5f0');
     b.box('m', w + 0.7, 0.22, l + 1.4, 0, y + 1.4, z, '#ffffff');
   }
   b.box('m', 7, 2.4, 5, 0, 10, -5.5, '#f6f5f0');
-  b.box('glass', 7.1, 1, 5.1, 0, 10.3, -5.5, '#26394a');
+  for (const s of [-1, 1]) {
+    for (let i = -2; i <= 2; i++) roomBox(b, 'bridge', 1.25, 1, 0.08, i * 1.35, 10.3, -5.5 + s * 2.5);
+    for (let i = -1; i <= 1; i++) roomBox(b, 'bridge', 0.08, 1, 1.45, s * 3.5, 10.3, -5.5 + i * 1.55);
+  }
   b.box('m', 7.6, 0.25, 5.8, 0, 11.3, -5.5, '#ffffff');
   b.add('m', new THREE.CylinderGeometry(0.9, 1.1, 3, 14), 0, 10.2, 8, '#2f6fa8');
   b.add('m', new THREE.CylinderGeometry(0.1, 0.12, 5, 8), 0, 13.6, -4.5, '#ffffff');
@@ -173,7 +180,7 @@ export function createFerry({ lit = 0 } = {}) {
     b.box('m', 0.06, 0.3, 38, s * 4.98, 1.7, 2.6, '#c8d2d6');
     for (let i = 0; i < 5; i++)
       b.add('m', new THREE.TorusGeometry(0.33, 0.1, 6, 14).rotateY(Math.PI / 2), s * 4.6, 5.2, -9 + i * 6, '#d8431f');
-    for (let i = 0; i < 8; i++) b.box('glass', 0.08, 1.2, 2.3, s * 4.82, 1.1 + 2.2, -14 + i * 4.3, '#1b2831');
+    for (let i = 0; i < 8; i++) roomBox(b, 'salon', 0.08, 1.2, 2.3, s * 4.82, 3.3, -14 + i * 4.3);
   }
   b.add('m', new THREE.CylinderGeometry(1, 1, 0.5, 14), 0, 11.8, 8, '#1f2d38');
   b.add('m', new THREE.CylinderGeometry(0.93, 0.95, 0.5, 14), 0, 10.9, 8, '#ffffff');
@@ -181,14 +188,11 @@ export function createFerry({ lit = 0 } = {}) {
   b.box('m', 1.4, 0.9, 0.05, 0.75, 15.4, -4.5, '#2f8a4e');
   for (let i = 0; i < 9; i++)
     for (const s of [-1, 1]) b.box('m', 1.4, 0.45, 0.5, s * 1.6, 9.2, -6 + i * 2.1 + 1, '#3d6f9a');
-  if (!lit) return b.build(mats(), { shadow: false });
-  const glass = new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.2,
-      emissive: '#ffc983',
-      emissiveIntensity: 1.7 * lit,
-    }),
-    ship = b.build(mats({ glass }), { shadow: false });
+  const ship = b.build(
+    mats({ salon: roomMaterial(shared, 'coach', lit), bridge: roomMaterial(shared, 'office', lit, 0.14) }),
+    { shadow: false },
+  );
+  if (!lit) return ship;
   // Lichterketten über die Toppen
   for (const to of [
     [0, 5.2, -21],

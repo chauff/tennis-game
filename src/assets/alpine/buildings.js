@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial, roomPane } from '../interiors.js';
 import * as THREE from 'three';
 import { canvasTexture, surfaceMaterial } from '../../core/materials.js';
 import { rng } from '../../core/noise.js';
@@ -162,6 +163,8 @@ function materials(shared, snowy) {
     ),
     snow: plain({ roughness: 0.95 }),
     metal: plain({ roughness: 0.45, metalness: 0.6 }),
+    cabin: roomMaterial(shared, 'cabin', snowy ? 0.67 : 0, 1),
+    chapel: roomMaterial(shared, 'chapel', snowy ? 0.65 : 0.12, 0.65),
     lamp: snowy
       ? plain({ emissive: '#ff8a2a', emissiveIntensity: 1.1, roughness: 0.4 })
       : new THREE.MeshStandardMaterial({ color: '#1d2a33', roughness: 0.08, metalness: 0.2 }),
@@ -213,12 +216,12 @@ export function createChapel(shared, { wall = '#d9b592', trim = '#efe9de', wood 
     return a;
   };
   b.add('plaster', extrude(arch(0.72, 2.12), 0.12), 0, 0, -0.02, trim);
-  b.add('lamp', extrude(arch(0.46, 2.2), 0.05), 0, 0, 0.08, '#ffcf8a');
+  roomPane(b, 'chapel', extrude(arch(0.46, 2.2), 0.05), 0, 0, 0.08);
   b.box('metal', 0.035, 0.46, 0.03, 0, 2.43, 0.15, '#1d1a18');
   b.box('wood', 1.04, 2.05, 0.1, 0, 1.03, 0.05, '#2a1c14');
   for (const x of [-0.26, 0.26]) b.box('wood', 0.4, 1.8, 0.04, x, 1.02, 0.11, '#3c281b');
   b.box('metal', 0.04, 0.16, 0.06, 0.07, 1.05, 0.15, gold);
-  b.box('lamp', 0.3, 0.42, 0.04, 1.28, 1.4, 0.02, '#ffcf8a');
+  roomBox(b, 'chapel', 0.3, 0.42, 0.04, 1.28, 1.4, 0.02);
   for (const [q, e, x, y] of [
     [0.44, 0.06, 1.28, 1.64],
     [0.44, 0.06, 1.28, 1.16],
@@ -346,7 +349,7 @@ export function createAlpineHut(
       s = Math.sin(turn),
       put = (key, W, He, D, dx, dy, dz, color) =>
         b.box(key, W, He, D, x + dx * c + dz * s, y + dy, z - dx * s + dz * c, color, { ry: turn });
-    put('lamp', q, h, 0.05, 0, 0, 0.03, '#ffc676');
+    roomBox(b, 'cabin', q, h, 0.05, x + 0.03 * s, y, z + 0.03 * c, { ry: turn });
     put('wood', 0.05, h, 0.05, 0, 0, 0.07, '#f1ebe0');
     put('wood', q, 0.05, 0.05, 0, 0.06, 0.07, '#f1ebe0');
     for (const k of [-1, 1]) {

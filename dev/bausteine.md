@@ -20,7 +20,8 @@ Alles, was an mehreren Orten vorkommen kann, liegt hier einmal und wird nur eing
 | `trees/`, `../world/forest.js` | Bäume, die im Code wachsen: `species.js` beschreibt die Arten (Form, Laub, Rinde), `grow.js` baut sie, `bake.js` macht Fernbilder daraus; `createForest` setzt sie | in `scene.js`: Liste aus `{ kind, x, y, z, h }` |
 | `../core/erode.js`, `../world/massif.js` | Gebirge, das Regen im Rechner ausgewaschen hat, mit Dunst nach hinten | in `scene.js` |
 | `../world/cliff.js` | Senkrechte Felswand mit Bänken, Rissen und Simsen; `ledges(n)` nennt Plätze für Büsche | in `scene.js` (Beispiel: Gardasee) |
-| `street/facade.js`, `street/vitrines.js` | Hausfassaden (`casement`, `flue`, `gables`, `balconies`) und Schaufenster mit Büchern, Feinkost, Kleidern oder Bildern; nachts gehen Lichter an und aus | in `scene.js` |
+| `interiors.js` | 32 Innenräume mit Rückwand und Vordergrund in einer gemeinsamen Textur. Lichtwechsel und Bewegungen richten sich nach der Spielzeit. | `roomBox` für rechteckige Fenster oder `roomPane` für Bögen, dazu `roomMaterial(shared, style, night, share)`. `night` ist nachts 1, tagsüber 0. `share` gibt das Grundlicht vor, ohne Angabe wählt es jede Scheibe selbst. Die Kennung bleibt auch im fahrenden Zug gleich. |
+| `street/facade.js`, `street/vitrines.js` | Hausfassaden (`casement`, `flue`, `gables`, `balconies`) und acht Auslagen passend zu den Ladenschildern in Edinburgh | in `scene.js` |
 | `falling.js`, `moths.js`, `motes.js` | fallendes Laub oder Blütenblätter, Nachtfalter an Lampen, Staub im Licht | Zeile in `life`; die Lampen liefert der Ort als `lights` |
 | `leaf-gust.js` | Böen, die Laub vor der Kamera durchs Bild wehen (`createLeafGust`), und liegendes Laub (`createLeafLitter`) | Zeile in `life`; das liegende Laub baut der Ort |
 | `lantern-parade.js` | Laternenumzug: Kinder mit Papierlaternen auf einem Rundweg | Zeile in `life` mit `path` |
@@ -94,6 +95,7 @@ Alles, was an mehreren Orten vorkommen kann, liegt hier einmal und wird nur eing
 | `sea/pearl-chart.js` | Rundreise als Sternbild aus Perlen, Fäden und Namen | Finale in Baiae |
 | `burst.js` | Wölkchen aus Schnee oder Sand bei Einschlägen | in `scene.js` |
 | `bunting.js` | Wimpelkette zwischen zwei Punkten | in `scene.js` und auf der Karte |
+| `interiors.js` | 32 Innenräume mit Rückwand und Vordergrund in einer gemeinsamen Textur. Lichtwechsel und Bewegungen richten sich nach der Spielzeit. | `roomBox` für rechteckige Fenster oder `roomPane` für Bögen, dazu `roomMaterial(shared, style, night, share)`. `night` ist nachts 1, tagsüber 0. `share` gibt das Grundlicht vor, ohne Angabe wählt es jede Scheibe selbst. Die Kennung bleibt auch im fahrenden Zug gleich. |
 | `street/facade.js`, `street/materials.js` | Häuser mit Fenstern, Läden, Dächern als Liste von Maßen und Farben (Beispiel: `locations/edinburgh/houses.js`) | in `scene.js` |
 | `street/paving.js` | Kopfsteinpflaster mit aufgemaltem Platz | in `scene.js` |
 | `street/props.js` | Blumen, Laternen, Schilder, Schirme, Fahrrad, Kübel | in `scene.js` |

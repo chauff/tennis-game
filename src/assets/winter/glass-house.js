@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial } from '../interiors.js';
 import * as THREE from 'three';
 import { surfaceMaterial } from '../../core/materials.js';
 import { rng } from '../../core/noise.js';
@@ -107,8 +108,13 @@ export function createGlassHouse(
   b.add('steel', new THREE.CylinderGeometry(0.11, 0.11, ridge + 0.9 - 2, 14), fx, (ridge + 0.9 + 2) / 2, fz, steel);
   b.add('steel', new THREE.CylinderGeometry(0.12, 0.62, 0.55, 24), fx, 2.05, fz, steel);
   b.add('steel', new THREE.CylinderGeometry(0.62, 0.5, 0.28, 24), fx, 1.05, fz, steel);
-  b.add('fire', new THREE.ConeGeometry(0.3, 0.7, 9), fx, 1.45, fz, '#ff8a2a');
-  b.add('fire', new THREE.ConeGeometry(0.17, 0.5, 7), fx - 0.12, 1.36, fz + 0.14, '#ffd070');
+  // Geschlossener Ofen. Keine Feuergeometrie hinter der Glasfront.
+  b.add('steel', new THREE.CylinderGeometry(0.56, 0.56, 0.63, 24), fx, 1.485, fz, '#303336');
+  b.box('steel', 0.51, 0.35, 0.08, fx, 1.47, fz + 0.53, '#191e24');
+  b.box('steel', 0.26, 0.025, 0.05, fx, 1.59, fz + 0.59, '#b69d6f');
+  for (let i = 0; i < 3; i++)
+    b.box('inner', 0.34, 0.04, 0.22, -1.7, F + 0.475 + 0.04 * i, -2.8, ['#49676c', '#bd8866', '#ded2b7'][i]);
+  b.add('inner', new THREE.CylinderGeometry(0.072, 0.059, 0.14, 14), -1.05, F + 0.525, -2.8, '#a8c6ba');
   b.add('steel', new THREE.CylinderGeometry(0.19, 0.19, 0.14, 14), fx, ridge + 0.95, fz, steel);
   b.box('inner', 2.9, 0.42, 1, -1.5, F + 0.3, -4.2, '#8f9499');
   b.box('inner', 2.9, 0.5, 0.28, -1.5, F + 0.72, -4.6, '#7f858b');
@@ -190,7 +196,7 @@ export function createGlassHouse(
   for (let x = sx + 0.06; x < x1; x += 0.13)
     if (Math.abs(x - sx - 1.95) > 0.55) b.box('slat', 0.06, WH, 0.08, x, F + WH / 2, zf + 0.12, '#94704a');
   b.box('steel', 1.04, 2.2, 0.05, sx + 1.95, F + 1.1, zf + 0.1, steel);
-  b.box('lamp', 0.42, 1.7, 0.03, sx + 1.95, F + 1.15, zf + 0.14, '#ffc680');
+  roomBox(b, 'sauna', 0.42, 1.7, 0.03, sx + 1.95, F + 1.15, zf + 0.14);
   // Küche und Esstisch
   b.box('inner', 4.6, 0.9, 0.6, x0 + 3.3, F + 0.48, zb + 0.5, '#3a4a4c');
   b.box('inner', 4.6, 0.05, 0.64, x0 + 3.3, F + 0.95, zb + 0.5, '#d9d4c8');
@@ -207,6 +213,26 @@ export function createGlassHouse(
       for (const q of [-1, 1]) b.box('inner', 0.04, 0.44, 0.04, x + q * 0.18, F + 0.23, z, '#2b2a28');
     }
   }
+  // Gedeckter Tisch im Wintergarten mit Steingut und einem kleinen Tannenzweig.
+  for (const s of [-1, 1])
+    for (const offset of [-1, 0, 1]) {
+      const x = x0 + 3.2 + offset,
+        z = -4.4 + s * 0.325;
+      b.add('inner', new THREE.CylinderGeometry(0.137, 0.11, 0.025, 18), x, F + 0.808, z, '#d7e1d6');
+      b.add(
+        'inner',
+        new THREE.CylinderGeometry(0.052, 0.04, 0.12, 12),
+        x + s * 0.2,
+        F + 0.855,
+        z - s * 0.12,
+        '#517172',
+      );
+    }
+  b.add('inner', new THREE.CylinderGeometry(0.075, 0.12, 0.26, 16), x0 + 3.2, F + 0.925, -4.4, '#b5764b');
+  for (const d of [-1, 0, 1])
+    b.add('inner', new THREE.ConeGeometry(0.087, 0.38, 7), x0 + 3.2 + d * 0.08, F + 1.2, -4.4, '#3c5946', {
+      rz: -d * 0.36,
+    });
   const pend = [2.2, 3.2, 4.2].map((x) => [x0 + x, F + 1.85, -4.4]);
   for (const [x, y, z] of pend) {
     b.add('steel', new THREE.CylinderGeometry(0.04, 0.24, 0.24, 18, 1, true), x, y + 0.08, z, '#c08a3e');
@@ -216,7 +242,7 @@ export function createGlassHouse(
 
   // hohe schmale Fenster in der linken Längswand
   for (const z of [-3.2, -5.6, -8, -10.4]) {
-    b.box('pane', 0.04, 2.3, 0.62, -H - 0.02, F + 1.75, z, '#8a4f22');
+    roomBox(b, 'pane', 0.04, 2.3, 0.62, -H - 0.02, F + 1.75, z);
     for (const s of [-1, 1]) b.box('steel', 0.1, 2.44, 0.07, -H - 0.04, F + 1.75, z + s * 0.35, steel);
     for (const s of [-1, 1]) b.box('steel', 0.1, 0.07, 0.76, -H - 0.04, F + 1.75 + s * 1.2, z, steel);
   }
@@ -255,7 +281,7 @@ export function createGlassHouse(
   const lamps = [
     ...globes.map(([x, y, z]) => [x, y, z, 3.2]),
     [-3.35, F + 1.6, -4.3, 0.9],
-    [fx, 1.5, fz + 0.5, 1.8],
+    [-1.4, 1.9, -2.85, 0.45],
     [-1, 5.4, -d + 3, 3],
     [1.8, 2.4, -d + 2.6, 2],
     ...pend.map(([x, y, z]) => [x, y - 0.1, z, 1.7]),
@@ -271,7 +297,7 @@ export function createGlassHouse(
   };
   const PARS = `varying vec3 vL; varying vec3 vLN; uniform vec4 uLamp[${lamps.length}]; uniform float uLit;`;
   /** Licht der Lampen im Haus, ohne echte Lichtquellen: so kostet es fast nichts. */
-  const GLOW = `{ vec3 N = normalize(vLN) * (gl_FrontFacing ? 1. : -1.); float s = .05; for (int i = 0; i < ${lamps.length}; i++) { vec3 q = uLamp[i].xyz - vL; float d2 = dot(q, q); s += uLamp[i].w * (.22 + .78 * max(dot(N, q / sqrt(d2)), 0.)) / (1.2 + d2); } totalEmissiveRadiance += col * vec3(1., .72, .44) * s * 1.9 * uLit; }`;
+  const GLOW = `{ vec3 N = normalize(vLN) * (gl_FrontFacing ? 1. : -1.); float s = .05; for (int i = 0; i < ${lamps.length}; i++) { vec3 q = uLamp[i].xyz - vL; float d2 = dot(q, q); float zone = i<3 ? 1. : .64+.36*smoothstep(-.38,.38,sin(uTime*.073+float(i)*.83)); s += zone * uLamp[i].w * (.22 + .78 * max(dot(N, q / sqrt(d2)), 0.)) / (1.2 + d2); } totalEmissiveRadiance += col * vec3(1., .72, .44) * s * 1.9 * uLit; }`;
   const boards = (width, dark) =>
     `float q = (abs(vLN.z) > .5 ? vL.x : vL.z) / ${width}; float id = fract(sin(floor(q) * 91.7) * 4375.5); vec4 n = texture2D(uNoise, vec2(q * .9 + id * 3., vL.y * .16)); col *= (.72 + .3 * id + .4 * n.r) * mix(1., ${dark}, smoothstep(.42, .5, abs(fract(q) - .5)));`;
   const mat = (key, surface, o = {}) =>
@@ -297,12 +323,8 @@ export function createGlassHouse(
     ski: plain({ roughness: 0.35 }),
     snow: plain({ roughness: 0.95 }),
     lamp: plain({ emissive: '#ffb765', emissiveIntensity: 1.5 * lit, roughness: 0.5, side: THREE.DoubleSide }),
-    fire: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }),
-    pane: mat(
-      'pane',
-      'col *= .6; totalEmissiveRadiance += vec3(1., .5, .19) * (.35 + .55 * smoothstep(1., 3.2, vL.y)) * uLit;',
-      { roughness: 0.15 },
-    ),
+    sauna: roomMaterial(shared, 'sauna', lit, 1),
+    pane: roomMaterial(shared, 'cabin', lit, 1),
     glass: new THREE.MeshStandardMaterial({
       color: '#0c1a20',
       transparent: true,

@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial } from '../interiors.js';
 import * as THREE from 'three';
 import { surfaceMaterial } from '../../core/materials.js';
 import { rng } from '../../core/noise.js';
@@ -55,7 +56,7 @@ function house(
         const u = (i - (n - 1) / 2) * (len / n),
           v = 1.5 + f * (h / floors);
         b.box('white', 1.02, 1.62, 0.1, u, v, off + 0.02, '#eadfc6');
-        b.box(r() < 0.55 ? 'lit' : 'dark', 0.72, 1.3, 0.1, u, v, off + 0.05, '#2a211b');
+        roomBox(b, r() < 0.55 ? 'lit' : 'dark', 0.72, 1.3, 0.1, u, v, off + 0.05);
         b.box('wood', 0.08, 1.3, 0.12, u, v, off + 0.06, '#5b3a22');
       }
     if (balcony && !dir) {
@@ -92,7 +93,7 @@ function church(b, frame, { x, z, turn, s = 1 }) {
     b.add('white', new THREE.CylinderGeometry(r * 1.07, r * 1.07, 0.16, 8), px, y + h, pz, '#8f4a30');
     for (let i = 0; i < 8; i++) {
       const t = (i / 8) * Math.PI * 2 + Math.PI / 8;
-      b.box('lit', r * 0.3, h * 0.5, 0.1, px + Math.sin(t) * r * 0.93, y + h * 0.55, pz + Math.cos(t) * r * 0.93, '#241b16', { ry: t }); // prettier-ignore
+      roomBox(b,'chapel', r * 0.3, h * 0.5, 0.1, px + Math.sin(t) * r * 0.93, y + h * 0.55, pz + Math.cos(t) * r * 0.93, { ry: t }); // prettier-ignore
     }
     b.add('tiles', new THREE.SphereGeometry(r * 1.13, 16, 8, 0, 6.3, 0, 1.57).scale(1, 0.78, 1), px, y + h + 0.05, pz, TILE); // prettier-ignore
     b.box('gold', 0.09, 1.2 * (r > 2 ? 1.3 : 0.7), 0.09, px, y + h + r * 0.88 + 0.5, pz, '#d9b04a');
@@ -178,8 +179,9 @@ export function createMonasteries(shared, list, { lit = 0 } = {}) {
       white: m(),
       wood: m({ roughness: 0.8 }),
       gold: m({ roughness: 0.3, metalness: 0.8 }),
-      dark: m({ roughness: 0.25 }),
-      lit: m({ roughness: 0.25, emissive: '#ffb060', emissiveIntensity: lit }),
+      dark: roomMaterial(shared, 'monastery', lit, 0),
+      lit: roomMaterial(shared, 'monastery', lit, 1),
+      chapel: roomMaterial(shared, 'chapel', lit, 0.65),
     },
     { shadow: false },
   );

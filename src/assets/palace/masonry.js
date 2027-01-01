@@ -1,3 +1,4 @@
+import { roomBox } from '../interiors.js';
 import * as THREE from 'three';
 import { surfaceMaterial } from '../../core/materials.js';
 import { clad, outline, reveal, sash } from '../street/facade.js';
@@ -191,7 +192,7 @@ export function gable(b, key, x, y, { w = 3.8, h = 6, z = 0.1, color, trim = col
     [w * 0.2, 0.07, w * 0.19, 0.19],
     [0, 0.37, w * 0.2, 0.19],
   ]) {
-    b.box('glass', ww, hh * h, 0.04, cx, (cy + hh / 2) * h, 0, '#1d252b');
+    roomBox(b, 'glass', ww, hh * h, 0.04, cx, (cy + hh / 2) * h, 0);
     b.box('wood', 0.05, hh * h, 0.06, cx, (cy + hh / 2) * h, 0.01, style.frame ?? '#d9cfb8');
     for (const s of [-1, 1])
       b.box(key, 0.14, hh * h + 0.2, 0.16, cx + s * (ww / 2 + 0.07), (cy + hh / 2) * h, 0.03, trim);

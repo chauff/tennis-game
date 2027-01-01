@@ -209,7 +209,7 @@ export function createStatues(shared, list, { stone = '#e6dfce' } = {}) {
 }
 
 /**
- * Die Stadt in der Ferne: Rundtempel mit Kuppeln, Bogenreihen und Türme als blaue Umrisse, in deren Fenstern noch Licht brennt.
+ * Die Stadt in der Ferne: Rundtempel mit Kuppeln, Bogenreihen und Türme als blaue Umrisse, mit Lichtbrechung in den gefluteten Fensteröffnungen.
  * `domes`: [x, z, Radius, Höhe], `arcades`: [x, z, Bögen, Höhe, Drehung], `towers`: [x, z, Höhe, Dicke].
  */
 export function createSunkenCity(
@@ -229,7 +229,7 @@ export function createSunkenCity(
       s.lineTo(w / 2, 0);
       s.lineTo(w / 2, h - w / 2);
       s.absarc(0, h - w / 2, w / 2, 0, Math.PI, false);
-      b.add('light', new THREE.ShapeGeometry(s, 6), x, y, z, '#ffffff', { ry });
+      b.add('flooded', new THREE.ShapeGeometry(s, 6), x, y, z, '#ffffff', { ry });
     };
   for (const [x, z, R, h] of domes) {
     const y = floor;
@@ -319,6 +319,17 @@ export function createSunkenCity(
         float broken = smoothstep(.56, .64, n.g * .7 + f.r * .3), weed = smoothstep(.5, .66, n.r * .6 + f.g * .4 - vWPos.y * .012);
         vec3 stone = col * (.7 + .8 * n.b) * (1. - .45 * course) * (1. - .5 * broken); stone = mix(stone, col * vec3(.35, .75, .5), weed * .8);
         totalEmissiveRadiance += stone * (.02 + 2.6 * lit * lit + 1.8 * lit * caustic(q * .35, uTime * .6)) * smoothstep(-4., 9., vWPos.y); col = vec3(0.);`,
+      }),
+      // Unter Wasser gleiten Lichtmuster und die Schatten von Fischen durch die Öffnungen.
+      flooded: surfaceMaterial(shared, {
+        key: 'versunkene-fenster',
+        fog: false,
+        pars: CAUSTIC_GLSL,
+        surface: `vec2 p=vec2(vWPos.x+.47*vWPos.z,vWPos.y);
+        float beam=caustic(p*.29,uTime*.48);
+        vec2 fish=fract(p*vec2(.085,.18)+vec2(uTime*.066,.048*sin(uTime*1.4+p.x*.52)))-.5;
+        float body=1.-smoothstep(.06,.095,length(fish*vec2(.74,1.65)));
+        totalEmissiveRadiance+=vec3(.055,.38,.42)*(.45+beam*1.6)*(1.-.84*body); col=vec3(.004,.016,.028);`,
       }),
       // Ohne Nebel, sonst käme das Licht nicht durchs Blau
       light: new THREE.MeshBasicMaterial({ color: new THREE.Color(light).multiplyScalar(0.8), fog: false }),

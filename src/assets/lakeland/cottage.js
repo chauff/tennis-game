@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial } from '../interiors.js';
 import * as THREE from 'three';
 import { surfaceMaterial } from '../../core/materials.js';
 import { Batch } from '../street/batch.js';
@@ -22,7 +23,7 @@ const siding = (shared, color) =>
  */
 export function createCottage(
   shared,
-  { size: [w, d] = [5, 6], wall = 2.4, red = '#8c2a1e', roof = '#3a3634', lit = 0.4, chimney = [0.7, -0.8], logs = true, porch = 1.5 } = {}, // prettier-ignore
+  { size: [w, d] = [5, 6], wall = 2.4, red = '#8c2a1e', roof = '#3a3634', lit = 0.4, chimney = [0.7, -0.8], logs = true, porch = 1.5, sauna=false } = {}, // prettier-ignore
 ) {
   const b = new Batch(),
     white = '#f3efe4',
@@ -52,7 +53,7 @@ export function createCottage(
     const at = new THREE.Matrix4().makeRotationY(turn).setPosition(x, y, z);
     b.at = at;
     b.box('trim', W + 0.24, H + 0.24, 0.05, 0, 0, 0.02, white);
-    b.box('glass', W, H, 0.03, 0, 0, 0.04, '#ffffff');
+    roomBox(b, y > base + wall ? 'attic' : 'glass', W, H, 0.03, 0, 0, 0.04);
     b.box('trim', 0.05, H, 0.03, 0, 0, 0.055, white);
     b.box('trim', W, 0.05, 0.03, 0, H * 0.12, 0.055, white);
     b.at = new THREE.Matrix4();
@@ -88,7 +89,8 @@ export function createCottage(
       trim: plain({ roughness: 0.7 }),
       wood: plain({ roughness: 0.8 }),
       dark: plain({ roughness: 1 }),
-      glass: new THREE.MeshStandardMaterial({ color: '#26313a', roughness: 0.08, emissive: '#ffb45a', emissiveIntensity: lit }), // prettier-ignore
+      glass: roomMaterial(shared, sauna ? 'sauna' : 'cabin', lit, 1),
+      attic: roomMaterial(shared, 'attic', lit, 0),
     });
   return { object, smoke: new THREE.Vector3(chimney[0], top + rise + 1.1, chimney[1]), door: [D, d / 2] };
 }

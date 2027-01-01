@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial } from '../../assets/interiors.js';
 import * as THREE from 'three';
 import { createThemedNet } from '../../assets/nets.js';
 import { createBed, createWater, createSplashes } from '../../world/water.js';
@@ -207,13 +208,11 @@ export function buildVerzasca({ scene, stage, shared, renderer, atmosphere: a, s
       [1.1, 1.2, 0.8, 1],
       [0, 3.4, 0.6, 0.7],
     ])
-      b.box('lit', w, h, 0.06, x, y + h / 2, 0.02, '#ffc070');
+      roomBox(b, 'lit', w, h, 0.06, x, y + h / 2, 0.02);
     const house = b.build({
       stone: rubble(shared, '#77736b'),
       roof: stoneMaterial(shared, '#66625c'),
-      lit: night
-        ? new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffb45a').multiplyScalar(1.6) })
-        : new THREE.MeshStandardMaterial({ color: '#2a2f33', roughness: 0.2 }),
+      lit: roomMaterial(shared, 'cabin', night ? 1 : 0, 1),
     });
     house.position.set(-13.4, 2.6, BRIDGE - 25);
     house.rotation.y = 0.35;

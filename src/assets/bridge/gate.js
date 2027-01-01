@@ -1,3 +1,4 @@
+import { roomBox } from '../interiors.js';
 import * as THREE from 'three';
 import { box } from '../street/batch.js';
 
@@ -86,7 +87,7 @@ function tower(b, x, z, { red, pale, white, slate, turn = 0 }) {
       h = tall ? 1.36 : 0.64;
     b.box('stone', w + 0.32, h + 0.32, 0.3, ...at(R - 0.09), red, q);
     b.box('wood', w + 0.1, h + 0.1, 0.08, ...at(R + 0.04), '#50443c', q);
-    b.box(tall && (a === 0.1 || a * x > 0) ? 'glassLit' : 'glass', w, h, 0.04, ...at(R + 0.075), '#20262c', q);
+    roomBox(b, tall && (a === 0.1 || a * x > 0) ? 'towerLit' : 'tower', w, h, 0.04, ...at(R + 0.075), q);
     b.box('wood', 0.045, h, 0.05, ...at(R + 0.11), '#bdac90', q);
     const [X, Y, Z] = at(R + 0.11);
     if (tall) b.box('wood', w, 0.055, 0.05, X, Y + 0.22, Z, '#bdac90', q);
@@ -184,7 +185,7 @@ export function bridgeGate(
   b.box('stone', 6.4, 4.1, D - 1.6, 0, y + 2.05, -(D + 1.4) / 2 + 0.6, red);
   for (const x of [-1.35, 1.35]) {
     b.box('render', 0.95, 1.25, 0.12, x, y + 2.95, -1.12, pale);
-    b.box('glass', 0.68, 0.98, 0.08, x, y + 2.95, -1.06, '#222a31');
+    roomBox(b, 'towerLit', 0.68, 0.98, 0.08, x, y + 2.95, -1.06);
     b.box('wood', 0.06, 0.98, 0.06, x, y + 2.95, -1, '#f1ece2');
     b.box('wood', 0.68, 0.06, 0.06, x, y + 3.05, -1, '#f1ece2');
   }

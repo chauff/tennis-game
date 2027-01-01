@@ -237,7 +237,7 @@ export function buildGardasee({ scene, stage, shared, renderer, atmosphere: a, s
   villa.position.set(1, 0, 46);
   scene.add(villa);
   const boat = createRunabout(),
-    ferry = createFerry({ lit });
+    ferry = createFerry(shared, { lit });
   ferry.position.set(PARK.x + 76, WATER, PARK.z + 6);
   ferry.rotation.y = -1.35;
   ferry.scale.setScalar(0.85);
