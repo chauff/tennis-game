@@ -64,7 +64,10 @@ export class Match {
       water: (p, n) => this.onLost(n, 'Im Wasser'),
       snow: (p, n) => this.onLost(n, 'Im Schnee'),
       // Nach einem gültigen Aufkommen bleibt der Ball an der Wand noch spielbar, vorher ist er aus
-      wall: (p, n) => n || this.onLost(n, 'Aus'),
+      wall: (p, n) => {
+        if (!n) this.onLost(n, 'Aus');
+        else if (n === 1 && this.phase === 'rally') this.think();
+      },
       person: () => this.onPerson(),
       hit: (a) => this.onHit(a),
       net: () => {},

@@ -114,3 +114,16 @@ test('Nur ein vorzeitiges Ziel im Zeitspiel liefert eine Bestzeit', () => {
     assert.equal(g.record, expected);
   }
 });
+
+test('Auch beim Einsinken in eine Schneebank zerplatzt der Schneeball genau einmal', async () => {
+  const { default: Schneemann } = await import('../src/minigames/schneemann.js');
+  let bursts = 0;
+  const game = Object.assign(Object.create(Schneemann.prototype), {
+    bursts: { at: () => bursts++ },
+    sound: { play() {} },
+  });
+  const f = { ball: { live: false, pos: new Vector3() } };
+  game.stopped(f);
+  game.stopped(f);
+  assert.equal(bursts, 1);
+});

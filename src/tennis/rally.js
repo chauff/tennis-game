@@ -181,7 +181,9 @@ export class Rally {
   }
 
   get incoming() {
-    return this.ball.live && this.hitter !== this.player && this.ball.vel.z > 0 && !this.ball.netted;
+    const b = this.ball;
+    // Auch nach einem gültigen ersten Sprung und Abprall an der Rückwand ist ein Return erlaubt.
+    return b.live && this.hitter !== this.player && !b.netted && (b.vel.z > 0 || (b.bounces === 1 && b.pos.z > 0));
   }
 
   /** Wohin muss die Figur laufen, um den Ball nach dem Aufprall gut zu treffen? */
@@ -460,7 +462,8 @@ export class Rally {
           // Nach dem Abpraller stimmt der vorberechnete Treffpunkt nicht mehr.
           this.player.plan = null;
           if (this.opponent) this.opponent.plan = null;
-          this.path = [];
+          this.path = b.bounces === 1 ? b.predict(2) : [];
+          this.clock = 0;
           this.on.wall?.(b.pos, b.bounces);
         }
         if (e === 'water') {

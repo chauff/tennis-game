@@ -78,7 +78,9 @@ export default class Schneemann extends Drill {
     this.landed(f);
   }
   landed(f) {
-    if (!f.ball.live && !f.ball.netted) return;
+    // Die Schneebank hat den Ball beim Kontakt bereits angehalten.
+    if (f.down) return;
+    f.down = true;
     this.bursts.at(f.ball.pos, 0.7);
     this.sound.play('snow', 0.6);
     f.ball.live = false;

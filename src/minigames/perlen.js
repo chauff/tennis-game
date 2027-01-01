@@ -107,7 +107,8 @@ export default class Perlen extends Drill {
     this.sound.play('pearl', c.gold ? 1 : 0.75);
     this.sound.play('point');
     this.bursts.at(c.at, c.gold ? 1.3 : 0.9);
-    this.world.place.onBounce?.(c.at, c.gold ? 6 : 4);
+    // Bei einem Bodentreffer hat Drill die Wasserwelle bereits ausgelöst.
+    if (!b.bounces) this.world.place.onBounce?.(c.at, c.gold ? 6 : 4);
     this.pops.add(`+${n}`, c.gold ? COLORS.yellow : '#ffffff', c.x, 1.9, c.z, c.gold ? 1.9 : 1.5);
     this.show();
     if (this.points >= this.options.goal) this.finish(true, 'Alle Perlen!');

@@ -91,3 +91,30 @@ test('Die Flugvorschau mutiert den laufenden Ball nicht und endet am zweiten Bod
   assert.ok(last < 350 && b.rolling);
   close(b.vel.y, 0);
 });
+
+test('Ein gültig aufgesprungener Ball bleibt nach dem Abprall an der Rückwand spielbar', async () => {
+  const { Rally } = await import('../src/tennis/rally.js');
+  const ball = new Ball((x, z) => (z > 12 ? { kind: 'wall', y: 3 } : court()));
+  const r = Object.assign(Object.create(Rally.prototype), {
+    ball,
+    player: { plan: {}, side: 1, pos: new Vector3(0, 0, 12.25) },
+    hitter: { side: -1 },
+    sound: { play() {} },
+    world: { place: {} },
+    show() {},
+    on: {},
+    clock: 1,
+    path: [],
+  });
+  for (const n of [0, 1]) {
+    ball.launch(new Vector3(0, 1, 11.99), new Vector3(0, 0, 12));
+    ball.bounces = n;
+    r.stepBall(1 / 120);
+    assert.ok(ball.vel.z < 0);
+    assert.equal(r.incoming, n === 1);
+    assert.equal(r.player.plan, null);
+    assert.equal(!!r.contact(r.player), n === 1);
+  }
+  ball.netted = true;
+  assert.equal(r.incoming, false);
+});
