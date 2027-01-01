@@ -57,6 +57,25 @@
 <section id="result" role="dialog" aria-modal="true" aria-labelledby="rtitle" hidden><h2 id="rtitle"></h2><div id="rboard"></div><p id="rskip">Antippen zum Überspringen</p></section>
 <div id="cut"></div>
 <div id="loading" role="status" hidden><div><div id="arrival"></div><i></i><span id="loadtext"></span></div></div>
-<script type="module" src="src/main.js"></script>
+<script type="module" id="start-game">
+if (location.protocol === 'file:') {
+  // Lokale Module blockieren die meisten Browser. Der Einzeldatei-Build ersetzt diesen Startblock.
+  document.body.style.cssText = 'background:#101926;color:#f8f6ea;font:17px/1.5 system-ui,sans-serif;overflow:auto;user-select:text';
+  document.body.innerHTML = `
+    <main style="width:min(92%,34em);margin:8vh auto;padding:1em">
+      <strong style="color:#d8f46c">Tennis-Rundreise</strong>
+      <h1 style="line-height:1.15">So startest du das Spiel</h1>
+      <p>Du hast die Startseite aus dem Quellcode geöffnet. Für diese Version brauchst du einen lokalen Server.</p>
+      <ol style="padding-left:1.4em">
+        <li>Öffne im Terminal den Ordner <code>tennis-game</code>.</li>
+        <li>Starte mit <code style="color:#d8f46c">npm start</code> und lass das Terminal offen.</li>
+        <li>Öffne <a style="color:#d8f46c" href="http://localhost:8080/">localhost:8080</a>.</li>
+      </ol>
+      <p>Du möchtest direkt per Doppelklick spielen? Öffne die fertige Datei <strong>Tennis-Rundreise.html</strong>. Mit <code>npm install</code> und danach <code>npm run build</code> erstellst du sie im Ordner <code>dist</code>.</p>
+    </main>`;
+} else {
+  await import('./src/main.js');
+}
+</script>
 </body>
 </html>
