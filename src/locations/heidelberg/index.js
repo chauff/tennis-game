@@ -49,8 +49,8 @@ export default {
     label: 'Laternenumzug im Herbst',
     time: 'nacht',
     minigame: { opponent: { speed: 5.3, accuracy: 0.8, power: 0.4, pace: 0.72 } },
-    // lit: wie viele Fenster leuchten, lamps: Helligkeit der Laternen, leaves: Laub am Boden, fires: Feuer in beiden Türmen
-    look: { style: 'flechte', water: '#0b1a22', lines: '#fff6e0', wear: 0.08, trees: '#d8904a', lit: 0.3, lamps: 0.55, leaves: true, fires: true }, // prettier-ignore
+    // lit: wie viele Fenster leuchten, lamps: Helligkeit der Laternen, leaves: Laub am Boden
+    look: { style: 'flechte', water: '#0b1a22', lines: '#fff6e0', wear: 0.08, trees: '#d8904a', lit: 0.3, lamps: 0.55, leaves: true }, // prettier-ignore
     opponent: {
       look: {
         style: 'flechte',
@@ -83,7 +83,7 @@ export default {
     sound: {
       tone: 700,
       wind: 0.75,
-      beds: { stream: 0.3, chatter: 0.4, fire: 0.5 },
+      beds: { stream: 0.3, chatter: 0.4 },
       ready: ['churchbells'],
       calls: [
         { name: 'giggle', every: [5, 14], first: [2, 5], level: 0.2, far: 0.25 },

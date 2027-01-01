@@ -13,9 +13,7 @@ import { bridgeGate } from '../../assets/bridge/gate.js';
 import { ironFence, lampPost, parapet } from '../../assets/bridge/railing.js';
 import { electorStatue } from '../../assets/bridge/statue.js';
 import { createCastle } from '../../assets/bridge/castle.js';
-import { createEmbers } from '../../assets/embers.js';
 import { createLeafLitter } from '../../assets/leaf-gust.js';
-import { createFlames, flicker } from '../../assets/torches.js';
 import { createGlow } from '../../assets/glow.js';
 import { clamp, fbm, rng, smoothstep } from '../../core/noise.js';
 
@@ -182,8 +180,7 @@ export function buildHeidelberg({ scene, stage, shared, renderer, atmosphere: a,
     new THREE.Quaternion(),
     new THREE.Vector3(K, K, K),
   );
-  const hearths = [];
-  bridgeGate(b, { ...look.gate, openings: look.fires && hearths });
+  bridgeGate(b, look.gate);
   const angle = -0.42;
   b.at = new THREE.Matrix4()
     .makeRotationY(angle)
@@ -439,7 +436,6 @@ export function buildHeidelberg({ scene, stage, shared, renderer, atmosphere: a,
       stage.add(l);
     }
   }
-  const fires = hearths.length ? towerFires() : null;
   if (look.leaves) {
     const edge = [];
     for (const k of [-1, 1])
@@ -450,42 +446,10 @@ export function buildHeidelberg({ scene, stage, shared, renderer, atmosphere: a,
       );
     stage.add(createLeafLitter(edge, { ground: (x) => (Math.abs(x) > KERB ? STEP : 0), size: 0.15 }));
   }
-  onUpdate((dt, time) => {
-    fires?.update(time);
+  onUpdate((dt) => {
     water.update(dt);
     splashes.update(dt);
   });
-
-  /** In beiden Türmen brennt es: Flammen in den Fenstern und oben in den offenen Laternen, davor flackert der Schein über den Putz. */
-  function towerFires() {
-    const at = (o, lift = 0) => [o.at[0] * K, (o.at[1] + lift) * K - 0.05, o.at[2] * K + GATE],
-      open = hearths.filter((o) => !o.top),
-      tops = hearths.filter((o) => o.top),
-      inside = createFlames(open.flatMap((o) => [-0.24, 0.02, 0.26].map((d, i) => at({ at: [o.at[0] + d * o.out[1], o.at[1], o.at[2] - d * o.out[0]] }, o.low + (i % 2) * 0.03))), { size: [0.62, 1.05], strength: 0.3 }), // prettier-ignore
-      beacon = createFlames(tops.map((o) => at(o)), { size: [1.5, 2.1] }), // prettier-ignore
-      sparks = createEmbers([...tops.map((o) => at(o, 0.8)), ...open.map((o) => at(o, 0.4))], { per: 16, height: 6, spread: 0.45, wind: 0.35, size: 0.07 }), // prettier-ignore
-      lights = [-1, 1].map((k) => {
-        const l = new THREE.PointLight('#ff8a3a', 0, 26, 1.7);
-        l.position.set(k * 3.6, 9.4, GATE + 4.2);
-        return l;
-      });
-    stage.add(
-      inside.object,
-      beacon.object,
-      sparks.object,
-      createGlow(open.map((o) => at(o)), { color: '#ff8a3a', size: 3.6, strength: 0.16 }), // prettier-ignore
-      createGlow(tops.map((o) => at(o, 0.9)), { color: '#ff9a4a', size: 9, strength: 0.35 }), // prettier-ignore
-      ...lights,
-    );
-    return {
-      update(time) {
-        inside.update(time);
-        beacon.update(time);
-        sparks.update(time);
-        lights.forEach((l, i) => (l.intensity = 78 * flicker(time, i)));
-      },
-    };
-  }
 
   /** Liegt der Punkt in einer der beiden Ausbuchtungen? */
   const bay = (x, z) => {
