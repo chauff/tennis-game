@@ -61,7 +61,7 @@ export default {
       hair: '#a8713a',
       skin: '#e6b795',
     },
-    goal: 60,
+    goal: 52,
     seconds: 90,
     interval: 2.4,
     size: [0.7, 1.3],
@@ -85,7 +85,7 @@ export default {
         hair: '#a8713a',
         skin: '#dba883',
       },
-      goal: 68,
+      goal: 60,
       cover: 'blumen',
       title: 'Blumenwiese',
     },
@@ -307,6 +307,7 @@ export default {
     ready: ['churchbells', 'groomer', 'giggle', 'crunch'],
   },
   atmosphere: {
+    grade: { saturation: 1.105, contrast: 1.07, bloom: 0.075 },
     azimuth: 128,
     cover: 0.5,
     fog: 0.00012,
@@ -314,9 +315,9 @@ export default {
     flurry: 0.75, // leichter Schneefall
     abend: {
       elevation: 16,
-      sun: '#ffdcb4',
+      sun: '#ffc58c',
       sunPower: 5.6,
-      zenith: '#1f55a6',
+      zenith: '#293f8e',
       horizon: '#bccbdc',
       cloudLight: '#ffc7a4',
       cloudDark: '#7d7597',

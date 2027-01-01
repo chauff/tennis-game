@@ -11,6 +11,7 @@ import { Sound } from './audio/sound.js';
 import { createWorld } from './world/world.js';
 import { TIMES, WEATHERS } from './world/conditions.js';
 import { ROUTE } from './campaign/route.js';
+import { DIFFICULTY, atDifficulty } from './campaign/difficulty.js';
 import { inRound } from './campaign/rounds.js';
 import { Hints } from './campaign/hints.js';
 import { Progress } from './campaign/progress.js';
@@ -20,6 +21,7 @@ import { Victory } from './ceremony/victory.js';
 import { loadPhysics } from './core/physics.js';
 import { MINIGAMES } from './minigames/index.js';
 import { Match } from './tennis/match.js';
+import { stamp } from './ui/stamps.js';
 import { MapView, doneOf } from './ui/map.js';
 import { installTinIcons } from './assets/tin.js';
 import { hud } from './ui/hud.js';
@@ -75,7 +77,7 @@ const app = {
 };
 globalThis.rundreise = app;
 /** Der gewählte Ort in der gewählten Runde. */
-const here = () => inRound(ROUTE[app.selected].location, app.round);
+const here = (round = app.round) => atDifficulty(inRound(ROUTE[app.selected].location, round), progress.difficulty);
 
 installPaintStyle();
 installTinIcons();
@@ -103,6 +105,7 @@ function showMap() {
   engine.resize();
   if (!progress.bonus) app.conditions = { time: 'tag', weather: 'klar' };
   showPanel();
+  showDifficulty();
   engine.renderer.toneMappingExposure = 0.92;
   // Wie flüssig es zuletzt lief, damit man die Grafikstufe danach wählen kann
   $('ran').hidden = !engine.stalls.text;
@@ -133,6 +136,17 @@ const options = (list, value) =>
 const TOUR = ROUTE.filter((s) => !s.final).length,
   where = (i) => (ROUTE[i].final ? 'Letzte Station' : `Station ${i + 1}`);
 
+function showDifficulty() {
+  const field = $('difficulty');
+  for (const radio of field.querySelectorAll('input')) radio.checked = radio.value === progress.difficulty;
+  $('difficulty-note').textContent = DIFFICULTY[progress.difficulty].note;
+}
+$('difficulty').onchange = (e) => {
+  progress.difficulty = e.target.value;
+  showDifficulty();
+  showPanel();
+};
+
 function showPanel() {
   const i = app.selected,
     s = ROUTE[i],
@@ -143,7 +157,7 @@ function showPanel() {
     const tasks = ROUTE.flatMap((t, k) => (t.final || !t.location ? [] : progress.tasks(k)));
     let title = 'Freigeschaltet',
       text = 'Du hast diesen Teil der Karte aufgedeckt.';
-    if (s.final) title = s.name;
+    if (s.final) title = L?.name ?? s.name;
     if (s.final && !open)
       text = `Hier spielst du Tennis unter Wasser. Die Station öffnet sich, sobald du an allen Orten alles geschafft hast. Bisher sind es ${tasks.filter((t) => t.done).length} von ${tasks.length} Aufgaben.`;
     else if (!open) {
@@ -164,7 +178,7 @@ function showPanel() {
     ${
       b
         ? `<fieldset><legend>Runde 1 mit anderem Licht und Wetter</legend>
-      <label>Tageszeit<select id="time"${L.time ? ' disabled' : ''}>${options(TIMES, L.time ?? app.conditions.time)}</select></label><label>Wetter<select id="weather"${L.indoor || L.weather ? ' disabled' : ''}>${options(WEATHERS, L.weather ?? app.conditions.weather)}</select></label></fieldset>`
+      <label>Tageszeit<select id="time"${L.time ? ' disabled' : ''}>${options(TIMES, L.time ?? app.conditions.time)}</select></label><label>Wetter<select id="weather"${L.indoor || L.weather ? ' disabled' : ''}>${options(WEATHERS, L.indoor ? 'klar' : (L.weather ?? app.conditions.weather))}</select></label></fieldset>`
         : ''
     }
     <button id="go-look" class="link">Ort in Ruhe ansehen</button>
@@ -189,7 +203,7 @@ function showPanel() {
 
 /** Match und Minispiel einer Runde nebeneinander, mit Häkchen und mit dem Grund, falls etwas noch zu ist. */
 function roundPanel(i, round) {
-  const L = inRound(ROUTE[i].location, round),
+  const L = here(round),
     M = L.minigame && MINIGAMES[L.minigame.id],
     open = progress.canPlay(i, round),
     can = progress.canPlayGame(i, round),
@@ -197,7 +211,10 @@ function roundPanel(i, round) {
     button = (what, title, text, on) =>
       `<button class="main${progress.has(i, what, round) ? ' done' : ''}" data-go="${what}" data-round="${round}"${on ? '' : ' disabled'}><span>${title}</span><small>${text}</small></button>`,
     ready = ROUTE.filter((s, k) => !s.final && progress.isDone(k)).length;
-  const head = `<h3>Runde ${round}${round === 2 ? `: ${ROUTE[i].location.second.label}` : ''}</h3>`;
+  const seal = progress.isDone(i, round)
+    ? `<span class="postmark" style="color:${stamp(L).ink}" aria-label="Runde geschafft">${stamp(L).svg}</span>`
+    : '';
+  const head = `<h3>${seal}Runde ${round}${round === 2 ? `: ${ROUTE[i].location.second.label}` : ''}</h3>`;
   if (!open)
     return `<section class="round">${head}<p>Öffnet sich, wenn alle ${TOUR} Orte geschafft sind. Bisher sind es ${ready}.</p></section>`;
   const game = can ? `${M?.titleFor(L.minigame)}${best ? `, Bestzeit ${clock(best)}` : ''}` : 'Gewinn zuerst das Match';
@@ -218,10 +235,11 @@ const frame = () =>
 
 /** Zieht die Ladetafel wie einen Vorhang nach oben weg. */
 function curtain() {
-  const l = $('loading');
+  const l = $('loading'),
+    mine = visit;
   l.classList.add('away');
   setTimeout(() => {
-    if (!l.classList.contains('away')) return;
+    if (visit !== mine || !l.classList.contains('away')) return;
     l.hidden = true;
     l.classList.remove('away');
   }, 520);
@@ -264,19 +282,33 @@ async function start(mode, round = app.round) {
   engine.resize();
   $('loading').classList.remove('away');
   $('loading').hidden = false;
+  hud.venue(L, round, DIFFICULTY[progress.difficulty].label, M && M.titleFor(L.minigame));
   $('loadtext').textContent = `${L.name} wird aufgebaut …`;
   const mine = visit;
-  await Promise.all([frame(), dressed, loadPhysics()]);
-  if (mine !== visit) return;
   try {
-    app.world = createWorld(L, app.conditions, engine.renderer, sound);
-    engine.post.grade(app.world.atmosphere.grade, app.world.beams);
+    await Promise.all([frame(), dressed, loadPhysics()]);
+    if (mine !== visit) return;
+    await enter(mode, round, L, M, mine);
   } catch (e) {
+    if (mine !== visit || engine.renderer.getContext().isContextLost()) return;
     console.error(e);
-    $('loadtext').textContent =
-      'Die 3D-Szene konnte nicht aufgebaut werden. Lade die Seite neu oder probiere einen anderen Browser.';
-    return;
+    leave();
+    $('loading').hidden = true;
+    dialog(
+      'Ort konnte nicht geladen werden',
+      'Versuch es noch einmal oder wähle auf der Karte eine niedrigere Grafikstufe.',
+      [
+        ['Zur Karte', showMap],
+        ['Nochmal versuchen', () => start(mode, round)],
+      ],
+    );
+    back = showMap;
   }
+}
+
+async function enter(mode, round, L, M, mine) {
+  app.world = createWorld(L, round === 1 ? app.conditions : {}, engine.renderer, sound);
+  engine.post.grade(app.world.atmosphere.grade, app.world.beams);
   if (mode === 'finale') {
     sound.enter(L.sound, app.world.atmosphere);
     await showFinale([['Zur Karte', showMap], ['Nochmal ansehen', () => start('finale')]]); // prettier-ignore
@@ -342,7 +374,7 @@ function lookAround() {
     const L = here();
     $('time2').innerHTML = options(TIMES, L.time ?? app.conditions.time);
     $('time2').disabled = !!L.time;
-    $('weather2').innerHTML = options(WEATHERS, L.weather ?? app.conditions.weather);
+    $('weather2').innerHTML = options(WEATHERS, L.indoor ? 'klar' : (L.weather ?? app.conditions.weather));
     $('weather2').disabled = !!(L.indoor || L.weather);
   }
   $('lookbonus').hidden = !progress.bonus;
@@ -374,13 +406,17 @@ const resume = () => {
 };
 function pause() {
   engine.view = null;
-  dialog('Pause', engine.stalls.text && `<p><small>${engine.stalls.text}</small></p>`, [
-    ['Weiter', resume],
-    ['Neu starten', () => start(app.mode)],
-    ['Erklärung', explain],
-    ...(document.fullscreenEnabled ? [[document.fullscreenElement ? 'Vollbild aus' : 'Vollbild', fullscreen]] : []),
-    ['Zur Karte', showMap],
-  ]);
+  dialog(
+    'Pause',
+    `<p>${here().name} · Runde ${app.round} · ${DIFFICULTY[progress.difficulty].label}</p>${engine.stalls.text ? `<p><small>${engine.stalls.text}</small></p>` : ''}`,
+    [
+      ['Weiter', resume],
+      ['Neu starten', () => start(app.mode)],
+      ['Erklärung', explain],
+      ...(document.fullscreenEnabled ? [[document.fullscreenElement ? 'Vollbild aus' : 'Vollbild', fullscreen]] : []),
+      ['Zur Karte', showMap],
+    ],
+  );
   back = resume;
 }
 /** Schaltet das Vollbild um und schreibt den Knopf im Pausenmenü neu. */
@@ -518,6 +554,7 @@ function celebrate(mode, text, news, buttons) {
     party();
     result.show({
       title: match ? 'Gewonnen!' : 'Geschafft!',
+      souvenir: { ...stamp(L), name: L.name, detail: `Runde ${app.round} · ${DIFFICULTY[progress.difficulty].label}` },
       line: match ? `Spiel, Satz und Sieg gegen ${L.match.opponent.name}` : `${text}.`,
       score: match && { names: run.names, values: run.score.games },
       news: news.map((n) => NEWS[n]),
@@ -555,7 +592,7 @@ $('pause').onclick = () => {
 };
 $('mute').onclick = () => {
   sound.setMuted(!sound.muted);
-  $('mute').firstElementChild.textContent = sound.muted ? 'Ton an' : 'Ton aus';
+  $('mute').title = $('mute').firstElementChild.textContent = sound.muted ? 'Ton an' : 'Ton aus';
   $('mute').classList.toggle('off', sound.muted);
 };
 $('workshop').checked = progress.workshop;
@@ -602,8 +639,9 @@ const step = () => $('dialog').hidden === false && back?.();
 input.playing = () => engine.view && engine.view === app.run && app.mode !== 'look' && !app.party;
 bindGamepad(input, input.playing, () => (app.mode === 'look' ? showMap() : step())); // prettier-ignore
 addEventListener('keydown', (e) => {
-  if (e.repeat || e.target.closest?.('select')) return;
+  if (e.repeat || e.target.closest?.('select, input')) return;
   if (e.code === 'Escape') return app.mode === 'look' ? showMap() : step();
+  if (!$('dialog').hidden) return;
   // Auf der Karte blättern die Pfeile durch die Stationen
   const way = { ArrowRight: 1, ArrowLeft: -1 }[e.code];
   if (!way || app.mode !== 'map') return;

@@ -19,6 +19,8 @@ export function inRound(location, round = 1) {
   const s = location?.second;
   if (round !== 2 || !s) return location;
   const o = location.match.opponent;
+  const rival = { ...o, ...TOUGHER(o), ...s.opponent };
+  if (s.time === 'nacht' && rival.look?.shades) rival.look = { ...rival.look, shades: false };
   return {
     ...location,
     ...Object.fromEntries(
@@ -30,7 +32,7 @@ export function inRound(location, round = 1) {
     look: { ...location.look, ...s.look },
     sound: { ...location.sound, ...s.sound },
     atmosphere: { ...location.atmosphere, ...s.atmosphere },
-    match: { ...location.match, opponent: { ...o, ...TOUGHER(o), ...s.opponent } },
+    match: { ...location.match, opponent: rival },
     minigame: location.minigame && { ...location.minigame, ...s.minigame },
   };
 }

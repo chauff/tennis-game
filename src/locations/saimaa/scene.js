@@ -150,7 +150,7 @@ export function buildSaimaa({ scene, stage, shared, renderer, atmosphere: a, sun
     updates.push(s.update);
     return o;
   };
-  const sauna = place(SAUNA, createCottage(shared, { size: [4.6, 5], lit: look.lit, chimney: [0.8, -1] })),
+  const sauna = place(SAUNA, createCottage(shared, { size: [4.6, 5], sauna:true, lit: look.lit, chimney: [0.8, -1] })),
     home = place(HOUSE, createCottage(shared, { size: [8, 7], wall: 2.7, lit: look.lit, chimney: [-1.4, -0.6], logs: false })); // prettier-ignore
   scene.add(createJetty(...JETTY, { y: -0.3, water: WATER }));
 

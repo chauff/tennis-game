@@ -33,14 +33,14 @@ const css = read('css/style.css').replace(
   (_, f) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(root, f)).toString('base64')})`,
 );
 const swap = (html, from, to) => {
-  if (!html.includes(from)) throw new Error(`Nicht gefunden: ${from}`);
+  if (!from || !html.includes(from)) throw new Error(`Nicht gefunden: ${from}`);
   return html.replace(from, () => to);
 };
 let html = read('index.html').replace(/<script type="importmap">[\s\S]*?<\/script>\n/, '');
 html = swap(html, '<link rel="stylesheet" href="css/style.css">', `<style>\n${css}</style>`);
 html = swap(
   html,
-  '<script type="module" src="src/main.js"></script>',
+  html.match(/<script type="module" id="start-game">[\s\S]*?<\/script>/)?.[0],
   `<!-- Three.js r180, MIT-Lizenz, Copyright 2010-2025 Three.js Authors. Rapier 0.21, Apache License 2.0, Copyright Dimforge. Schriften: SIL Open Font License 1.1 -->\n<script type="module">${js.text.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--')}</script>`,
 );
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });

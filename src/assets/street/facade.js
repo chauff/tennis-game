@@ -1,4 +1,6 @@
+import { roomPane, roomBox } from '../interiors.js';
 import * as THREE from 'three';
+import { shopUV } from './vitrines.js';
 import { SIGN_ROWS } from './materials.js';
 
 const V2 = (x, y) => new THREE.Vector2(x, y);
@@ -61,15 +63,9 @@ export function sash(b, { x, y, w, h, arch }, u, r) {
     top = arch ? h - w / 2 : h;
   b.add(wall, reveal(pts, D), 0, 0, 0, u.reveal ?? u.color);
   const lit = r() < (u.litShare ?? 0.4),
-    tone = 0.05 + r() * 0.09;
-  b.add(
-    lit ? 'glassLit' : 'glass',
-    new THREE.ShapeGeometry(clad(pts)),
-    0,
-    0,
-    -D,
-    `rgb(${[1, 1.12, 1.25].map((k) => Math.round(tone * k * 255 * 1.6)).join()})`,
-  );
+    kind = (arch && u.arcadeRoom) || u.room || 'glass';
+  r(); // Früher der Glaston. Zufallsfolge für Rollos und Nachbarhäuser erhalten.
+  roomPane(b, kind + (lit ? 'Lit' : ''), new THREE.ShapeGeometry(clad(pts)), 0, 0, -D);
   // manchmal ein Vorhang oder Rollo
   if (r() < (u.blinds ?? 0.45))
     b.box(
@@ -129,6 +125,10 @@ export function sash(b, { x, y, w, h, arch }, u, r) {
 }
 
 /** Ladenfront aus lackiertem Holz: Sockel, Schaufenster, Tür, Schild und Gesims. */
+function rndShop(at) {
+  const id = Math.sin(at.elements[12] * 51.03 + at.elements[14] * 3.91) * 1213;
+  return id - Math.floor(id);
+}
 function shop(b, w, h, s, r) {
   const c = s.color,
     t = s.trim ?? c,
@@ -142,12 +142,10 @@ function shop(b, w, h, s, r) {
     top = h - 0.95,
     cx = w / 2;
   b.box('wood', w, h, 0.2, cx, h / 2, -0.55, '#17120e');
-  const pane = new THREE.PlaneGeometry(1, 1),
-    k = (r() * 4) | 0,
-    uv = pane.attributes.uv;
-  for (let i = 0; i < 4; i++) uv.setX(i, (k + uv.getX(i) * Math.min(1, W / 3.2)) / 4);
-  pane.scale(W, top - 0.62, 1);
-  b.add('vitrine', pane, cx + mid, 0.62 + (top - 0.62) / 2, -0.12);
+  r(); // Vormals zufällige Auslage. Nachfolgende Gebäude behalten ihre Positionen.
+  const pane = shopUV(new THREE.PlaneGeometry(W, top - 0.62), s.sign, Math.min(1, W / 3.2));
+  const shopId = new THREE.Color(rndShop(b.at), W / (top - 0.62), 0);
+  b.add('vitrine', pane, cx + mid, 0.62 + (top - 0.62) / 2, -0.12, shopId);
   b.box('wood', W + 0.1, 0.62, 0.26, cx + mid, 0.31, 0, c);
   const n = Math.max(1, Math.round(W / 1.5));
   for (let i = 0; i < n; i++) b.box('wood', W / n - 0.2, 0.36, 0.03, cx + pane0 + ((i + 0.5) * W) / n, 0.32, 0.14, t);
@@ -161,13 +159,12 @@ function shop(b, w, h, s, r) {
   }
   // Tür etwas zurückgesetzt
   b.box('wood', door, 2.15, 0.07, cx + dx, 1.13, -0.36, s.doorColor ?? c);
-  const dp = new THREE.PlaneGeometry(door * 0.62, 1.05),
-    du = dp.attributes.uv;
-  for (let i = 0; i < 4; i++) du.setX(i, (2 + du.getX(i) * 0.3) / 4);
-  b.add('vitrine', dp, cx + dx, 1.5, -0.32);
+  const dp = shopUV(new THREE.PlaneGeometry(door * 0.62, 1.05), s.sign, 0.3, 0.67);
+  b.add('vitrine', dp, cx + dx, 1.5, -0.32, new THREE.Color(shopId.r, 0, 0));
   b.box('wood', door * 0.62, 0.55, 0.03, cx + dx, 0.5, -0.31, t);
   b.box('iron', 0.03, 0.22, 0.05, cx + dx - side * door * 0.4, 1.1, -0.3, '#b08a3c');
-  b.box('glass', door, top - 2.3, 0.02, cx + dx, 2.25 + (top - 2.25) / 2, -0.35, '#20262c');
+  const over = shopUV(new THREE.PlaneGeometry(door, top - 2.3), s.sign, 0.3, 0.67, 0.14);
+  b.add('vitrine', over, cx + dx, 2.25 + (top - 2.25) / 2, -0.35, new THREE.Color(shopId.r, 0, 0));
   b.box('stone', door + 0.3, 0.1, 0.5, cx + dx, 0.05, -0.15, '#8b8478');
   // Schild und Gesims
   b.box('wood', w, 0.62, 0.3, cx, h - 0.55, 0.05, c);
@@ -383,7 +380,7 @@ export function facade(b, w, u, r) {
         const x = ((i + 0.5) * w) / u.dormers;
         if (u.gables?.some(([g, wide]) => Math.abs(g - x) < wide / 2 + 0.9)) continue;
         b.box('slate', 1.3, 1.5, 1.6, x, top + 1.05, -1.2, '#4c5058');
-        b.box('glass', 0.85, 1.05, 0.04, x, top + 1.05, -0.39, '#2a3138');
+        roomBox(b, 'attic', 0.85, 1.05, 0.04, x, top + 1.05, -0.39);
         for (const k of [-1, 0, 1]) b.box('wood', 0.07, 1.15, 0.06, x + k * 0.45, top + 1.05, -0.37, '#ece8de');
         b.box('wood', 1, 0.07, 0.06, x, top + 1.05, -0.37, '#ece8de');
         for (const k of [-1, 1]) b.box('slate', 0.95, 0.07, 1.8, x + k * 0.38, top + 2, -1.15, tiles, { rz: -k * 0.6 });

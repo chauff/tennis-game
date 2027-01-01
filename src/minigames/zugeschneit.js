@@ -92,11 +92,11 @@ export default class Zugeschneit extends Drill {
     return { size: lerp(...this.options.size, this.power) };
   }
 
-  landed(f) {
+  landed(f, hit) {
     const b = f.ball;
     if (f.down || b.netted) return;
     f.down = true;
-    const { x, z } = b.pos;
+    const { x, z } = hit;
     this.sound.play(this.look.sound, 0.9);
     this.bursts.at(b.pos, 1.1);
     if (Math.abs(x) > COURT.halfWidth + 0.05 || z < -COURT.halfLength - 0.05 || z > 0) {

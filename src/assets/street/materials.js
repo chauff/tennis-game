@@ -1,3 +1,4 @@
+import { roomMaterial, VISITOR_GLSL } from '../interiors.js';
 import * as THREE from 'three';
 import { surfaceMaterial, canvasTexture } from '../../core/materials.js';
 import { vitrines } from './vitrines.js';
@@ -27,9 +28,9 @@ function signTexture(signs) {
 }
 
 /** Materialien für Häuserzeilen. `lit` 0..1: wie stark Fenster und Laternen leuchten. */
-export function streetMaterials(shared, { signs = [], lit = 0 } = {}) {
+export function streetMaterials(shared, { signs = [], lit = 0, style = 'home' } = {}) {
   const glow = (intensity) => ({ emissive: '#ffb765', emissiveIntensity: intensity }),
-    show = vitrines(),
+    show = signs.length ? vitrines() : null,
     names = signTexture(signs);
   const rails = canvasTexture(256, 128, (g, q, w, h) => {
     g.strokeStyle = g.fillStyle = '#1b1c1f';
@@ -50,20 +51,6 @@ export function streetMaterials(shared, { signs = [], lit = 0 } = {}) {
     }
   });
   rails.wrapS = THREE.RepeatWrapping;
-  const pane = (share) =>
-    surfaceMaterial(shared, {
-      ...M,
-      roughness: 0.07,
-      metalness: 0.2,
-      key: `street-pane${share}-${lit > 0}`,
-      uniforms: { uLit: { value: lit } },
-      pars: `${M.pars} uniform float uLit;`,
-      surface: /* glsl */ `
-      vec3 V = normalize(vWPos - cameraPosition), N = normalize(vWNor), R = reflect(V, N); float id = fract(sin(dot(floor(vWPos.xyz * vec3(.42, .3, .42)), vec3(12.98, 78.2, 37.7))) * 43758.5); vec4 n = texture2D(uNoise, vWPos.xy * .13 + vWPos.z * .1 + R.xy * .22);
-      col *= .55 + .5 * id; vec3 sky = mix(vec3(.16, .15, .14), vec3(.5, .6, .72), smoothstep(-.05, .42, R.y + (n.r - .5) * .5)); float f = .22 + .78 * pow(1. - abs(dot(V, N)), 3.); col = mix(col, sky, clamp(f * (1. - uLit * .8), 0., .8));
-      float curtain = smoothstep(.55, .7, fract(id * 7.7)) * (.7 + .3 * sin(vWPos.x * 60. + vWPos.z * 60.)); col = mix(col, vec3(.55, .52, .46) * (.7 + .3 * n.g), curtain * .4 * (1. - f)); rough = .06 + .1 * n.g; bump = n.r * .004;
-      totalEmissiveRadiance += vec3(1., .62, .3) * uLit * ${share.toFixed(1)} * (.35 + 1.1 * id) * mix(1., .04, step(.84, fract(id * 31.7 + floor(uTime / 19. + id * 9.) * .618))) * (1. - curtain * .35);`,
-    });
   return {
     // behauener Sandstein mit Fugen, Ruß und Regenspuren
     stone: surfaceMaterial(shared, {
@@ -112,18 +99,12 @@ export function streetMaterials(shared, { signs = [], lit = 0 } = {}) {
     }),
     iron: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.4 }),
     cloth: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
-    // Fensterglas: der Himmel spiegelt sich, dahinter Gardinen, abends brennt in manchen Zimmern Licht
-    glass: pane(0.1),
-    glassLit: pane(1),
+    // Scheiben und Sprossen bleiben im Batch. Die Räume benutzen dieselbe Textur.
+    glass: roomMaterial(shared, style, lit, 0),
+    glassLit: roomMaterial(shared, style, lit, 1),
+    attic: roomMaterial(shared, style === 'office' ? 'office' : 'attic', lit),
     lamp: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, ...glow(lit * 5) }),
-    vitrine: new THREE.MeshStandardMaterial({
-      map: show,
-      roughness: 0.12,
-      metalness: 0.15,
-      emissive: '#ffffff',
-      emissiveMap: show,
-      emissiveIntensity: 0.16 + lit * 0.7,
-    }),
+    vitrine: show && shopGlass(shared, show, lit),
     sign: new THREE.MeshStandardMaterial({ map: names, roughness: 0.5 }),
     rails: new THREE.MeshStandardMaterial({
       map: rails,
@@ -133,4 +114,30 @@ export function streetMaterials(shared, { signs = [], lit = 0 } = {}) {
       roughness: 0.5,
     }),
   };
+}
+
+function shopGlass(shared, show, lit) {
+  const m = surfaceMaterial(shared, {
+    key: 'schaufenster',
+    vertexColors: true,
+    roughness: 0.27,
+    envMapIntensity: 0.22,
+    uniforms: { uShow: { value: show }, uNight: { value: lit } },
+    vertexPars: 'varying vec2 vShelf;',
+    vertex: 'vShelf=uv;',
+    pars: VISITOR_GLSL + 'varying vec2 vShelf;uniform sampler2D uShow;uniform float uNight;',
+    surface: `
+   vec3 goods=texture2D(uShow,vShelf).rgb;
+   float id=col.r;
+   vec2 p=fract(vShelf*vec2(4.,2.));
+   float shadow=col.g>.1?visitor(p,id,max(1.,col.g),.021):0.;
+   float dim=.94+.06*smoothstep(-.4,.4,sin(uTime*.094+id*64.));
+   vec3 view=normalize(cameraPosition-vWPos);
+   float shine=pow(1.-min(1.,abs(dot(view,normalize(vWNor)))),3.);
+   totalEmissiveRadiance+=goods*(.54+uNight*.85)*dim*(1.-shadow*.83);
+   col=vec3(.031,.044,.056)+vec3(.11,.14,.17)*shine;`,
+  });
+  m.name = 'Edinburgh/Auslage';
+  m.shopAtlas = show;
+  return m;
 }

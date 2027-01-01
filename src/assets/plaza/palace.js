@@ -1,3 +1,4 @@
+import { roomMaterial, roomBox } from '../interiors.js';
 import * as THREE from 'three';
 import { Batch } from '../street/batch.js';
 import { Ring, panel } from '../ring.js';
@@ -158,7 +159,7 @@ function wing(b, w, i, r) {
     0,
     tone,
   );
-  b.box('gallery', w, 2, 0.1, w / 2, 10.4, -0.5, SHADE);
+  for (const k of [-1, 0, 1]) roomBox(b, 'sala', 0.78, 1.56, 0.04, w / 2 + k * 1.32, 10.47, -0.53);
   for (const k of [-1.98, -0.66, 0.66, 1.98]) shaft(b, w / 2 + k, 9.72, 0.05, 1.3, 0.085);
   b.box('clay', 0.55, 2.7, 0.24, 0, 10.4, 0.08, TRIM);
   ledge(b, w, 12.4, 0.6);
@@ -198,6 +199,13 @@ function storey(b, w, y, h, n, { arch = 0.62, tall = 0.78, base = 0, columns = t
   b.box('gallery', w - 1, h - 0.5, 0.1, w / 2, y + h / 2, -2.4, SHADE);
   for (let i = 0; i < n; i++) {
     const x = (i + 0.5) * step;
+    // Durch die Loggia blickt man auf die verglaste Wand des Saals. Der Durchgang unten bleibt offen.
+    if (y > 0 && base > 0) {
+      const height = h * tall - base;
+      roomBox(b, 'sala', hole, height, 0.06, x, y + base + height / 2, -2.3);
+      b.box('clay', 0.065, height, 0.08, x, y + base + height / 2, -2.23, TRIM);
+      b.box('clay', hole, 0.065, 0.08, x, y + base + height * 0.69, -2.23, TRIM);
+    }
     b.add('clay', new THREE.TorusGeometry(hole / 2 + 0.14, 0.15, 5, 14, Math.PI), x, y + h * tall - hole / 2, 0.03, TRIM); // prettier-ignore
     if (columns)
       for (const q of [-1, 1]) shaft(b, x + q * (hole / 2 + 0.28), y + base, 0.2, h * tall - hole / 2 - base, 0.15);
@@ -279,7 +287,12 @@ function tower(b) {
       { w: 1.5, h: 2.6, y: 8.2 },
       { w: 1.7, h: 3.2, y: 13.4 },
     ]), 0, y, 0, BRICK); // prettier-ignore
-    b.box('gallery', 3, h, 0.1, W / 2, y + h / 2, -0.7, SHADE);
+    for (const [bottom, w0, h0] of [
+      [2, 1.8, 3.6],
+      [8.2, 1.5, 2.6],
+      [13.4, 1.7, 3.2],
+    ])
+      roomBox(b, 'sala', w0 + 0.06, h0 + 0.06, 0.05, W / 2, y + bottom + h0 / 2, -0.64);
     for (const x of [0.7, W * 0.29, W * 0.71, W - 0.7]) b.box('clay', 0.9, h, 0.34, x, y + h / 2, 0.12, '#d79a66');
     for (const q of [-1, 1])
       for (const [yy, hh] of [
@@ -287,7 +300,7 @@ function tower(b) {
         [8, 2.6],
         [13.4, 3],
       ]) {
-        b.box('gallery', 0.9, hh, 0.1, W / 2 + q * W * 0.33, y + yy + hh / 2, 0.03, SHADE);
+        roomBox(b, 'sala', 0.9, hh, 0.1, W / 2 + q * W * 0.33, y + yy + hh / 2, 0.03);
         b.box('clay', 1.5, 0.25, 0.45, W / 2 + q * W * 0.33, y + yy + hh + 0.2, 0.15, TRIM);
       }
     ledge(b, W, y + 7.2, 0.45);
@@ -369,7 +382,10 @@ export function createPlazaPalace(shared, { rx, rz, wings, pavilions, spire, bay
     tower(b);
   }
   b.at = new THREE.Matrix4();
-  const g = b.build(plazaMaterials(shared, { night }), { shadow: false });
+  const g = b.build(
+    { ...plazaMaterials(shared, { night }), sala: roomMaterial(shared, 'gallery', night) },
+    { shadow: false },
+  );
   g.traverse((m) => (m.receiveShadow = false));
   return g;
 }

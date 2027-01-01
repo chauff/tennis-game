@@ -192,6 +192,9 @@ export default {
   },
   time: 'abend',
   atmosphere: {
+    beams: 0.28,
+    glare: 0.31,
+    grade: { saturation: 1.1, bloom: 0.08 },
     azimuth: -17,
     cover: 0.3,
     banks: 0.4,
@@ -210,7 +213,7 @@ export default {
       elevation: 6.5,
       light: 17,
       sun: '#ffbf7a',
-      sunPower: 4.6,
+      sunPower: 4.18,
       zenith: '#4a7fc0',
       horizon: '#ffcf94',
       cloudLight: '#ffd9ae',

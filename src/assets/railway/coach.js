@@ -1,3 +1,4 @@
+import { roomBox } from '../interiors.js';
 import * as THREE from 'three';
 import { Batch } from '../street/batch.js';
 import { LIVERY } from './materials.js';
@@ -24,7 +25,7 @@ export function addCoach(b, at = [0, 0, 0], { windows = 9, cream = false } = {})
     for (let i = 0; i < windows; i++) {
       const z = -1.5 - (i + 0.5) * ((D - 3) / windows);
       b.box('messing', 0.04, 1.02, 1.32, s * (w / 2 + 0.005), 2.92, z, L.gold);
-      b.box('licht', 0.05, 0.9, 1.2, s * (w / 2 + 0.01), 2.92, z, '#ffffff');
+      roomBox(b, 'abteil', 0.05, 0.9, 1.2, s * (w / 2 + 0.01), 2.92, z);
       b.box('lack', 0.06, 0.24, 1.2, s * (w / 2 + 0.01), 3.24, z, '#7a1c2c');
     }
   for (const z of [-3.2, -16.8]) for (const s of [-1, 1]) for (const k of [-1.1, 1.1]) b.add('eisen', new THREE.CylinderGeometry(0.46, 0.46, 0.12, 24).rotateZ(Math.PI / 2), s * 0.78, 0.47, z + k, '#55575d'); // prettier-ignore

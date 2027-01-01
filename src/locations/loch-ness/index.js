@@ -16,17 +16,23 @@ export default {
       speed: 4.5, // Meter pro Sekunde
       accuracy: 0.72, // 0 = macht viele Fehler, 1 = fast keine
       power: 0.5, // 0 = weich, 1 = hart
-      look: { shirt: '#e8e4d8', bottom: '#2f7a58', kilt: true, hair: '#a4461f', skin: '#e3b596', beard: true },
+      look: {
+        polo: { base: '#206357', trim: '#ffcb68' },
+        bottom: '#eef3ed',
+        shoes: '#f6f7f3',
+        hair: '#a4461f',
+        skin: '#e3b596',
+        beard: true,
+      },
     },
   },
 
   minigame: {
     id: 'dosen',
     operator: {
-      shirt: '#f4f1e8',
-      waistcoat: { color: '#1f2c42', bow: '#8c1f2c' },
-      kilt: true,
-      bottom: '#8c1f2c',
+      jacket: { color: '#994337', collar: '#1f2c42' },
+      trousers: true,
+      bottom: '#243444',
       shoes: '#2a1c14',
       beanie: '#1f2c42',
       band: '#8c1f2c',
@@ -35,7 +41,7 @@ export default {
       skin: '#e6b99a',
     },
     goal: 8,
-    seconds: 30,
+    seconds: 46,
     interval: 2.5,
   },
 
@@ -44,7 +50,18 @@ export default {
     label: 'Stürmische Nacht',
     time: 'nacht',
     weather: 'sturm',
-    minigame: { seconds: 36 },
+    playerWear: { raincoat: { color: '#f0a535', trim: '#28374f' }, visor: null, bottom: '#28374f', shoes: '#263440' },
+    opponent: {
+      look: {
+        raincoat: { color: '#528c88', trim: '#fbf7da' },
+        bottom: '#202c36',
+        shoes: '#202c36',
+        hair: '#a4461f',
+        skin: '#e3b596',
+        beard: true,
+      },
+    },
+    minigame: { seconds: 44 },
     atmosphere: {
       azimuth: 168,
       wet: 0.6,
@@ -122,7 +139,39 @@ export default {
       { name: 'tawny', every: [25, 50], level: 0.3, far: 0.6, when: 'nacht' },
     ],
   },
-  atmosphere: { azimuth: 128, cover: 0.56, fog: 0.00034 },
+  atmosphere: {
+    azimuth: -4.5,
+    cover: 0.28,
+    banks: 0.26,
+    fog: 0.00048,
+    wind: 0.37,
+    pace: 1.4,
+    glare: 0.38,
+    halo: 0.75,
+    beams: 0.38,
+    headwind: 0.66,
+    pennant: '#e77b46',
+    changing: [
+      { last: 14, gust: 0.24, mist: 0.12 },
+      { last: 11, gust: 0.81, mist: 0.38, gloom: 0.28 },
+      { last: 9, gust: 0.55, mist: 0.58, gloom: 0.47, rain: 0.42 },
+      { last: 16, gust: 0.18, mist: 0.46 },
+      { last: 12, gust: 0.4 },
+    ],
+    tag: {
+      elevation: 5.2,
+      light: 32,
+      sun: '#ffcd91',
+      sunPower: 4.25,
+      zenith: '#274c86',
+      horizon: '#efb9a2',
+      cloudLight: '#ffe0bd',
+      cloudDark: '#817c99',
+      ambient: 0.87,
+      exposure: 0.835,
+      grade: { bloom: 0.084, saturation: 1.1 },
+    },
+  },
 
   // Bausteine aus src/assets, die ab und zu auftauchen. Zeiten in Sekunden, [mindestens, höchstens].
   /** Die kleine Verrücktheit dieses Orts. Runde 2 hat in `second` eine andere. */
@@ -165,11 +214,11 @@ export default {
     boat: '#2f5d6b',
     land: { grass: '#525730', dry: '#7d6a35', heather: '#5a3a3c', rock: '#5f5a52', forest: '#232f16' },
     deck: {
-      wood: '#8b8377',
-      paint: '#7a4336',
-      edgePaint: '#43554f',
-      lines: '#e6e1d3',
-      wear: 0.8,
+      wood: '#a78867',
+      paint: '#a84e37',
+      edgePaint: '#256361',
+      lines: '#fff7dd',
+      wear: 0.52,
       floats: '#22303a',
     },
   },

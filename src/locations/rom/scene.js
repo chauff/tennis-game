@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial } from '../../assets/interiors.js';
 import * as THREE from 'three';
 import { createThemedNet } from '../../assets/nets.js';
 import { createDuneGrass } from '../../assets/beach/sand.js';
@@ -34,7 +35,7 @@ function palazzo(b, x, z, turn, { w = 62, h = 25, floors = 5, lit = false } = {}
       const u = ((i + 0.5) / n - 0.5) * (w - 3),
         y = 2.2 + ((f + 0.5) * (h - 3)) / floors;
       b.box('plaster', 2.1, 3.2, 0.3, u, y, 0.1, '#d8c6a2');
-      b.box(lit && (i * 7 + f * 5) % 11 < 4 ? 'lit' : 'dark', 1.3, 2.3, 0.1, u, y - 0.1, 0.3);
+      roomBox(b, lit && (i * 7 + f * 5) % 11 < 4 ? 'casaLit' : 'casa', 1.3, 2.3, 0.1, u, y - 0.1, 0.3);
       b.box('plaster', 2.5, 0.3, 0.6, u, y + 1.7, 0.3, '#cfbd9a');
     }
   b.at = new THREE.Matrix4();
@@ -71,7 +72,7 @@ export function buildRom({ scene, stage, shared, renderer, atmosphere: a, sun, o
       kerb: half + 0.2,
       puddles: look.puddles,
       mirror,
-      glint: a.stars ? 0 : 9,
+      glint: a.stars ? 0 : 4,
     }),
   );
   mirror?.attach(court, [path]);
@@ -129,7 +130,7 @@ export function buildRom({ scene, stage, shared, renderer, atmosphere: a, sun, o
   if (!dark) stage.add(new THREE.HemisphereLight(...look.haze));
   // Nachts strahlen Scheinwerfer die Mauern von unten an
   const fill = a.stars ? look.flood : `vec3(${dark ? '.12, .08, .05' : look.fill})`;
-  stage.add(b.build({ ...ruinMaterials(shared, { fill }), plaster: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) })); // prettier-ignore
+  stage.add(b.build({ ...ruinMaterials(shared, { fill }), casa:roomMaterial(shared,'home',dark,0), casaLit:roomMaterial(shared,'home',dark,1), plaster: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }) })); // prettier-ignore
 
   const colosseum = createColosseum(shared, { fill, tones: look.colosseum, night: dark });
   colosseum.position.set(PLACE[0], 0, PLACE[1]);

@@ -29,7 +29,9 @@ export class Opponent {
       const land = r.path.find((p) => p.bounces === 1),
         out =
           !land ||
-          (this.leaveOut && (Math.abs(land.x) > COURT.halfWidth + 0.35 || Math.abs(land.z) > COURT.halfLength + 0.35));
+          (this.leaveOut &&
+            !r.ball.bounces &&
+            (Math.abs(land.x) > COURT.halfWidth + 0.35 || Math.abs(land.z) > COURT.halfLength + 0.35));
       this.goal = out ? null : r.intercept(a);
       if (!this.goal) {
         this.wait = 9;

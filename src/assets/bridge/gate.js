@@ -1,3 +1,4 @@
+import { roomBox } from '../interiors.js';
 import * as THREE from 'three';
 import { box } from '../street/batch.js';
 
@@ -46,7 +47,7 @@ const SPIRE = [
 ];
 
 /** Runder Turm, unten rot und weiß gestreift, oben hell verputzt, mit Schieferhaube, goldener Kugel und Wetterfahne. */
-function tower(b, x, z, { red, pale, white, slate, turn = 0, openings }) {
+function tower(b, x, z, { red, pale, white, slate, turn = 0 }) {
   const R = 2.9,
     H = 18,
     BAND = 0.62,
@@ -80,22 +81,23 @@ function tower(b, x, z, { red, pale, white, slate, turn = 0, openings }) {
     const t = a + turn,
       q = { ry: t },
       at = (d) => [x + Math.sin(t) * d, y, z + Math.cos(t) * d];
-    if (openings) {
-      // Offene, größere Fenster, hinter denen es brennt
-      b.box('stone', 1.35, 1.75, 0.3, ...at(R - 0.09), red, q);
-      b.box('render', 1, 1.4, 0.1, ...at(R + 0.03), '#4a1c08', q);
-      openings.push({ at: at(R + 0.14), low: -0.7, out: [Math.sin(t), Math.cos(t)] });
-      continue;
-    }
-    b.box('stone', 1.15, 0.85, 0.3, ...at(R - 0.09), red, q);
-    b.box('glass', 0.75, 0.48, 0.1, ...at(R + 0.03), '#20262c', q);
+    // Zurückgesetztes Kreuzstockfenster im Sandsteingewände.
+    const tall = y > y0,
+      w = tall ? 1 : 0.76,
+      h = tall ? 1.36 : 0.64;
+    b.box('stone', w + 0.32, h + 0.32, 0.3, ...at(R - 0.09), red, q);
+    b.box('wood', w + 0.1, h + 0.1, 0.08, ...at(R + 0.04), '#50443c', q);
+    roomBox(b, tall && (a === 0.1 || a * x > 0) ? 'towerLit' : 'tower', w, h, 0.04, ...at(R + 0.075), q);
+    b.box('wood', 0.045, h, 0.05, ...at(R + 0.11), '#bdac90', q);
+    const [X, Y, Z] = at(R + 0.11);
+    if (tall) b.box('wood', w, 0.055, 0.05, X, Y + 0.22, Z, '#bdac90', q);
+    b.box('stone', w + 0.42, 0.12, 0.35, X, Y - h / 2 - 0.11, Z, pale, q);
   }
   const y1 = H + 0.15;
   b.add('slate', turned(DOME), x, y1, z, slate);
   b.add('slate', new THREE.CylinderGeometry(1.25, 1.25, 0.14, 24), x, y1 + 3.62, z, slate);
   // offene Laterne mit acht Pfosten
-  if (openings) openings.push({ at: [x, y1 + 3.72, z], top: true });
-  else b.add('stone', new THREE.CylinderGeometry(0.5, 0.5, 1.4, 12), x, y1 + 4.3, z, '#1d1f24');
+  b.add('stone', new THREE.CylinderGeometry(0.5, 0.5, 1.4, 12), x, y1 + 4.3, z, '#1d1f24');
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
     b.box('slate', 0.16, 1.4, 0.16, x + Math.sin(a) * 0.86, y1 + 4.35, z + Math.cos(a) * 0.86, slate, { ry: a });
@@ -116,14 +118,13 @@ function tower(b, x, z, { red, pale, white, slate, turn = 0, openings }) {
 
 /**
  * Barockes Brückentor nach dem Vorbild der Alten Brücke: zwei runde Türme, dazwischen das Torhaus aus rotem Sandstein mit Giebel, Bogen und Fallgitter.
- * `openings`: leere Liste, in die alle offenen Fenster und die Laternen der Türme kommen, damit dort Feuer brennen können.
  * Vorderseite bei z = 0, Blick nach +z, die Mitte des Bogens bei x = 0. Braucht die Materialien von `streetMaterials` und dazu `gold`.
  */
 export function bridgeGate(
   b,
-  { red = '#9d7162', pale = '#e6d9ca', white = '#ece4d4', slate = '#3d4048', moss = '#5d5a38', openings } = {},
+  { red = '#9d7162', pale = '#e6d9ca', white = '#ece4d4', slate = '#3d4048', moss = '#5d5a38' } = {},
 ) {
-  const c = { red, pale, white, slate, openings },
+  const c = { red, pale, white, slate },
     dark = '#7f5649';
   tower(b, -5.7, -1.4, { ...c, turn: 0.25 });
   tower(b, 5.7, -1.4, { ...c, turn: -0.25 });
@@ -184,7 +185,7 @@ export function bridgeGate(
   b.box('stone', 6.4, 4.1, D - 1.6, 0, y + 2.05, -(D + 1.4) / 2 + 0.6, red);
   for (const x of [-1.35, 1.35]) {
     b.box('render', 0.95, 1.25, 0.12, x, y + 2.95, -1.12, pale);
-    b.box('glass', 0.68, 0.98, 0.08, x, y + 2.95, -1.06, '#222a31');
+    roomBox(b, 'towerLit', 0.68, 0.98, 0.08, x, y + 2.95, -1.06);
     b.box('wood', 0.06, 0.98, 0.06, x, y + 2.95, -1, '#f1ece2');
     b.box('wood', 0.68, 0.06, 0.06, x, y + 3.05, -1, '#f1ece2');
   }

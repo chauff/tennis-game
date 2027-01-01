@@ -191,6 +191,28 @@ export default class Burgen extends Minigame {
     };
   }
 
+  tick(dt) {
+    const r = this.rally;
+    this.time = Math.max(0, this.time - dt);
+    this.show();
+    // Beim Schlusssignal erst den laufenden Ballwechsel und das Umfallen der Steine abwarten.
+    if (this.live) {
+      if (!r.ball.live || r.ball.rolling) this.over(null);
+      return;
+    }
+    if (this.time === 0) {
+      if (this.fallen) return;
+      const [a, b] = this.score();
+      if (a !== b) {
+        this.ui.hint('');
+        return this.finish(a > b, a > b ? 'Mehr Punkte!' : `${this.name} gewinnt`);
+      }
+      this.ui.hint('Gleichstand');
+    }
+    if ((this.wait -= dt) < 0 && !r.feeding) r.feed(r.opponent, (from) => this.fire(from));
+    else r.opponent.target = r.opponent.home;
+  }
+
   update(dt) {
     this.world.update(dt, this.camera);
     const r = this.rally,
@@ -201,21 +223,7 @@ export default class Burgen extends Minigame {
       if (type === 'pause') this.ui.pause();
       else if (SHOTS[type] && !p.plan && this.live) p.want = { type, age: 0 };
     }
-    if (on && !this.finished) {
-      // Bei Gleichstand geht es weiter bis zum nächsten Treffer
-      this.time = Math.max(0, this.time - dt);
-      this.show();
-      const [a, b] = this.score();
-      // Was noch fällt, zählt mit
-      if (this.time <= 0 && !this.fallen) {
-        if (a !== b) this.finish(a > b, a > b ? 'Mehr Punkte!' : `${this.name} gewinnt`);
-        else this.ui.hint('Gleichstand');
-      }
-      if (this.live) {
-        if (!r.ball.live) this.over(null);
-      } else if ((this.wait -= dt) < 0 && !r.feeding) r.feed(r.opponent, (from) => this.fire(from));
-      else o.target = o.home;
-    }
+    if (on && !this.finished) this.tick(dt);
     this.aim.follow(p.plan, dt, p.want);
     r.playerSwing(dt, { target: (type, quality, timing) => this.shot(type, timing) });
     const now = this.live && this.guard !== false && this.rival.update(dt);

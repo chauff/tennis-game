@@ -12,7 +12,9 @@ cd tennis-game
 npm start            # http://localhost:8080
 ```
 
-`index.html` per Doppelklick zu öffnen klappt nicht, weil Browser Module nur von einem Server laden. Dafür gibt es die Fassung in einer Datei, siehe unten.
+Ein Doppelklick auf `index.html` zeigt die Starthilfe. Chrome und Firefox blockieren die Moduldateien beim Öffnen über `file://`. Über [localhost:8080](http://localhost:8080) spielst du die Version aus dem gerade ausgewählten Git-Branch. Nach einem Wechsel genügt es, die Seite neu zu laden.
+
+Die per Doppelklick spielbare Datei `dist/Tennis-Rundreise.html` enthält den Stand vom letzten Build. Nach einem Update mit `git pull` erzeugst du sie mit `npm run build` neu.
 
 ## Befehle
 

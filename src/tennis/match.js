@@ -46,8 +46,9 @@ export class Match {
       ground: location.sound.ground,
       netSound: location.sound.net,
     });
+    this.rally.headwind = world.atmosphere.headwind ?? 0;
     this.rally.opponent.speed = o.speed;
-    this.rival = new Opponent(this.rally);
+    this.rival = new Opponent(this.rally, { react: o.react });
     this.rally.reach = REACH;
     this.rally.swingTime = SWING_TIME;
     this.aim = new Aim(input);
@@ -63,7 +64,10 @@ export class Match {
       water: (p, n) => this.onLost(n, 'Im Wasser'),
       snow: (p, n) => this.onLost(n, 'Im Schnee'),
       // Nach einem gültigen Aufkommen bleibt der Ball an der Wand noch spielbar, vorher ist er aus
-      wall: (p, n) => n || this.onLost(n, 'Aus'),
+      wall: (p, n) => {
+        if (!n) this.onLost(n, 'Aus');
+        else if (n === 1 && this.phase === 'rally') this.think();
+      },
       person: () => this.onPerson(),
       hit: (a) => this.onHit(a),
       net: () => {},
@@ -88,6 +92,7 @@ export class Match {
     this.server.fig.stance('serve');
     (me ? r.opponent : r.player).fig.stance('ready');
     this.phase = 'serve';
+    this.pressed = this.sent = null;
     this.wait = me ? 0 : 1.1;
     this.rallyLen = 0;
     this.serving = true;
@@ -100,7 +105,7 @@ export class Match {
     r.placeAt(rec, this.awaitAt(rec), rec.side * 12.7);
     this.ui.hint(
       me
-        ? (this.fault ? 'Zweiter Aufschlag: ' : 'Aufschlag: ') + 'Links und rechts laufen, dann Schlag drücken'
+        ? (this.fault ? 'Zweiter Aufschlag' : 'Aufschlag') + '  ·  Position wählen und Schlag drücken'
         : `${this.names[1]} schlägt auf${this.returns++ < 3 ? '. Lauf selbst hinter den gelben Ring, dort kommt der Ball auf' : ''}`,
     );
   }
@@ -191,8 +196,14 @@ export class Match {
   /** Balken zeigen, solange der Spieler aufschlägt. Er steht neben der Figur, auf dem Handy im Bedienfeld. */
   showPower() {
     const p = this.rally.player;
-    if (this.server !== p || (this.phase !== 'serve' && this.phase !== 'toss')) return this.ui.power?.(null);
-    const at = new THREE.Vector3(p.pos.x + 1.25, 0, p.pos.z).project(this.camera);
+    if (this.server !== p || this.phase !== 'toss')
+      return this.ui.power?.(null, { ready: this.server === p && this.phase === 'serve' });
+    const at = new THREE.Vector3(p.pos.x + 1.25, 0, p.pos.z);
+    this.world.stage.localToWorld(at).project(this.camera);
+    if (at.x > 0.89) {
+      at.set(p.pos.x - 1.55, 0, p.pos.z);
+      this.world.stage.localToWorld(at).project(this.camera);
+    }
     this.ui.power?.(this.power, { x: (at.x + 1) / 2, y: (1 - at.y) / 2, set: this.pressed !== null });
   }
 
@@ -210,6 +221,8 @@ export class Match {
       me = a === r.player,
       o = this.cfg.opponent;
     this.swung = null;
+    // Auch beim letzten Bild des Ausholens zählt die Richtung noch.
+    if (me) this.markAim();
     r.held = false;
     const to = me ? this.serveTarget(a) : this.boxTarget(a.side, Math.random()),
       second = this.fault > 0;
@@ -219,7 +232,7 @@ export class Match {
     to.z += g() * 1.3;
     const speed = (me ? lerp(17, 36, q) : lerp(17, 31, o.power * 0.7 + q * 0.3) * (o.pace ?? 1)) * (second ? 0.8 : 1),
       from = r.ball.pos.clone();
-    const { vel } = solveShot(from, to, { speed, g: G * 1.35, clearance: 0.1, wind: r.wind * 0.6 });
+    const { vel } = solveShot(from, to, { speed, g: G * 1.35, clearance: 0.1, wind: r.wind * 0.6, windZ: r.windZ });
     if (q < 0.25 && Math.random() < 0.6) vel.y -= 1.6;
     r.touch = true; // erst im nächsten Bild verlässt der Ball die Bespannung
     r.launch(a, from, vel, G * 1.35, 0.82);
@@ -240,7 +253,7 @@ export class Match {
     // Ein Aufschlag mit vollem Balken setzt den Gegner unter Druck: Er reagiert später, trifft schlechter und spielt weicher zurück
     this.pressure = me ? q ** 3 : 0;
     this.think();
-    this.rival.wait += this.pressure * lerp(0, 0.27, Math.random());
+    this.rival.wait += this.pressure * lerp(0, 0.27, Math.random()) * (1 - 0.2 * (o.rank ?? 0));
   }
 
   /** Nach dem Schlag geht der Gegner zurück in eine gute Ausgangsposition. Der Spieler läuft immer selbst. */
@@ -386,7 +399,7 @@ export class Match {
       const wrong = serve ? -z > COURT.service || x * s < 0 || x * s > COURT.halfWidth : t.wrong;
       this.sent = { ...t.to, wrong };
     } else if (r.hitter !== p || this.phase !== 'rally' || r.ball.bounces || r.ball.netted) return r.showAim(null);
-    r.showAim(this.sent, this.sent.wrong);
+    r.showAim(this.sent, this.sent?.wrong);
   }
 
   updateOpponent(dt) {
@@ -398,21 +411,32 @@ export class Match {
       { c, stretch, fast } = now,
       // Ein flacher Slice zwingt ihn in die Knie: Er trifft schlechter und kann nicht hart zurückschlagen
       low = r.ball.hop < 1 && c.p.y < 0.55 ? 1 : 0,
-      press = this.serving ? this.pressure : 0,
-      miss = Math.random() < (1 - o.accuracy) * (0.25 + stretch * 1.3 + fast * 0.6 + low * 0.5) + press * 0.12;
+      rank = o.rank ?? 0,
+      press = this.serving ? this.pressure * (1 - 0.19 * rank) : 0,
+      // Auch gute Gegner gehen nach einem langen Ballwechsel mehr Risiko ein.
+      tired = rank ? a.stamina.puff * 0.075 : 0,
+      miss = Math.random() < (1 - o.accuracy) * (0.25 + stretch * 1.3 + fast * 0.6 + low * 0.5) + press * 0.12 + tired;
     const opp = r.player.pos,
-      wantX =
-        (Math.random() < 0.4 + o.power * 0.35
-          ? -Math.sign(opp.x || 0.5) * lerp(1.6, 3.5, Math.random())
-          : (Math.random() * 2 - 1) * 2.6) * COURT.k;
+      // Den Laufweg lesen. Wer schon zur Mitte zurücksprintet, lässt die alte Ecke offen.
+      opening = opp.x + r.player.vel.x * (0.18 + 0.09 * rank),
+      attack = rank > 0 && stretch < 0.75 && Math.random() < 0.32 * rank,
+      // Weit hinter der Grundlinie macht ein Stopp die kurze Ecke frei. Bei einem
+      // mühsam erreichten Ball bleibt es beim defensiven Schlag.
+      short =
+        attack && !this.serving && opp.z > 9.5 && c.p.y > 0.56 && stretch < 0.4 && Math.random() < 0.18 + 0.09 * rank,
+      wantX = attack
+        ? -Math.sign(opening || 1) * lerp(2.45, 3.55, Math.random()) * COURT.k
+        : (Math.random() < 0.4 + o.power * 0.35
+            ? -Math.sign(opp.x || 0.5) * lerp(1.6, 3.5, Math.random())
+            : (Math.random() * 2 - 1) * 2.6) * COURT.k;
     const type =
-      opp.z < 6 && Math.random() < 0.6
+      opp.z < 6 && Math.random() < 0.6 + rank * 0.12
         ? 'lob'
-        : opp.z > 12 && Math.random() < 0.07
+        : short || (opp.z > 12 && Math.random() < 0.07 + rank * 0.06)
           ? 'drop'
           : stretch > 0.6
             ? 'lob'
-            : !this.serving && Math.random() < (low ? 0.4 : 0.1)
+            : !this.serving && Math.random() < (low ? 0.4 : 0.1 + 0.04 * rank)
               ? 'slice'
               : 'drive';
     r.planHit(a, c, {
@@ -427,7 +451,17 @@ export class Match {
                 speed: 20 * (o.pace ?? 1),
               }
           : {
-              to: { x: wantX, z: type === 'drop' ? 3.4 : type === 'lob' ? 10 : lerp(7.5, 10.6, Math.random()) },
+              to: {
+                x: wantX,
+                z:
+                  type === 'drop'
+                    ? short
+                      ? 2.7
+                      : 3.4
+                    : type === 'lob'
+                      ? 10
+                      : lerp(attack ? 9.1 : 7.5, 10.6, Math.random()),
+              },
               speed: (14.5 + o.power * 8) * (1 - press * 0.2) * (1 - low * 0.18) * (o.pace ?? 1),
             },
     });

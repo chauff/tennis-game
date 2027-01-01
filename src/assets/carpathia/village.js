@@ -1,3 +1,4 @@
+import { roomBox, roomMaterial } from '../interiors.js';
 import * as THREE from 'three';
 import { surfaceMaterial } from '../../core/materials.js';
 import { hipRoof } from '../sky/monastery.js';
@@ -11,12 +12,9 @@ export function villageMaterials(shared, { lit = 0.3 } = {}) {
     schindel: m('schindel', 'vec4 n = texture2D(uNoise, vec2(vWPos.x + vWPos.z, vWPos.y) * .4); float r = fract(vWPos.y * 2.6); col *= .6 + .55 * n.r + .2 * r; col = mix(col, vec3(.13, .15, .07), smoothstep(.55, .7, n.b) * .4);'), // prettier-ignore
     holz: m('holz', 'vec4 n = texture2D(uNoise, vec2(vWPos.x + vWPos.z, vWPos.y * .2) * .8); col *= .62 + .6 * n.r;'),
     heu: m('heu', 'vec4 n = texture2D(uNoise, vec2(vWPos.x + vWPos.z, vWPos.y * .35) * .9); col *= .6 + .75 * n.r;'),
-    licht: new THREE.MeshStandardMaterial({
-      color: '#2a2118',
-      emissive: '#ffb45a',
-      emissiveIntensity: lit,
-      roughness: 0.4,
-    }),
+    licht: roomMaterial(shared, 'cabin', lit),
+    kirche: roomMaterial(shared, 'chapel', lit, 0.45),
+    burg: roomMaterial(shared, 'tower', lit),
   };
 }
 
@@ -37,8 +35,8 @@ export function addCottage(b, r, x, y, z, turn = 0) {
   for (let i = 0; i < 5; i++) b.box('holz', 0.14, h, 0.14, (i / 4 - 0.5) * (w - 0.3), h / 2, d / 2 + 1.1, '#6b4a30');
   for (const s of [-1, 1])
     for (let i = 0; i < 3; i++)
-      b.box('licht', 0.95, 1.05, 0.12, (i - 1) * (w / 3.2), h - 1.35, s * (d / 2 + 0.02), '#fff');
-  for (const s of [-1, 1]) b.box('licht', 0.12, 1.05, 0.95, s * (w / 2 + 0.02), h - 1.35, 0, '#fff');
+      roomBox(b, 'licht', 0.95, 1.05, 0.12, (i - 1) * (w / 3.2), h - 1.35, s * (d / 2 + 0.02));
+  for (const s of [-1, 1]) roomBox(b, 'licht', 0.12, 1.05, 0.95, s * (w / 2 + 0.02), h - 1.35, 0);
 }
 
 /** Holzkirche mit himmelhohem, spitzem Turm, wie sie im Norden Rumäniens stehen. */
@@ -52,7 +50,7 @@ export function addWoodenChurch(b, x, y, z, turn = 0) {
   b.box('holz', 3.6, 9, 3.6, 0, 9, 5, W);
   b.box('holz', 4.8, 2.1, 4.8, 0, 14.4, 5, '#6b4e38');
   for (let i = 0; i < 4; i++)
-    for (const s of [-1, 1]) b.box('licht', 0.7, 1.2, 4.9, (i - 1.5) * 1.1, 14.4, 5 + s * 0.02, '#fff');
+    for (const s of [-1, 1]) roomBox(b, 'kirche', 0.7, 1.2, 0.1, (i - 1.5) * 1.1, 14.4, 5 + s * 2.42);
   b.add('schindel', cone(3.7, 4, 4), 0, 17.3, 5, R, { ry: Math.PI / 4 });
   b.add('schindel', cone(1.5, 17, 8), 0, 26, 5, R);
   for (const s of [-1, 1]) for (const t of [-1, 1]) b.add('schindel', cone(0.5, 4.2, 6), s * 2, 17.6, 5 + t * 2, R);
@@ -70,16 +68,16 @@ export function addBranCastle(b, x, y, z, turn = 0, h = 10) {
       b.add('putz', new THREE.CylinderGeometry(r, r * 1.12, up + h, n), tx, (up - h) / 2, tz, W);
       b.add('putz', new THREE.CylinderGeometry(r * 1.14, r * 1.02, 1.6, n), tx, up - 0.6, tz, S);
       b.add('schindel', cone(r * 1.42, top, n), tx, up + top / 2, tz, R);
-      for (let i = 0; i < 5; i++) b.box('licht', 0.7, 1.4, 0.16, tx + Math.sin(i * 1.26) * r * 1.04, up - 3.4, tz + Math.cos(i * 1.26) * r * 1.04, '#fff', { ry: i * 1.26 }); // prettier-ignore
+      for (let i = 0; i < 5; i++) roomBox(b,'burg', 0.7, 1.4, 0.16, tx + Math.sin(i * 1.26) * r * 1.04, up - 3.4, tz + Math.cos(i * 1.26) * r * 1.04, { ry: i * 1.26 }); // prettier-ignore
     },
     hall = (tx, tz, w, d, up, top) => {
       b.box('putz', w, up + h, d, tx, (up - h) / 2, tz, W);
       b.add('schindel', hipRoof(w + 1.2, d + 1.2, top), tx, up - 0.05, tz, R);
       for (const s of [-1, 1])
         for (let i = 0; i < Math.round(w / 2.6); i++)
-          for (const v of [2, 5.4]) if (up - v > 3) b.box('licht', 0.75, 1.3, 0.16, tx + (i + 0.5) * 2.6 - w / 2, up - v, tz + s * (d / 2 + 0.03), '#fff'); // prettier-ignore
+          for (const v of [2, 5.4]) if (up - v > 3) roomBox(b,'burg', 0.75, 1.3, 0.16, tx + (i + 0.5) * 2.6 - w / 2, up - v, tz + s * (d / 2 + 0.03)); // prettier-ignore
       for (const s of [-1, 1])
-        for (let i = 0; i < Math.round(d / 2.8); i++) b.box('licht', 0.16, 1.3, 0.75, tx + s * (w / 2 + 0.03), up - 2.2, tz + (i + 0.5) * 2.8 - d / 2, '#fff'); // prettier-ignore
+        for (let i = 0; i < Math.round(d / 2.8); i++) roomBox(b,'burg', 0.16, 1.3, 0.75, tx + s * (w / 2 + 0.03), up - 2.2, tz + (i + 0.5) * 2.8 - d / 2); // prettier-ignore
     };
   hall(0, 0, 15, 11, 14, 6);
   hall(-11, 4, 9, 13, 10, 5);

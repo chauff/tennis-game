@@ -14,12 +14,12 @@ const GRACE = 0.1,
   DEPTH = [0.6, 14.5];
 
 /**
- * The Floor is Lava: ein Ballwechsel mit dem Gegner, während auf der eigenen Seite Steine zu Lava werden. Wer auf Lava tritt, verliert.
+ * Der Boden ist Lava: ein Ballwechsel mit dem Gegner, während auf der eigenen Seite Steine zu Lava werden. Wer auf Lava tritt, verliert.
  * Braucht einen Ort mit Steinen (`place.stones`, siehe assets/ruins/stones.js). Die Uhr läuft nur, solange der Ball im Spiel ist.
  */
 export default class Lava extends Minigame {
-  static title = 'The Floor is Lava';
-  static goal = (o) => `Halt den Ball ${o.seconds} Sekunden im Spiel und tritt nicht auf Lava.`;
+  static title = 'Der Boden ist Lava';
+  static goal = (o) => `Spiel ${o.seconds} Sekunden Tennis und meide die Lava. Ab deinem Rückschlag zählt die Zeit.`;
 
   constructor(kit) {
     const o = kit.location.match.opponent;
@@ -42,7 +42,10 @@ export default class Lava extends Minigame {
       bounce: (p, n) => this.bounced(p, n),
       wall: (p, n) => n || this.lost(r.hitter === r.player ? 'Aus' : 'Neuer Ball'),
       hit: (a) => {
-        if (a === r.player) this.rival.start();
+        if (a === r.player) {
+          this.returned = true;
+          this.rival.start();
+        }
         r.opponent.target = r.opponent.home;
       },
       net: () => {},
@@ -218,11 +221,17 @@ export default class Lava extends Minigame {
     if (!this.running) return;
     const r = this.rally,
       a = r.opponent,
-      { vel } = solveShot(from, this.easy(), { speed: 13, g: G * 1.3, clearance: 0.4, wind: r.wind * 0.6 });
+      { vel } = solveShot(from, this.easy(), {
+        speed: 13 * (this.options.pace ?? 1),
+        g: G * 1.3,
+        clearance: 0.4,
+        wind: r.wind * 0.6,
+      });
     r.launch(a, from, vel, G * 1.3, 0.8);
     this.sound.play('hit', 0.6);
     r.player.want = null;
     this.live = true;
+    this.returned = false;
   }
   easy() {
     return { x: (Math.random() * 2 - 1) * 2.7 * COURT.k, z: lerp(7, 9.6, Math.random()) };
@@ -257,7 +266,8 @@ export default class Lava extends Minigame {
     }
     if (on && !this.finished) {
       if (this.live) {
-        this.time = Math.max(0, this.time - dt);
+        // Reines Ausweichen ohne einen einzigen Rückschlag darf keinen Sieg bringen.
+        if (this.returned) this.time = Math.max(0, this.time - dt);
         this.show();
         if (this.time <= 0) this.finish(true);
         if (!r.ball.live) this.lost('Neuer Ball');
@@ -271,7 +281,7 @@ export default class Lava extends Minigame {
       r.planHit(o, now.c, {
         type: now.stretch > 0.7 ? 'lob' : 'drive',
         quality: 0.96,
-        aim: () => ({ to: this.easy(), speed: 13.5 }),
+        aim: () => ({ to: this.easy(), speed: 13.5 * (this.options.pace ?? 1) }),
       });
     if (this.fell == null) r.moveActor(p, dt, { x: this.input.x, y: this.input.y });
     else {

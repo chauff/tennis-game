@@ -83,14 +83,13 @@ export default class Perlen extends Drill {
     if (Math.hypot(b.pos.x - c.at.x, b.pos.y - c.at.y, (b.pos.z - c.at.z) * 0.8) < 0.95) this.score(f, c);
   }
   /** Er springt auf dem Boden oder auf einer Schale auf. */
-  landed(f) {
+  landed(f, hit) {
     const b = f.ball;
     if (f.down || b.netted || this.finished) return;
-    const { x, z } = b.pos,
+    const { x, z } = hit,
       near = this.clams.find((c) => Math.hypot(x - c.x, z - c.z) < CLAM.reach);
     if (near?.state === 'open') return this.score(f, near);
     f.down = true;
-    this.world.place.onBounce?.(b.pos, 3);
     this.bursts.at(b.pos, 0.35);
     if (near) {
       near.knock();
@@ -108,7 +107,8 @@ export default class Perlen extends Drill {
     this.sound.play('pearl', c.gold ? 1 : 0.75);
     this.sound.play('point');
     this.bursts.at(c.at, c.gold ? 1.3 : 0.9);
-    this.world.place.onBounce?.(c.at, c.gold ? 6 : 4);
+    // Bei einem Bodentreffer hat Drill die Wasserwelle bereits ausgelöst.
+    if (!b.bounces) this.world.place.onBounce?.(c.at, c.gold ? 6 : 4);
     this.pops.add(`+${n}`, c.gold ? COLORS.yellow : '#ffffff', c.x, 1.9, c.z, c.gold ? 1.9 : 1.5);
     this.show();
     if (this.points >= this.options.goal) this.finish(true, 'Alle Perlen!');

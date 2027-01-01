@@ -61,6 +61,8 @@ export class Rally {
     this.pace = world.place.pace ?? 1;
     this.gusts = world.place.gusts ?? 0;
     this.ball = new Ball(world.place.ground);
+    // Längswind nur im Match. Das präzise Zielen der Ballmaschinen bleibt unverändert.
+    this.headwind = 0;
     // Zuschauer und Tiere am Rand dürfen dem Ball nachschauen
     world.place.focus = this.ball.pos;
     world.place.playing = () => this.ball.live;
@@ -106,6 +108,11 @@ export class Rally {
   actor(look, side, speed) {
     const fig = new Figure(look);
     if (side < 0) fig.root.rotation.y = Math.PI;
+    // Kurzer Kontaktschatten unter den Schuhen, auch bei diffusem Licht und bewegtem Boden.
+    const shade = softShadow(1.35, 0.86);
+    shade.position.y = 0.012;
+    shade.material.opacity = 0.74;
+    fig.root.add(shade);
     this.world.stage.add(fig.root);
     this.world.soak(fig.root);
     const pos = new THREE.Vector3(0, 0, side * 12.4);
@@ -149,7 +156,12 @@ export class Rally {
     return new THREE.Vector3(a.pos.x + p.x * a.side, p.y, a.pos.z + p.z * a.side);
   }
 
+  get windZ() {
+    return this.headwind * (0.25 + 0.75 * this.world.atmosphere.air.gust);
+  }
+
   launch(actor, from, vel, g, grip, hop) {
+    this.ball.windZ = this.windZ;
     this.ball.wind = this.wind * (1 + this.gusts * (gustAt(this.world.shared.uTime.value) * 2 - 1));
     this.ball.launch(from, vel, g, grip, hop);
     this.hitter = actor;
@@ -169,7 +181,9 @@ export class Rally {
   }
 
   get incoming() {
-    return this.ball.live && this.hitter !== this.player && this.ball.vel.z > 0 && !this.ball.netted;
+    const b = this.ball;
+    // Auch nach einem gültigen ersten Sprung und Abprall an der Rückwand ist ein Return erlaubt.
+    return b.live && this.hitter !== this.player && !b.netted && (b.vel.z > 0 || (b.bounces === 1 && b.pos.z > 0));
   }
 
   /** Wohin muss die Figur laufen, um den Ball nach dem Aufprall gut zu treffen? */
@@ -278,10 +292,11 @@ export class Rally {
       g: G * s.g,
       clearance: lerp(0.1, 0.32, quality),
       minTime: s.minTime ?? 0,
+      windZ: this.windZ,
       wind: this.wind * (this.windSense ?? this.senses[a === this.player ? 0 : 1]),
     });
     if (fail) {
-      const t = Math.abs(from.z) / Math.abs(vel.z);
+      const t = Math.max(0.001, Math.abs(from.z) / Math.max(0.001, Math.abs(vel.z)));
       vel.y = (0.25 + Math.random() * 0.45 - from.y + 0.5 * G * s.g * t * t) / t;
     }
     if (s.low) hop *= Math.min(1, s.low / bounceOf(this.world.place.ground(to.x, to.z).kind));
@@ -371,7 +386,7 @@ export class Rally {
         const p = a.plan;
         a.plan = null;
         // Genau in diesem Bild liegt der Ball auf der Bespannung, erst im nächsten fliegt er los
-        if (this.ball.live && this.hitter !== a) {
+        if (this.ball.live && !this.ball.netted && this.hitter !== a) {
           this.ball.pos.copy(p.at);
           this.touch = true;
           this.strike(a, { type: p.type, quality: p.quality, ...p.aim() });
@@ -404,8 +419,9 @@ export class Rally {
     const stride = Math.floor(a.fig.phase / Math.PI);
     a.fig.update(dt, new THREE.Vector3(a.vel.x * a.side, 0, a.vel.z * a.side));
     // Bei jedem Aufsetzen eines Fußes ein Schritt, die eigenen lauter als die vom Gegner
-    if (Math.floor(a.fig.phase / Math.PI) !== stride && a.fig.speed > 0.7)
+    if (Math.floor(a.fig.phase / Math.PI) !== stride && a.fig.speed > 0.7) {
       this.sound.play(this.stepSound, (a.side > 0 ? 0.3 : 0.12) * clamp(0.45 + a.fig.speed / 9));
+    }
   }
 
   stepBall(dt) {
@@ -432,16 +448,22 @@ export class Rally {
         }
         if (!e) continue;
         if (e === 'bounce') {
+          const hit = b.impact;
           if (Math.abs(b.vel.y) > 0.5)
             this.sound.play(
-              this.world.place.ground(b.pos.x, b.pos.z).kind === 'puddle' ? 'puddle' : this.bounceSound,
+              this.world.place.ground(hit.x, hit.z).kind === 'puddle' ? 'puddle' : this.bounceSound,
               clamp(b.vel.y / 5, 0.15, 1) * (b.pos.z < 0 ? 0.6 : 1),
             );
-          this.world.place.onBounce?.(b.pos, b.vel.y);
-          this.on.bounce?.(b.pos, b.bounces);
+          this.world.place.onBounce?.(hit, b.vel.y);
+          this.on.bounce?.(hit, b.bounces);
         }
         if (e === 'wall') {
           this.sound.play('bounce', 0.5);
+          // Nach dem Abpraller stimmt der vorberechnete Treffpunkt nicht mehr.
+          this.player.plan = null;
+          if (this.opponent) this.opponent.plan = null;
+          this.path = b.bounces === 1 ? b.predict(2) : [];
+          this.clock = 0;
           this.on.wall?.(b.pos, b.bounces);
         }
         if (e === 'water') {
@@ -481,7 +503,7 @@ export class Rally {
     // Je höher der Ball, desto größer und blasser der Schatten
     this.blob.scale.setScalar(1 + b.pos.y * 0.35);
     this.blob.material.opacity = 1 / (1 + b.pos.y * 0.8);
-    if (b.live) spinBall(this.ballMesh, b.vel, dt);
+    if (b.live) spinBall(this.ballMesh, b.vel, dt, b.g < G);
     this.streak.follow(b.live ? b.pos : null, dt);
     let land = null;
     if (this.showLanding && this.incoming && b.bounces === 0 && seen > 0.6)

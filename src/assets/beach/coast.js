@@ -1,3 +1,4 @@
+import { roomMaterial, roomBox } from '../interiors.js';
 import * as THREE from 'three';
 import { surfaceMaterial } from '../../core/materials.js';
 import { Batch } from '../street/batch.js';
@@ -58,7 +59,7 @@ export function createFlag(
 }
 
 /** Hoher runder Leuchtturm aus grauem Backstein mit Laterne. */
-export function createLighthouse({ height = 46, color = '#9a9287' } = {}) {
+export function createLighthouse(shared, { night = 0, height = 46, color = '#9a9287' } = {}) {
   const b = new Batch(),
     h = height;
   b.add('wall', new THREE.CylinderGeometry(2.6, 4.4, h * 0.86, 28), 0, h * 0.43, 0, color);
@@ -70,8 +71,13 @@ export function createLighthouse({ height = 46, color = '#9a9287' } = {}) {
     b.box('dark', 0.12, 3, 0.12, Math.cos(a) * 1.75, h * 0.93, Math.sin(a) * 1.75, '#2c2d2f');
   }
   b.add('dark', new THREE.ConeGeometry(2.2, 2, 18), 0, h * 0.985, 0, '#3b4a48');
-  for (let i = 0; i < 6; i++) b.box('dark', 0.7, 1.3, 0.5, 0, 5 + i * 5.6, -4.25 + i * 0.27, '#26282a');
+  for (let i = 0; i < 6; i++) roomBox(b, 'stairs', 0.7, 1.3, 0.22, 0, 5 + i * 5.6, 4.2 - i * 0.255);
   b.box('wall', 15, 5, 9, 11, 2.5, 3, '#e8d9a8');
+  for (const x of [6, 9, 13, 16])
+    for (const s of [-1, 1]) {
+      b.box('dark', 1.45, 2, 0.1, x, 2.65, 3 + s * 4.5, '#ece4d4');
+      roomBox(b, 'house', 1.23, 1.78, 0.08, x, 2.65, 3 + s * 4.56);
+    }
   b.add(
     'dark',
     new THREE.CylinderGeometry(0.1, 5.6, 3.6, 4, 1).rotateY(Math.PI / 4).scale(1.9, 1, 1.15),
@@ -82,7 +88,13 @@ export function createLighthouse({ height = 46, color = '#9a9287' } = {}) {
   );
   const m = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, ...o });
   return b.build(
-    { wall: m(), dark: m(), light: m({ emissive: '#ffe2a0', emissiveIntensity: 0.5, roughness: 0.2 }) },
+    {
+      stairs: roomMaterial(shared, 'stair', night, 0.23),
+      house: roomMaterial(shared, 'cabin', night),
+      wall: m(),
+      dark: m(),
+      light: m({ emissive: '#ffe2a0', emissiveIntensity: 0.5, roughness: 0.2 }),
+    },
     { shadow: false },
   );
 }

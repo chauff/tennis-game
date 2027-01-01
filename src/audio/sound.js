@@ -233,7 +233,7 @@ export class Sound {
     this.room(spec.space);
     this.calls = (spec.calls ?? []).filter((o) => fits(o.when, a.time));
     this.waiting = this.calls.map((o) => between(o.first ?? [1, o.every[1]]));
-    const beds = Object.entries({ ...(a.rain ? { rain: a.rain } : {}), ...spec.beds })
+    const beds = Object.entries({ ...(a.rain && !a.changing ? { rain: a.rain } : {}), ...spec.beds })
       .map(([name, o]) => ({ name, ...(typeof o === 'number' ? { level: o } : o) }))
       .filter((o) => fits(o.when, a.time));
     this.breeze((spec.wind ?? 0) * (0.5 + a.wind), spec.tone);

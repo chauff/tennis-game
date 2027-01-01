@@ -156,7 +156,7 @@ export default class Sandsaecke extends Drill {
 
   play(dt) {
     this.clock = (this.clock ?? 0) + dt;
-    const breeze = 0.09 * Math.sin(this.clock * 0.8) + 0.05 * Math.sin(this.clock * 1.9);
+    const breeze = (0.09 * Math.sin(this.clock * 0.8) + 0.05 * Math.sin(this.clock * 1.9)) * (this.options.swing ?? 1);
     for (const k of this.sacks) {
       const m = k.mesh;
       if (k.down) {

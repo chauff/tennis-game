@@ -49,7 +49,7 @@ export default class Nebel extends Match {
   update(dt) {
     this.fog.update(dt);
     if (countdown(this, dt)) return super.update(dt);
-    this.input.take();
+    if (this.input.take().includes('pause')) this.ui.pause();
     this.world.update(dt, this.camera);
     this.holdBall();
     this.rally.moveActor(this.rally.player, dt, null);

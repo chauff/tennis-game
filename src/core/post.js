@@ -6,7 +6,14 @@ import { quality } from './quality.js';
  * Schatten in Ecken und unter Gegenständen (`quality.corners`), Überstrahlen heller Lichter, Farbstimmung und Randabdunklung dazu.
  * Was ein Ort anders will, steht in seiner `atmosphere` unter `grade`, Standard siehe `GRADE`.
  */
-export const GRADE = { bloom: 0.06, contrast: 1.05, saturation: 1.05, vignette: 0.2, corners: 0.75, tint: '#ffffff' };
+export const GRADE = {
+  bloom: 0.066,
+  contrast: 1.075,
+  saturation: 1.085,
+  vignette: 0.26,
+  corners: 0.75,
+  tint: '#ffffff',
+};
 const LEVELS = 5;
 
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -88,7 +95,10 @@ const FINISH = /* glsl */ `
     vec2 q = vUv - .5; c *= 1. - uVignette * smoothstep(.12, .62, dot(q, q) * 1.35);
     c = aces(c * uTint);
     c = mix(c * 12.92, 1.055 * pow(max(c, vec3(1e-5)), vec3(1. / 2.4)) - .055, step(.0031308, c));
-    c = mix(vec3(dot(c, vec3(.299, .587, .114))), c, uSaturation);
+    // Kühles Himmelslicht im Schatten, warme Mitteltöne. Neutrales Weiß und Schwarz bleiben stehen.
+    float luma = dot(c, vec3(.299, .587, .114));
+    vec3 split = mix(vec3(-.022, .007, .03), vec3(.022, .006, -.018), smoothstep(.23, .72, luma));
+    c = mix(vec3(luma), c, uSaturation) + split * (4. * luma * (1. - luma));
     vec3 s = c * c * (3. - 2. * c); c = mix(c, s, (uContrast - 1.) * 2.);
     c += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255.;
     gl_FragColor = vec4(c, 1.); }`;

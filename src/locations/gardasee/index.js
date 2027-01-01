@@ -60,7 +60,7 @@ export default {
       { style: 'stoppel', ...OBER, hair: '#3a2418', skin: '#d2a07a' },
     ],
     goal: 5,
-    seconds: 30,
+    seconds: 42,
     interval: 3,
     machines: 5,
     machineLook: ['#f3ecda', '#ffe81f', { clean: true }],
@@ -191,13 +191,16 @@ export default {
     ],
   },
   atmosphere: {
+    headwind: 0.59,
+    pennant: '#59c7ba',
+    grade: { saturation: 1.105, bloom: 0.055 },
     azimuth: 128,
     cover: 0.36,
-    fog: 0.00026,
+    fog: 0.00057,
     wind: 0.62,
     tag: {
-      elevation: 52,
-      sun: '#fff2d8',
+      elevation: 38,
+      sun: '#ffe2b6',
       sunPower: 4.2,
       zenith: '#1f66b8',
       horizon: '#a9d0ea',
@@ -211,7 +214,7 @@ export default {
   lookAround: { from: [-12, 6, 22], to: [4, 1, -14], far: 60 },
 
   /** Die kleine Verrücktheit dieses Orts. Runde 2 hat in `second` eine andere. */
-  quirk: { asset: 'giant-duck', at: [3, -92] },
+  quirk: { asset: 'giant-duck', at: [13, -109], size: 5.6 },
 
   life: [
     {

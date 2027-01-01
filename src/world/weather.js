@@ -13,7 +13,7 @@ export function createPrecipitation(
     r = rng(3),
     pos = [],
     tip = [],
-    box = new THREE.Vector3(40, 22, 40);
+    box = new THREE.Vector3(40, 22, 48);
   for (let i = 0; i < n; i++) {
     const p = [r() * box.x, r() * box.y, r() * box.z];
     pos.push(...p);
@@ -41,12 +41,13 @@ export function createPrecipitation(
     depthWrite: false,
     vertexShader: `attribute float tip; varying float vA; uniform float uTime, uWind, uDrift, uAmount; uniform vec3 uCam, uBox;
       void main(){ vec3 v = ${rain ? 'vec3(uWind * 1.5, -17., .4)' : `vec3(uWind * 2., ${(-0.7 - 0.6 * snow).toFixed(2)}, .3)`}; vec3 p = position + vec3(uDrift, v.y * uTime, v.z * uTime);
-        ${rain ? '' : 'p.x += sin(uTime + position.z * 9.) * .4;'}
-        vec3 o = uCam - uBox * .5; p = mod(p - o, uBox) + o; p -= v * tip * ${rain ? '.034' : '.022'};
-        ${rain ? '// Tropfen dicht vor der Linse wären dicke Stäbe, ganz ferne nur noch Flimmern\n        float far = distance(p, uCam); vA = (1. - tip) * smoothstep(3., 8., far) * mix(1., .55, smoothstep(9., 26., far)) * (.55 + .45 * fract(position.x * 7.3));' : 'vA = smoothstep(2.5, 7., distance(p, uCam));'}
-        vec4 mv = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = 60. / max(1., -mv.z);
+        ${rain ? '' : 'float seed = fract(position.x * .91 + position.z * .57);         p.y += .25 * sin(uTime * 1.1 + position.x) - seed * .51 * uTime;         p.x += sin(uTime * .82 + position.z * 9.) * (.28 + uWind * .46);         p.z += cos(uTime * .59 + position.x) * .44;'}
+        vec3 o = uCam - uBox * vec3(.5, .5, .83); p = mod(p - o, uBox) + o; p -= v * tip * ${rain ? '.034' : '.022'};
+        ${rain ? '// Tropfen dicht vor der Linse wären dicke Stäbe, ganz ferne nur noch Flimmern\n        float far = distance(p, uCam); vA = (1. - tip) * smoothstep(3., 8., far) * mix(1., .55, smoothstep(9., 26., far)) * (.55 + .45 * fract(position.x * 7.3));' : 'vA = (.5 + .48 * seed) * smoothstep(2.8, 8., distance(p, uCam));'}
+        vec4 mv = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv; gl_PointSize = ${rain ? '1.' : 'clamp((27. + 55. * seed) / max(1., -mv.z), 1., 12.)'};
+        vA *= 1. - smoothstep(32., 40., distance(p, uCam));
         if (fract(position.x * 13.7) >= uAmount) gl_Position = vec4(2., 2., 2., 1.); }`,
-    fragmentShader: `uniform vec3 uCol; varying float vA; void main(){ ${rain ? 'float a = .5 * vA;' : 'float a = smoothstep(.5, .1, length(gl_PointCoord - .5)) * .85 * vA;'} gl_FragColor = vec4(uCol, a);
+    fragmentShader: `uniform vec3 uCol; varying float vA; void main(){ ${rain ? 'float a = .5 * vA;' : 'float a = (1. - smoothstep(.08, .5, length(gl_PointCoord - .5))) * .85 * vA;'} gl_FragColor = vec4(uCol, a);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
       }`,

@@ -6,7 +6,7 @@
 
 - **17 Orte**, jeder mit eigenem Platz, eigenem Wetter, eigenem Klang und eigenem Ballgefühl
 - **17 Minispiele**, vom Dosenwerfen bis zur Burgenschlacht
-- **Zwei Runden** an jedem Ort: Beim zweiten Mal ist die Stimmung eine ganz andere
+- **Zwei Runden** an den ersten 16 Orten, danach das Finale in Baiae
 - **Am Computer und auf dem Handy** spielbar
 - **Alles aus Code:** Landschaft, Wetter, Musik und Geräusche entstehen beim Start im Browser
 
@@ -37,7 +37,15 @@ Auf dem Handy läuft und zielt der linke Daumen, der rechte schlägt.
 - **Du zielst selbst.** Je länger du nach dem Schlagen eine Richtung hältst, desto weiter außen landet der Ball. Zu lange heißt Aus.
 - **Das Timing zählt.** Zu früh oder zu spät geht der Ball ins Netz.
 
+## Spielstärke
+
+Auf der Karte wählst du vor dem Start zwischen **Leicht**, **Mittel** und **Schwer**. Leicht behält das bisherige Matchtempo. Auf Mittel erreichst du mit einem kurzen Ball seltener einen direkten Punkt, weil dein Gegenüber schneller reagiert und läuft. Auf Schwer musst du außerdem mit schärferen Winkeln und Tempowechseln rechnen.
+
+Die Spielstärke gilt auch für die Minispiele. In Edinburgh wandert die Scheibe schneller, in Rom bleibt weniger Zeit zum Ausweichen. Bei Aufgaben gegen die Uhr darf ein rechtzeitig geschlagener Ball noch landen. Bestzeiten werden pro Runde und Spielstärke getrennt gespeichert. Bisherige Bestzeiten zählen für Leicht. Was du freigespielt hast, bleibt beim Wechsel der Stufe offen.
+
 ## Die Rundreise
+
+[Alle 17 Plätze im Bildvergleich ansehen](dev/platzvergleich.md)
 
 ![Die Karte ist ein Wandbild in einem Innenhof](screenshots/karte.jpg)
 
@@ -46,7 +54,7 @@ An jedem Ort wartet erst ein Match, dann ein Minispiel. Wer beides schafft, reis
 <table>
 <tr>
 <td width="33%" valign="top"><img src="screenshots/loch-ness.jpg" alt="Loch Ness: Ein schwimmender Ponton auf dem See. Bälle im Aus landen im Wasser."><br><b>Loch Ness</b>, Schottland<br>Ein schwimmender Ponton auf dem See. Bälle im Aus landen im Wasser.<br><i>Minispiel: Blechdosen</i></td>
-<td width="33%" valign="top"><img src="screenshots/edinburgh.jpg" alt="Edinburgh: Mitten auf der Victoria Street, zwischen bunten Läden und Leuten mit Einkaufstüten."><br><b>Edinburgh</b>, Schottland<br>Mitten auf der Victoria Street, zwischen bunten Läden und Leuten mit Einkaufstüten.<br><i>Minispiel: Bullseye</i></td>
+<td width="33%" valign="top"><img src="screenshots/edinburgh.jpg" alt="Edinburgh: Mitten auf der Victoria Street, zwischen bunten Läden und Leuten mit Einkaufstüten."><br><b>Edinburgh</b>, Schottland<br>Mitten auf der Victoria Street, zwischen bunten Läden und Leuten mit Einkaufstüten.<br><i>Minispiel: Volltreffer</i></td>
 <td width="33%" valign="top"><img src="screenshots/lappland.jpg" alt="Lappland: Lila Eis unter Nordlichtern, hinter dem Platz fressen Rentiere ihr Heu."><br><b>Lappland</b>, Finnland<br>Lila Eis unter Nordlichtern, hinter dem Platz fressen Rentiere ihr Heu.<br><i>Minispiel: Schneemann</i></td>
 </tr>
 <tr>
@@ -55,7 +63,7 @@ An jedem Ort wartet erst ein Match, dann ein Minispiel. Wer beides schafft, reis
 <td width="33%" valign="top"><img src="screenshots/gardasee.jpg" alt="Gardasee: Der Sandplatz einer Villa am Wasser. Der Ober bringt Getränke."><br><b>Gardasee</b>, Italien<br>Der Sandplatz einer Villa am Wasser. Der Ober bringt Getränke.<br><i>Minispiel: Multiball</i></td>
 </tr>
 <tr>
-<td width="33%" valign="top"><img src="screenshots/rom.jpg" alt="Rom: Eine Terrasse vor dem Kolosseum in der tiefen Abendsonne."><br><b>Rom</b>, Italien<br>Eine Terrasse vor dem Kolosseum in der tiefen Abendsonne.<br><i>Minispiel: The Floor is Lava</i></td>
+<td width="33%" valign="top"><img src="screenshots/rom.jpg" alt="Rom: Eine Terrasse vor dem Kolosseum in der tiefen Abendsonne."><br><b>Rom</b>, Italien<br>Eine Terrasse vor dem Kolosseum in der tiefen Abendsonne.<br><i>Minispiel: Der Boden ist Lava</i></td>
 <td width="33%" valign="top"><img src="screenshots/athen.jpg" alt="Athen: Die Bühne eines Konzertsaals, auf der klassische Musik gespielt wird."><br><b>Athen</b>, Griechenland<br>Die Bühne eines Konzertsaals, auf der klassische Musik gespielt wird.<br><i>Minispiel: Burgenschlacht</i></td>
 <td width="33%" valign="top"><img src="screenshots/meteora.jpg" alt="Meteora: Ein Platz an vier Heißluftballons, hoch über den Klosterfelsen."><br><b>Meteora</b>, Griechenland<br>Ein Platz an vier Heißluftballons, hoch über den Klosterfelsen.<br><i>Minispiel: Ballast abwerfen</i></td>
 </tr>

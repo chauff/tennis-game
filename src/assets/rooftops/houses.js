@@ -1,3 +1,4 @@
+import { roomAtlas, ROOM_GLSL } from '../interiors.js';
 import * as THREE from 'three';
 import { rng } from '../../core/noise.js';
 import { quality } from '../../core/quality.js';
@@ -160,10 +161,11 @@ export function houseMaterial(shared, { lit = 0.06, glow = 0, instanced = true }
       roughness: 0.8,
       side: THREE.DoubleSide,
       key: `pariser-haus${instanced}`,
-      uniforms: { uLit: { value: lit }, uGlow: { value: glow } },
+      uniforms: { uRooms: { value: roomAtlas(shared) }, uLit: { value: lit }, uGlow: { value: glow } },
       vertexPars: `attribute float part; ${instanced ? 'attribute float seed;' : ''} varying float vPart, vSeed; varying vec2 vM;`,
       vertex: `vPart = part; vSeed = ${instanced ? 'seed' : '.37'}; vM = uv;`,
-      pars: /* glsl */ `uniform float uLit, uGlow; varying float vPart, vSeed; varying vec2 vM; vec3 lamp;
+      pars: /* glsl */ `${ROOM_GLSL}
+uniform float uLit, uGlow; varying float vPart, vSeed; varying vec2 vM; vec3 lamp;
         float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
         float bar(float d, float w, float e){ return smoothstep(w + e, w - e, abs(d)); }`,
       surface: /* glsl */ `
@@ -175,9 +177,11 @@ export function houseMaterial(shared, { lit = 0.06, glow = 0, instanced = true }
           float fl = -vM.y / 3.25, row = floor(fl), y = (1. - fract(fl)) * 3.25, bay = 2.72, col0 = floor(vM.x / bay), x = (fract(vM.x / bay) - .5) * bay; float far = smoothstep(.5, 1.6, e.x + e.y);
           float win = bar(x, .56, e.x) * bar(y - 1.5, 1.08, e.y), shut = bar(abs(x) - .86, .27, e.x) * bar(y - 1.5, 1.08, e.y) * step(.45, fract(vSeed * 3.1));
           float rim = bar(x, .74, e.x) * bar(y - 1.55, 1.3, e.y); col = stone; col *= 1. + .16 * (rim - win) * (1. - far); col = mix(col, vec3(.55, .56, .54), shut * .8);
-          float id = h1(vec2(col0, row) + floor(vSeed * 91.)), on = step(1. - uLit, id); vec3 pane = mix(vec3(.035, .045, .06), vec3(.3, .29, .26), step(.6, fract(id * 9.7)) * .5);
-          pane = mix(pane, vec3(.55), (bar(x, .03, e.x) + bar(y - 2., .03, e.y)) * .6 * (1. - far)); col = mix(col, pane, win); lamp = vec3(1., .56, .2) * (.5 + .8 * fract(id * 5.3)) * on * win * uGlow;
-          float rail = (step(.5, row) * step(row, 1.5) + step(3.5, row)) * bar(y - .52, .5, e.y); float grid = bar(fract(vM.x / .14) - .5, .14, e.x / .14); col = mix(col, vec3(.03, .032, .035), rail * mix(max(grid, bar(y - 1., .04, e.y)), .42, smoothstep(.03, .12, e.x)));
+          float id=h1(vec2(col0,row)+floor(vSeed*1137.) + step(0.,vWNor.z)*29.), on=step(1.-uLit,id);
+          float frame=clamp(bar(x,.029,e.x)+bar(y-2.,.032,e.y),0.,1.)*(1.-far);
+          col=mix(col,mix(vec3(.016,.023,.033),vec3(.52,.48,.42),frame),win);
+          if(win>0.) lamp=interior(vec2(x/1.12+.5,(y-.42)/2.16),id,.52,vec2(0.,8.),on,uGlow*.46,max(e.x/1.12,e.y/2.16))*win*(1.-frame);
+          float rail = (step(.5, row) * step(row, 1.5) + step(3.5, row)) * bar(y - .52, .5, e.y); float grid = bar(fract(vM.x / .14) - .5, .14, e.x / .14); float mask=rail*mix(max(grid,bar(y-1.,.04,e.y)),.42,smoothstep(.03,.12,e.x)); col=mix(col,vec3(.03,.032,.035),mask);lamp*=1.-mask;
           col *= 1. - .5 * bar(y - .02, .06, e.y); rough = mix(.92, .25, win);
         } else if (k < 1.5) {
           // Zinkblech: Bahnen mit Stehfalz, Quernähte, Regenspuren
@@ -195,13 +199,19 @@ export function houseMaterial(shared, { lit = 0.06, glow = 0, instanced = true }
           col = mix(vec3(.6, .53, .43), vec3(.68, .63, .55), n.g) * (.62 + .4 * n.r + .3 * f.g); vec2 q = w3 / vec2(.24, .078); q.x += .5 * mod(floor(q.y), 2.); vec2 t = fract(q); float br = smoothstep(.7, .82, texture2D(uNoise, w3 * .021 + vSeed * 3.).b + .16 * (f.r - .5)) * .5; vec3 brick = vec3(.42, .19, .115) * (.7 + .5 * h1(floor(q))) * (1. - .35 * max(smoothstep(.14, .0, t.y), smoothstep(.06, .0, t.x))); col = mix(col, brick, br); col *= 1. - .2 * smoothstep(.45, .85, texture2D(uNoise, vec2(w3.x * .33, w3.y * .05)).g); col = mix(col, col * vec3(.62, .6, .6), smoothstep(.5, .7, n.r) * .5); rough = .95;
         } else if (k < 5.5) { col = vec3(.62, .6, .55) * (.75 + .35 * f.r); rough = .8;
         } else if (k < 6.5) {
-          float id = h1(vec2(floor(vM.x), floor(vSeed * 91.))), on = step(1. - uLit * 1.3, id), x = fract(vM.x) - .5; col = mix(vec3(.05, .07, .1), vec3(.62, .6, .56), max(bar(x, .035, e.x), bar(abs(x) - .47, .045, e.x)) * .9); lamp = vec3(1., .56, .2) * (.7 + .7 * fract(id * 5.3)) * on * uGlow * (1. - bar(x, .04, e.x)); rough = .12;
+          float id=h1(vec2(floor(vM.x)+step(0.,vWNor.z)*37.,floor(vSeed*1137.))), x=fract(vM.x)-.5;
+          float frame=max(bar(x,.031,e.x),bar(abs(x)-.47,.045,e.x));
+          col=mix(vec3(.018,.026,.037),vec3(.6,.58,.54),frame);
+          lamp=interior(vec2(x+.5,vM.y/1.6),id,.65,vec2(31.,1.),step(1.-uLit,id),uGlow*.46,max(e.x,e.y/1.6))*(1.-frame);
+          rough=.32;
         } else { col = vec3(.035, .04, .042); rough = .5; }
         col *= 1. - uWet * .3 * step(.5, k);
         // Schnee bleibt auf allem liegen, was nicht zu steil ist, und rutscht von den Kanten
         if (uSnow > 0.) { float up = smoothstep(.42, .8, vWNor.y + .22 * (f.r - .5) + .12 * (n.g - .5)) * step(k, 5.5) * step(.5, k) * uSnow; col = mix(col, vec3(.94, .96, 1.) * (.9 + .16 * n.r), up); rough = mix(rough, .85, up); bump *= 1. - up; }`,
     }),
     compile = mat.onBeforeCompile;
+  mat.roomAtlas = roomAtlas(shared);
+  mat.name = 'Paris/Fenster';
   // Sonst zeichnet die flache Sonne Streifen auf die Dächer
   mat.shadowSide = THREE.BackSide;
   mat.onBeforeCompile = (s) => {

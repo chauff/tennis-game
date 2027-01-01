@@ -109,6 +109,7 @@ export default {
     racket: { pitch: 0.72, soft: 0.55 },
   },
   atmosphere: {
+    grade: { contrast: 1.095, saturation: 1.055, bloom: 0.087, vignette: 0.39 },
     azimuth: 200,
     cover: 0,
     shade: 0, // hier unten sieht man keine Wolken, das Licht bewegen die Wellen
@@ -116,10 +117,10 @@ export default {
     wind: 0,
     tag: {
       elevation: 74,
-      sun: '#fff0d6',
+      sun: '#d7faff',
       sunPower: 1.5,
       zenith: '#6fcfe0',
-      horizon: '#0f5c8a',
+      horizon: '#095384',
       cloudLight: '#8fe9e6',
       cloudDark: '#2a90a8',
       ambient: 0.6,

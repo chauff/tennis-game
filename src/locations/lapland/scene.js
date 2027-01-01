@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createPrints } from '../../assets/prints.js';
 import { createThemedNet } from '../../assets/nets.js';
 import { createTerrain } from '../../world/terrain.js';
 import { createForest } from '../../world/forest.js';
@@ -206,7 +207,19 @@ export function buildLapland({ scene, stage, shared, renderer, atmosphere: a, su
       l.intensity = LAMP * (0.93 + 0.07 * Math.sin(t * 9 + i * 2) * Math.sin(t * 5.3 + i));
     });
   });
+  const frost = createPrints(stage, shared, {
+    shoes: true,
+    color: '#d4f7ff',
+    opacity: 0.28,
+    life: [4, 3],
+    feet: 56,
+    balls: 12,
+  });
   return {
+    onStep: frost.foot,
+    onBounce: (p, v) => {
+      if (v > 1) frost.ball(p, 0.75);
+    },
     bounds: { x: 5.4, z: 14.6 },
     ground: (x, z) =>
       Math.abs(x) < HALF.x && Math.abs(z) < HALF.z

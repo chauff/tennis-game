@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createBeam } from '../../assets/beam.js';
 import { createThemedNet } from '../../assets/nets.js';
 import { Batch } from '../../assets/street/batch.js';
 import { hallMaterials, createStageFloor } from '../../assets/hall/wood.js';
@@ -54,7 +55,7 @@ export function buildAthen({ scene, stage, shared, sun, sound, onUpdate }, look,
   const candle = look.candles;
   let applaud = () => {};
   Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 24, bottom: -24 });
-  scene.add(new THREE.HemisphereLight(...(candle ? ['#ffb878', '#4a2414', 0.3] : ['#ffdcb0', '#6e4630', 0.95])));
+  scene.add(new THREE.HemisphereLight(...(candle ? ['#ffb878', '#4a2414', 0.3] : ['#eef0ff', '#824534', 1.12])));
   const mats = hallMaterials(shared, { stage: -14, band: [HALL.back, 4], glow: candle ? 0.09 : 1 }),
     b = new Batch(),
     seats = new Seats({ cloth: look.seat, side: look.seatSide }),
@@ -321,9 +322,24 @@ export function buildAthen({ scene, stage, shared, sun, sound, onUpdate }, look,
         [0, -18.5, 46],
       ];
   for (const [x, z, p] of spots) {
-    const l = new THREE.PointLight('#ffd8a2', p * 0.95, 26, 2);
-    l.position.set(x, z < -15 ? 7 : 7.5, z);
-    stage.add(l);
+    if (x === 0) {
+      const organ = new THREE.PointLight('#ffc470', p * 1.25, 26, 2);
+      organ.position.set(0, 7, z);
+      stage.add(organ);
+      continue;
+    }
+    // Ein Paar auf jeder Hälfte. Die Kegel enden abseits der Flugbahn.
+    const color = x < 0 ? '#ffe4ae' : '#c7dfff',
+      origin = V(x * 1.58, top(z) - 2.8, z - 1.25),
+      target = V(x * 0.57, 0, z),
+      spot = new THREE.SpotLight(color, p * 6.6, 32, 0.41, 0.83, 2),
+      beam = createBeam({ length: origin.distanceTo(target), spread: 0.26, start: 0.19, color, strength: 0.49 });
+    spot.position.copy(origin);
+    spot.target.position.copy(target);
+    beam.object.position.copy(origin);
+    beam.object.quaternion.setFromUnitVectors(V(0, 0, -1), target.sub(origin).normalize());
+    stage.add(spot, spot.target, beam.object);
+    onUpdate(beam.update);
   }
 
   /** Kerzen auf allen Brüstungen, Leuchter am Bühnenrand, volle Ränge und ein Gewitter hinter hohen Fenstern. */

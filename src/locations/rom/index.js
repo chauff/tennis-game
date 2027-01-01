@@ -169,20 +169,21 @@ export default {
     ],
   },
   atmosphere: {
+    grade: { saturation: 1.07, contrast: 1.09, bloom: 0.046 },
     azimuth: 13, // links neben dem Kolosseum, wie im Foto
     cover: 0.02,
     fleece: 1,
-    glare: 0.8,
-    halo: 1.6,
-    beams: 0.55,
+    glare: 0.56,
+    halo: 1.25,
+    beams: 0.4,
     shade: 0.76,
     fog: 0.0007,
     wind: 0.3,
     tag: {
       elevation: 1.7,
-      light: 5, // das Licht fällt etwas steiler ein, sonst lägen überall endlose Schatten
+      light: 9, // das Licht fällt etwas steiler ein, sonst lägen überall endlose Schatten
       sun: '#ffb765',
-      sunPower: 8,
+      sunPower: 6.9,
       zenith: '#005ec4',
       horizon: '#a9cbea',
       cloudLight: '#fff3e0',

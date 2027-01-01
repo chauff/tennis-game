@@ -1,3 +1,4 @@
+import { validLevel } from './difficulty.js';
 import { ROUNDS } from './rounds.js';
 
 const KEY = 'tennis-rundreise',
@@ -32,6 +33,18 @@ export class Progress {
     }
     // Ältere Spielstände kennen nur eine Runde und merkten sich deren Ende als `bonus`
     if (this.data.bonus) this.data.second = true;
+  }
+  get difficulty() {
+    return validLevel(this.data.difficulty);
+  }
+  set difficulty(value) {
+    this.data.difficulty = validLevel(value);
+    this.save();
+  }
+  // Siege öffnen den Weg für alle Stufen. Die bisherigen Zeiten gehören zu Leicht.
+  recordKey(round) {
+    const suffix = this.difficulty === 'leicht' ? '' : '-' + this.difficulty;
+    return key('best', round) + suffix;
   }
   /** Werkstatt: Zum Ausprobieren ist alles offen. Siege zählen trotzdem. */
   get workshop() {
@@ -100,7 +113,7 @@ export class Progress {
     return i === 0 || this.isDone(i - 1) || Object.keys(this.place(i)).length > 0;
   }
   canPlay(i, round = 1) {
-    if (!this.route[i].location) return false;
+    if (!this.route[i].location || !this.rounds(i).includes(round)) return false;
     return this.workshop || (this.isOpen(i) && (round === 1 || (this.data.second && this.isDone(i))));
   }
   canPlayGame(i, round = 1) {
@@ -131,15 +144,15 @@ export class Progress {
     const id = this.route[i].location.id,
       old = this.best(i, round),
       fresh = !(old <= seconds);
-    if (fresh) this.data.places[id] = { ...this.place(i), [key('best', round)]: seconds };
+    if (fresh) this.data.places[id] = { ...this.place(i), [this.recordKey(round)]: seconds };
     this.save();
     return { best: fresh ? seconds : old, fresh, first: old == null };
   }
   best(i, round = 1) {
-    return this.place(i)[key('best', round)];
+    return this.place(i)[this.recordKey(round)];
   }
   reset() {
-    this.data = { ...EMPTY(), workshop: this.workshop };
+    this.data = { ...EMPTY(), workshop: this.workshop, difficulty: this.difficulty };
     this.save();
   }
 }

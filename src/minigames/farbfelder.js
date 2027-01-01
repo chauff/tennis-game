@@ -87,15 +87,18 @@ export default class Farbfelder extends Drill {
   shot(type) {
     return { ...courtShot(this.aim, { type, depth: DEPTH }), sigma: 0.3 };
   }
+  tag() {
+    return { tile: this.tile };
+  }
   /** Schon geschlagene Bälle gelten für das Feld, das beim Schlag geleuchtet hat, wenn es noch da ist. */
-  landed(f) {
+  landed(f, hit) {
     const b = f.ball,
       t = this.tile;
     if (f.down || b.netted || this.finished) return;
     f.down = true;
-    const { x, z } = b.pos,
+    const { x, z } = hit,
       h = t.size / 2 + EDGE;
-    if (t.left > 0 && Math.abs(x - t.x) < h && Math.abs(z - t.z) < h) return this.score(t);
+    if (t === f.tile && t.left > 0 && Math.abs(x - t.x) < h && Math.abs(z - t.z) < h) return this.score(t);
     this.bursts.at(b.pos, 0.35);
   }
   score(t) {

@@ -7,7 +7,7 @@ import { displayColor } from '../core/display-color.js';
  * rim    so breit läuft der dunkle Rand darum aus. Er trennt den Ball von hellem Boden, der Kern von dunklem
  * trail  so breit ist der Schweif mindestens
  */
-export const MARKER = { core: 2.1, rim: 0.85, trail: 1.5 };
+export const MARKER = { core: 3.65, rim: 1.1, trail: 2 };
 /** Echter Tennisball, 6,7 cm dick (Radius in Metern). Größer wird er nirgends, auch nicht auf dem Handy. */
 export const BALL_SIZE = 0.0335;
 /** Die beiden Ballfarben im Spiel. Welche es wird, entscheidet der Ort in `ball` nach dem Boden. */
