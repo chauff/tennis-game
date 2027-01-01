@@ -211,12 +211,13 @@ export default {
   },
   time: 'tag',
   atmosphere: {
+    grade:{ contrast:1.105, saturation:1.09, bloom:.071 },
     // Die Sonne steht links hinter der Kamera, der Regenbogen also über der Stadt
     azimuth: 163,
     cover: 0.34,
     banks: 0.75,
     pace: 1.9,
-    fog: 0.0004,
+    fog:.00026,
     wind: 0.3,
     shade: 0.5,
     // Aprilwetter: Sonne, Böen, dunkle Wolken, Schauer, Regenbogen
@@ -229,11 +230,11 @@ export default {
       { last: 14, gust: 0.8, gloom: 0.3 },
     ],
     tag: {
-      elevation: 29,
-      sun: '#ffd7a2',
+      elevation: 21,
+      sun: '#ffc38c',
       sunPower: 5,
       zenith: '#2f74c6',
-      horizon: '#cfe0ec',
+      horizon:'#94c3e7',
       cloudLight: '#fff6e8',
       cloudDark: '#8d99a8',
       ambient: 0.8,

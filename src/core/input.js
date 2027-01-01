@@ -70,6 +70,7 @@ export class Input {
     );
     addEventListener('blur', () => {
       this.held.clear();
+      this.actions.length = 0;
       this.stick = { x: 0, y: 0 };
       this.slide = null;
     });
@@ -99,10 +100,15 @@ export class Input {
       }
     };
     pad.addEventListener('pointerdown', (e) => {
+      if (id !== null) return;
       id = e.pointerId;
       ox = e.clientX;
       oy = e.clientY;
-      pad.setPointerCapture(id);
+      try {
+        pad.setPointerCapture(id);
+      } catch {
+        end(e);
+      }
     });
     pad.addEventListener('pointermove', (e) => {
       if (e.pointerId !== id) return;
@@ -119,6 +125,8 @@ export class Input {
     });
     pad.addEventListener('pointerup', end);
     pad.addEventListener('pointercancel', end);
+    pad.addEventListener('lostpointercapture', end);
+    addEventListener('blur', () => end({ pointerId:id }));
     for (const b of buttons) this.bindHit(b);
   }
 
@@ -138,6 +146,7 @@ export class Input {
       };
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      if (id !== null) return;
       id = e.pointerId;
       ox = e.clientX;
       oy = e.clientY;
@@ -145,7 +154,7 @@ export class Input {
       try {
         b.setPointerCapture(id);
       } catch {
-        /* Der Finger ist schon wieder weg */
+        end(e);
       }
       this.actions.push(b.dataset.action);
     });
@@ -165,5 +174,7 @@ export class Input {
     });
     b.addEventListener('pointerup', end);
     b.addEventListener('pointercancel', end);
+    b.addEventListener('lostpointercapture', end);
+    addEventListener('blur', () => end({pointerId:id}));
   }
 }

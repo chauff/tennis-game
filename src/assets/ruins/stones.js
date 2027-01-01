@@ -222,6 +222,9 @@ export function createStreet(
       float ln = max(courtLinesWide(p, w, .012), courtLinesWide(p, w * 1.25, .012)); c = mix(c, cLine * (.86 + .18 * fine.r), ln * keep);
       float wet = clamp(uWet + smoothstep(.6, .72, big.r) * .15, 0., 1.); c *= 1. - wet * .4; col = c;
       rough = mix(.74 - .2 * flat_ * vein.r + .16 * (grit.r - .5), .16, wet * .75); rough = mix(rough, .85, max(ln * keep * .8, joint));
+      // Rutschfester Belag auf der Spielfläche. Das Gegenlicht darf die Linien nicht verschlucken.
+      float matte = cov(p.x, 4.2, w.x) * cov(p.y, 12., w.y);
+      rough = max(rough, matte * (.89 - .52 * wet));
       col = mix(col, vec3(.8, .84, .89), uSnow * smoothstep(.36, .62, mid.r * .5 + big.g * .5) * .85);
       // Die Kante wird im Relief nie schmaler als ein paar Bildpunkte, sonst zerfällt sie in Treppen
       float soft = smoothstep(gapW * .5, gapW + max(mix(.022, .1, uAge), ww * 5.), edge); bump = (soft * mix(.014, .034, uAge) * min(1., .02 / ww) + flat_ * .012 + (vein.r - .5) * mix(.008, .05, uAge) + (grain.g - .5) * .012 + (id - .5) * .012 * soft - pit * .004 + (fine.b - .5) * .006) * nearF * uRelief;

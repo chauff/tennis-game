@@ -32,7 +32,8 @@ export function createDanceFloor(
         float bare = smoothstep(.0, .07, worn + trod - mix(.86, .62, uWear)); bare = max(bare, near * .5 * smoothstep(.012, .0, abs(fract(p.x / B + .5) - .5) * B)); bare = max(bare, 1. - area);
         col = mix(paint, wood, bare); float line = courtLines(p, w); col = mix(col, cLine * (.86 + .16 * fine.r), line * (1. - .7 * smoothstep(.0, .07, worn + trod - .8)));
         float gap = max(gapX, gapY) * mix(.35, .85, near); col *= 1. - gap; float wet = uWet * smoothstep(.2, .7, .5 + big.r * .6 - mid.g * .3); col *= 1. - .4 * wet;
-        rough = mix(mix(.46, .38, bare) + .22 * grain.r, .09, wet); bump = (grain.r * .0012 - gapX * .004 + tone * .0012) * smoothstep(.014, .004, max(w.x, w.y * .4));`,
+        rough = mix(mix(.55, .42, bare) + .23 * grain.r, .1, wet);
+        rough = mix(rough, max(rough, .81 - wet * .22), max(inside, line)); bump = (grain.r * .0012 - gapX * .004 + tone * .0012) * smoothstep(.014, .004, max(w.x, w.y * .4));`,
     }),
     top = new THREE.Mesh(new THREE.PlaneGeometry(X * 2, Z * 2).rotateX(-Math.PI / 2), boards);
   top.receiveShadow = true;

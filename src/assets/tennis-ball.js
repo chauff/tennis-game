@@ -93,10 +93,10 @@ export function createTennisBall(look, radius = BALL_SIZE) {
 
 const axis = new THREE.Vector3();
 /** Dreht einen fliegenden Ball nach vorn (Topspin), langsamer als in echt, damit die Naht nicht flimmert. */
-export function spinBall(mesh, vel, dt) {
+export function spinBall(mesh, vel, dt, slice = false) {
   axis.crossVectors(UP, vel);
   const l = axis.length();
-  if (l > 0.01) mesh.rotateOnWorldAxis(axis.divideScalar(l), Math.min(15, l * 1.1) * dt);
+  if (l > 0.01) mesh.rotateOnWorldAxis(axis.divideScalar(l), Math.min(15, l * 1.1) * dt * (slice ? -.78 : 1));
 }
 
 const POINTS = 18;

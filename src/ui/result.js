@@ -14,7 +14,7 @@ const $ = (id) => document.getElementById(id),
  * Die Tafel kommt erst mit `reveal`. Wer vorher tippt oder eine Taste drückt, löst `skip` aus.
  */
 export const result = {
-  show({ look = 'win', title, line = '', score, stats = [], news = [], time, buttons, skip }) {
+  show({ look = 'win', title, line = '', souvenir, score, stats = [], news = [], time, buttons, skip }) {
     const r = $('result'),
       board = $('rboard'),
       heading = $('rtitle');
@@ -27,6 +27,14 @@ export const result = {
     else r.prepend(heading);
     this.skip = skip;
     const add = (e) => (board.append(e), e);
+    if (souvenir) {
+      const seal = add(el('div', '', 'souvenir'));
+      seal.style.color = souvenir.ink;
+      seal.innerHTML = souvenir.svg;
+      const name = el('b', souvenir.name);
+      name.append(el('small', souvenir.detail));
+      seal.append(name);
+    }
     if (score) {
       const t = add(el('div', '', 'rscore'));
       score.values.forEach((v, i) => {
@@ -62,6 +70,7 @@ export const result = {
       bar.append(b);
     });
     r.hidden = false;
+    board.scrollTop = 0;
   },
   /** Zeigt Überschrift und Tafel. */
   reveal() {

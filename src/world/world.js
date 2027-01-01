@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { makeShared, disposeTree } from '../core/materials.js';
 import { quality } from '../core/quality.js';
+import { addRipples } from './ripples.js';
+import { pennant } from './pennant.js';
 import { useCourt } from './court.js';
 import { atmosphere } from './conditions.js';
 import { createChanging } from './changing.js';
@@ -71,6 +73,17 @@ export function createWorld(location, conditions, renderer, sound) {
     onUpdate: (f) => updaters.push(f),
   });
   place.ball ??= location.ball;
+  const ripples=addRipples(stage,place,shared,a);
+  if(ripples) updaters.push(ripples);
+  if (location.atmosphere?.pennant) {
+    let net;
+    stage.traverse(o => { if(o.userData.struck) net = o; });
+    if (net) {
+      const strip = pennant(a.air, a.headwind, location.atmosphere.pennant);
+      net.add(strip.mesh);
+      updaters.push(strip.update);
+    }
+  }
   const life = [...(location.life ?? []), ...(location.quirk ? [location.quirk] : [])].map((o) =>
     createLife(o, { shared, atmosphere: a, place, sound }),
   );
@@ -83,7 +96,7 @@ export function createWorld(location, conditions, renderer, sound) {
     stage.add(gear);
     changing?.soak(gear);
   }
-  const rain = createPrecipitation(a);
+  const rain = changing ? null : createPrecipitation(a);
   if (rain) scene.add(rain.mesh);
   // Was hier schon steht, gehört zum Ort. Figuren, Bälle und Ziele kommen erst mit dem Spiel dazu
   const own = new Set([...scene.children, ...stage.children]);
@@ -105,8 +118,9 @@ export function createWorld(location, conditions, renderer, sound) {
     update(dt, camera) {
       shared.uTime.value += dt;
       sky.update(dt, camera);
-      if (!place.night) sun.intensity = a.sunPower * clouds.light * (changing?.sun ?? 1);
       changing?.update(dt, camera, sound);
+      if (!place.night) sun.intensity = a.sunPower * clouds.light * (changing?.sun ?? 1);
+      if (this.beams) this.beams.power = a.beams * a.dim * (changing?.sun ?? 1);
       rain?.update(dt, camera);
       sound?.update(dt);
       for (const f of updaters) f(dt, shared.uTime.value, camera);

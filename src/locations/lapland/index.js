@@ -164,19 +164,20 @@ export default {
     ],
   },
   atmosphere: {
+    flurry: .26, grade: { saturation: 1.13, contrast: 1.09, bloom:.09 },
     banks: 0, // hier gehört der Himmel den Nordlichtern
     azimuth: 205,
     cover: 0.2,
-    fog: 0.0135, // Nebel: So dicht, dass die Berge verschwinden, der Platz aber klar bleibt
+    fog: 0.0105, // Nebel: So dicht, dass die Berge verschwinden, der Platz aber klar bleibt
     haze: 1,
     snowCover: 1,
     aurora: 1,
     nacht: {
       elevation: 36,
       sun: '#b4cdf5',
-      sunPower: 1.15,
+      sunPower: 1.36,
       zenith: '#050d20',
-      horizon: '#3b6675',
+      horizon: '#285679',
       ambient: 0.85,
       exposure: 1.2,
     },

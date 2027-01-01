@@ -10,7 +10,7 @@ const Z = -7,
 
 /** Zielscheibe: Sie fährt unberechenbar hin und her und wird schneller. Je näher an der Mitte, desto mehr Punkte. */
 export default class Bullseye extends Drill {
-  static title = 'Bullseye';
+  static title = 'Volltreffer';
   static goal = (o) => `Triff die Scheibe: ${o.goal} Punkte in ${o.seconds} Sekunden.`;
 
   // Neben der Bahn der Scheibe, damit niemand davor steht

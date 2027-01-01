@@ -51,8 +51,8 @@ export function createChanging(a, { scene, shared, clouds, sky }) {
     update(dt, camera, sound) {
       time += dt;
       t += dt;
-      if (t > list[i].last) {
-        t = 0;
+      while (t >= list[i].last) {
+        t -= list[i].last;
         i = (i + 1) % list.length;
       }
       for (const k of KEYS) {
@@ -71,7 +71,7 @@ export function createChanging(a, { scene, shared, clouds, sky }) {
       for (const { live, fair, grey } of tints) live.copy(fair).lerp(grey, g * 0.86);
       sky.uniforms.uDisc.value = a.dim * (1 - smoothstep(0.1, 0.8, g));
       scene.fog.color.copy(a.horizon);
-      scene.fog.density = a.fogDensity * (1 + 7 * air.mist);
+      scene.fog.density = Math.min(Math.max(0.018, a.fogDensity), a.fogDensity * (1 + 7 * air.mist));
       scene.environmentIntensity = a.ambient * lerp(1, 0.55, g);
       overcast.intensity = 1.5 * g * dark;
       for (const f of falls) {

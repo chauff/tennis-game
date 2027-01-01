@@ -83,14 +83,13 @@ export default class Perlen extends Drill {
     if (Math.hypot(b.pos.x - c.at.x, b.pos.y - c.at.y, (b.pos.z - c.at.z) * 0.8) < 0.95) this.score(f, c);
   }
   /** Er springt auf dem Boden oder auf einer Schale auf. */
-  landed(f) {
+  landed(f, hit) {
     const b = f.ball;
     if (f.down || b.netted || this.finished) return;
-    const { x, z } = b.pos,
+    const { x, z } = hit,
       near = this.clams.find((c) => Math.hypot(x - c.x, z - c.z) < CLAM.reach);
     if (near?.state === 'open') return this.score(f, near);
     f.down = true;
-    this.world.place.onBounce?.(b.pos, 3);
     this.bursts.at(b.pos, 0.35);
     if (near) {
       near.knock();

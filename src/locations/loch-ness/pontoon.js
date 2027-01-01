@@ -37,9 +37,14 @@ export function createPontoon(shared, look) {
       vec2 mc = floor(p / uMod); float pw = uMod.y / 22.;
       float pl = floor(p.y / pw); float id = h1(vec2(pl, mc.x)), id2 = h1(vec2(mc.x + 9., mc.y));
       float dg = abs(fract(p.y / pw + .5) - .5) * pw; float gap = cov(dg, .0055, w.y) * near;
-      vec2 ds = abs(fract(p / uMod + .5) - .5) * uMod; float seam = max(cov(ds.x, .022, w.x), cov(ds.y, .022, w.y));
+      vec2 ds = abs(fract(p / uMod + .5) - .5) * uMod; float seam = max(cov(ds.x, .014, w.x), cov(ds.y, .014, w.y));
       vec4 gr = texture2D(uNoise, vec2(p.x * .22 + id * 7., p.y * 2.6 + id * 3.)), big = texture2D(uNoise, p * .055), mid = texture2D(uNoise, p * .31), fine = texture2D(uNoise, p * vec2(.9, 3.1) + id);
       vec3 wood = cWood * (.55 + .5 * id * .6 + .7 * gr.r * gr.r + .15 * fine.b) * (.9 + .2 * id2);
+      // Die Fasern biegen sich pro Brett um einen eigenen Ast. Feine Ringe in der Ferne ausblenden.
+      vec2 knot = vec2((fract(p.x / uMod.x) - .16 - .68 * id) * uMod.x, (fract(p.y / pw) - .5) * pw);
+      float rings = length(knot * vec2(.37, 1.)) + gr.b * .012;
+      float grain = sin(255. * rings + 3. * gr.r) * (1. - smoothstep(.005, .025, w.y));
+      wood *= 1. + (.1 * grain - .26 * (1. - smoothstep(.003,.027,rings))) * (1. - smoothstep(.04,.18,rings));
       wood = mix(wood, wood * vec3(.62, .66, .5), smoothstep(.55, .75, big.g) * .6);
       float inCourt = cov(p.x, 4.145, w.x) * cov(p.y, 11.93, w.y);
       vec3 paint = mix(cEdge, cPaint, inCourt) * (.78 + .3 * big.r + .16 * id + .12 * fine.r);
@@ -49,15 +54,17 @@ export function createPontoon(shared, look) {
       worn = max(worn, smoothstep(2.6, .3, length((p - vec2(0., sign(p.y) * 11.6)) * vec2(.55, 1.4))) * smoothstep(.4, .6, mid.g + gr.r * .2) * .8);
       worn = max(worn, smoothstep(.5, .0, min(6.4 - abs(p.x), 16. - abs(p.y))) * smoothstep(.35, .6, mid.r + .1));
       col = mix(paint, wood, clamp(worn, 0., 1.));
-      float line = courtLines(p, w) * (1. - smoothstep(.0, .07, flake - .575) * .75);
+      float line = courtLines(p, w) * (1. - smoothstep(.0, .07, flake - .61) * .45);
       col = mix(col, cLine * (.85 + .2 * fine.r), line * .93);
-      col = mix(col, vec3(.012, .012, .01), max(gap * .85, seam * .9));
+      col = mix(col, vec3(.012, .012, .01), max(gap * .56, seam * .59) * (1. - line * .65));
       vec2 nail = abs(vec2(ds.x - .12, fract(p.y / pw) * pw - pw * .5)); col = mix(col, vec3(.09, .045, .025), (1. - smoothstep(.006, .012, length(nail))) * near);
       float dark = smoothstep(.5, .72, texture2D(uNoise, p * .11 + .3).r + (1. - smoothstep(0., 1.3, 6.4 - abs(p.x))) * .13); float wet = clamp(dark * .55 + uWet, 0., 1.);
       col *= 1. - wet * .42; float pud = smoothstep(.56, .66, big.r + mid.r * .12) * uWet;
-      rough = mix(mix(.62, .88, worn), .16, wet * .75); rough = mix(rough, .03, pud);
+      // Die griffige Spielfläche bleibt auch nach dem Schauer matt. Am Rand spiegeln sich Himmel und Licht.
+      rough = mix(mix(.74, .91, worn), .19, wet * .72); rough = mix(rough, .06, pud);
+      rough = mix(rough, max(rough, .87 - .20 * uWet), max(inCourt, line));
       col = mix(col, vec3(.8, .84, .89), uSnow * smoothstep(.38, .62, mid.r * .5 + big.g * .5) * .8);
-      bump = ((gr.r * .0035 + fine.b * .001) * (1. - pud) - gap * .006 - seam * .012 + id * .002) * near;`,
+      bump = ((gr.r * .0035 + fine.b * .001) * (1. - pud) - gap * .006 - seam * .005 + id * .002) * near;`,
   });
   const top = add(new THREE.PlaneGeometry(X * 2, Z * 2).rotateX(-Math.PI / 2), deck, 0, 0, 0);
   top.castShadow = false;

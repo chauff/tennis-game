@@ -71,7 +71,7 @@ export function buildRom({ scene, stage, shared, renderer, atmosphere: a, sun, o
       kerb: half + 0.2,
       puddles: look.puddles,
       mirror,
-      glint: a.stars ? 0 : 9,
+      glint: a.stars ? 0 : 4,
     }),
   );
   mirror?.attach(court, [path]);

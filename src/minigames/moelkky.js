@@ -152,6 +152,7 @@ export default class Moelkky extends Drill {
     return { x, z };
   }
 
+  get settling() { return this.wait > 0; }
   play(dt) {
     const { to, wrong } = courtShot(this.sight, { depth: DEPTH });
     this.marks.forEach((m, i) => {

@@ -99,8 +99,9 @@ export default class Multiball extends Drill {
         { vel } = solveShot(
           from,
           { x: x + (Math.random() - 0.5) * 0.3, z: depth },
-          { speed: 10.5, g: G * 1.1, clearance: 0.5 },
+          { speed: 10.5 * (this.options.feedPace ?? 1), g: G * 1.1, clearance: 0.5 },
         );
+      e.ball.wind = 0;
       e.ball.launch(from, vel, G * 1.1, 0.72);
       e.path = e.ball.predict(4);
       e.mesh.visible = true;
@@ -121,6 +122,7 @@ export default class Multiball extends Drill {
     const r = this.rally;
     this.near = e;
     r.ball = e.ball;
+    this.world.place.focus = e.ball.pos;
     r.path = e.path;
     r.ballMesh = e.mesh;
   }
@@ -146,6 +148,7 @@ export default class Multiball extends Drill {
   }
 
   score(n, x, y, z) {
+    n = Math.max(-this.points,n);
     this.points += n;
     if (n) this.pops.add(signed(n), n > 0 ? COLORS.yellow : '#ff5a4a', x, y, z, 1.7);
     this.sound.play(n > 0 ? 'point' : 'lost', 0.6);

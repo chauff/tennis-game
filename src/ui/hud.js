@@ -1,10 +1,20 @@
+import { stamp } from './stamps.js';
 import { TIN_KINDS } from '../assets/tin.js';
 
 const $ = (id) => document.getElementById(id);
 
 /** Anzeigen während des Spiels. */
 export const hud = {
+  venue(location, round, level, title) {
+    const { ink, svg } = stamp(location);
+    document.body.style.setProperty('--stamp', ink);
+    $('arrival').innerHTML = svg;
+    const v = $('venue');
+    v.innerHTML = `${svg}<div><strong>${title || location.name}</strong><small>${title ? location.name + ' · ' : ''}Runde ${round} · ${level}</small></div>`;
+    v.hidden = false;
+  },
   reset() {
+    $('venue').hidden = true;
     $('score').hidden = $('game').hidden = true;
     for (const k of ['hint', 'call', 'sub', 'feedback']) $(k).textContent = '';
     $('callbox').className = '';
@@ -44,12 +54,14 @@ export const hud = {
   clock(time, total) {
     $('game').hidden = false;
     $('game').className = '';
-    $('clock').textContent = time.toFixed(1).replace('.', ',');
+    const label = time.toFixed(1).replace('.', ',');
+    if ($('clock').textContent !== label) $('clock').textContent = label;
     $('bar').style.width = `${(time / total) * 100}%`;
     $('bar').className = time < 8 ? 'low' : '';
   },
   game({ time, total, done, goal, down }) {
     this.clock(time, total);
+    $('cans').className = '';
     if ($('cans').querySelectorAll('span').length !== goal)
       $('cans').innerHTML = Array.from(
         { length: goal },
@@ -91,18 +103,17 @@ export const hud = {
     for (const k of ['now', 'aim']) document.body.classList.toggle(k, step === k);
   },
   /** Balken beim Aufschlag: `level` 0..1 oder `null` zum Ausblenden. `x`, `y`: Platz im Bild (0..1), `set`: der Schlag ist ausgelöst. */
-  power(level, { x = 0, y = 0, set = false } = {}) {
+  power(level, { x = 0, y = 0, set = false, ready = false } = {}) {
     const p = $('power'),
       on = level !== null;
-    if (p.hidden === on) {
-      p.hidden = !on;
-      document.body.classList.toggle('serving', on);
-      p.style.left = `${x * 100}%`;
-      p.style.top = `${y * 100}%`;
-    }
+    if (p.hidden === on) p.hidden = !on;
+    // Beim ersten Antippen bleibt die Taste am selben Ort wie beim zweiten.
+    document.body.classList.toggle('serving', ready || on);
     if (!on) return;
+    p.style.left = `${x * 100}%`;
+    p.style.top = `${y * 100}%`;
     p.firstElementChild.style.transform = `scaleY(${level.toFixed(3)})`;
-    p.className = level > 0.86 ? (set ? 'full set' : 'full') : set ? 'set' : '';
+    p.className = level >= 0.94 ? (set ? 'full set' : 'full') : set ? 'set' : '';
   },
   call(t, sub = '') {
     if ($('call').textContent === t && $('sub').textContent === sub) return;

@@ -21,6 +21,13 @@
   <div id="map"></div>
   <h1 class="unseen">Tennis-Rundreise</h1>
   <aside id="board">
+  <fieldset id="difficulty" aria-describedby="difficulty-note">
+    <legend>Spielstärke</legend>
+    <label><input type="radio" name="level" value="leicht" checked><span>Leicht</span></label>
+    <label><input type="radio" name="level" value="mittel"><span>Mittel</span></label>
+    <label><input type="radio" name="level" value="schwer"><span>Schwer</span></label>
+    <small id="difficulty-note"></small>
+  </fieldset>
   <section id="panel" aria-live="polite"></section>
   <div id="tools">
     <label>Grafik <select id="graphics"></select></label>
@@ -32,13 +39,16 @@
 </main>
 
 <div id="hud">
+  <div id="broadcast">
+  <div id="venue" hidden></div>
   <div id="score" hidden></div>
   <div id="game" hidden><div><b id="clock">30,0</b><div id="cans" role="img"></div></div><div class="track"><div id="bar"></div></div></div>
-  <div id="corner"><button id="mute"><span>Ton aus</span></button><button id="pause"><span>Menü</span></button></div>
+  </div>
+  <div id="corner"><button id="mute" title="Ton aus"><span>Ton aus</span></button><button id="pause" title="Menü"><span>Menü</span></button></div>
   <div id="callbox"><div id="call"></div><div id="tally" hidden><small></small><div><b></b><i>:</i><b></b></div></div><div id="sub"></div></div>
   <div id="feedback"></div>
   <div id="hint"></div>
-  <div id="power" hidden><i></i><b>voll</b></div>
+  <div id="power" hidden><i></i><b aria-label="voll"></b></div>
   <div id="touch"><div id="pad"><div id="knob"></div></div><div><button data-action="lob">Lob</button><button data-action="drop">Stopp</button><button data-action="slice">Slice</button><button data-action="drive" class="big"><i>◀</i><i>▲</i><span>Schlag</span><i>▼</i><i>▶</i></button></div></div>
   <div id="lookbar"><span>Ziehen zum Drehen, Scrollen zum Zoomen</span><span id="lookbonus" hidden><label>Tageszeit <select id="time2"></select></label> <label>Wetter <select id="weather2"></select></label></span></div>
 </div>
@@ -46,7 +56,7 @@
 <div id="dialog" role="dialog" aria-modal="true" aria-labelledby="dtitle" hidden><div><h2 id="dtitle"></h2><div id="dtext"></div><label id="dskip" hidden><input type="checkbox"> Nicht mehr anzeigen</label><div id="dbuttons"></div></div></div>
 <section id="result" role="dialog" aria-modal="true" aria-labelledby="rtitle" hidden><h2 id="rtitle"></h2><div id="rboard"></div><p id="rskip">Antippen zum Überspringen</p></section>
 <div id="cut"></div>
-<div id="loading" role="status" hidden><div><i></i><span id="loadtext"></span></div></div>
+<div id="loading" role="status" hidden><div><div id="arrival"></div><i></i><span id="loadtext"></span></div></div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

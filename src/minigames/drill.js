@@ -42,6 +42,7 @@ export class Drill extends Minigame {
     super(kit, [kit.playerLook]);
     const { world, ui, options } = kit;
     this.feed = 0.9;
+    this.attempts = 0;
     this.flying = [];
     const {
       volley,
@@ -156,6 +157,15 @@ export class Drill extends Minigame {
       m = this.halo.material,
       { x, z } = this.rally.player.pos;
     this.ui.cue(step);
+    // Erst helfen, wenn zwei Zuspiele ungenutzt vorbeigeflogen sind.
+    if (this.attempts >= 3 && !this.started && !this.finished) {
+      this.ui.hint(step === 'aim' ? 'Richtung halten zum Zielen' :
+        step === 'now' ? 'Jetzt schlagen!' : 'Lauf zum gelben Ring');
+      this.guiding = true;
+    } else if (this.guiding) {
+      this.ui.hint('');
+      this.guiding = false;
+    }
     m.opacity = Math.max(step === 'now' ? 0.95 : 0, m.opacity - dt * 5);
     this.halo.visible = m.opacity > 0;
     this.halo.position.set(x, 0.02, z);
@@ -204,14 +214,23 @@ export class Drill extends Minigame {
       f.age += dt;
       const b = f.ball,
         before = b.pos.clone();
-      for (let i = 0; i < 4 && b.live && !f.body; i++) {
+      const steps = Math.max(1, Math.ceil(240 * dt));
+      for (let i = 0; i < steps && b.live && !f.body; i++) {
         const last = b.pos.clone(),
-          e = b.step(dt / 4);
+          e = b.step(dt / steps);
         // Was abprallt, bleibt etwas länger liegen, damit man es sieht
-        if (this.block(b, last)) f.more = 0.6;
+        if (this.block(b, last)) {
+          f.more = 0.6;
+          f.deflected = true;
+        }
         if (!e) continue;
         f.old ??= 0;
-        this.landed?.(f);
+        // Ein Wandtreffer oder ein an der Maschine abgeprallter Ball ist kein Treffer auf dem Boden.
+        if (e === 'bounce' && !f.down && !f.missed && !f.deflected && !this.finished) {
+          this.world.place.onBounce?.(b.impact, b.vel.y);
+          this.landed?.(f,b.impact);
+        } else if (e !== 'bounce' || f.deflected) this.stopped?.(f);
+        if (e === 'wall' || e === 'net') f.deflected = true;
         if (e === 'bounce' && b.vel.y > 0.6) this.sound.play(this.rally.bounceSound, 0.5);
         if (e === 'net') {
           this.sound.play(this.rally.netSound);
@@ -228,10 +247,10 @@ export class Drill extends Minigame {
         b.pos.copy(f.body.p);
         b.vel.copy(f.body.v);
       }
-      if (b.pos.z < -0.1) this.started = true;
-      if (b.live && !this.finished) this.fly(f, before);
+      if (b.pos.z < -0.1 && !f.missed) this.started = true;
+      if (b.live && !this.finished && !f.missed && !f.deflected) this.fly(f, before);
       f.mesh.position.copy(b.pos);
-      if (b.live) spinBall(f.mesh, b.vel, dt);
+      if (b.live) spinBall(f.mesh, b.vel, dt, b.g < G);
       // Ein gelandeter Ball blendet aus, bevor der nächste kommt
       if (f.old != null) f.old += dt;
       const left = clamp((this.fadeAt + (f.more ?? 0) + FADE - (f.old ?? 0)) / FADE, 0, 1);
@@ -270,7 +289,7 @@ export class Drill extends Minigame {
   /** Die Ballmaschine spielt einen Ball zu. */
   shoot() {
     // Ein verpasster Ball springt nicht zurück in die Maschine, er blendet aus, wo er ist
-    if (this.rally.ballMesh.visible && this.rally.ball.live) this.release({ old: this.fadeAt });
+    if (this.rally.ballMesh.visible && this.rally.ball.live) this.release({ old: this.fadeAt, missed: true });
     const from = this.muzzle,
       x =
         (Math.random() < 0.5 ? -1 : 1) *
@@ -279,7 +298,7 @@ export class Drill extends Minigame {
         from,
         this.volley ? { x, y: 1.05, z: 5.8 + Math.random() * 1.2 } : { x, z: 7.4 + Math.random() * 0.8 },
         // Gemächlich, damit Zeit zum Laufen und Zielen bleibt. Von weiter hinten etwas schneller, sonst wäre der Ball zu lange unterwegs
-        { speed: this.volley ? 7.4 : 6 + 0.38 * (8 - from.z), g: G * 1.1, clearance: 0.35 },
+        { speed: (this.volley ? 7.4 : 6 + 0.38 * (8 - from.z)) * (this.options.feedPace ?? 1), g: G * 1.1, clearance: 0.35 },
       );
     this.rally.launch(this.machine, from, vel, G * 1.1, 0.72);
     this.sound.play('hit', 0.45);
@@ -289,14 +308,27 @@ export class Drill extends Minigame {
     this.rally.player.want = null;
   }
 
+  // Die Startphase zum Üben und das Ausrollen nach dem Sieg zählen nicht zur Bestzeit.
+  finish(won,text){
+    if (!this.finished && won && this.started && this.options.id !== 'zugeschneit')
+      this.record = this.options.seconds - this.time;
+    super.finish(won,text);
+  }
+
   /** Uhr und Ballmaschine. Ein Minispiel ohne Uhr ersetzt das durch eigene Regeln. */
   tick(dt) {
     if (this.started) this.time = Math.max(0, this.time - dt);
     this.show();
-    if (this.time <= 0) this.finish(false);
+    // Der letzte, rechtzeitig geschlagene Ball darf noch landen. Auch umkippende Hölzer zählen.
+    if (this.time <= 0) {
+      this.rally.endRally();
+      if (!this.flying.length && !this.settling) this.finish(false);
+      return;
+    }
     this.feed -= dt;
     if (this.feed <= 0 && this.time > 0.9 && !this.busy) {
       this.feed = this.options.interval;
+      this.attempts++;
       this.shoot();
     }
   }
@@ -324,7 +356,7 @@ export class Drill extends Minigame {
     if (this.countdown(dt) && !this.finished) this.tick(dt);
     for (const type of acts) {
       if (type === 'pause') this.ui.pause();
-      else if (['drive', 'lob', 'drop', 'slice'].includes(type) && !p.plan) p.want = { type: 'drive', age: 0 };
+      else if (this.running && this.time > 0 && ['drive', 'lob', 'drop', 'slice'].includes(type) && !p.plan) p.want = { type: 'drive', age: 0 };
     }
     this.aim.follow(p.plan, dt, p.want);
     this.easeSight(dt);

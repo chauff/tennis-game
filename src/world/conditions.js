@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { forecast } from './fronts.js';
 import { lerp } from '../core/noise.js';
 
 /** Tageszeiten und Wetter gelten für alle Orte. Ein Ort kann einzelne Werte in `atmosphere` überschreiben. */
@@ -83,7 +84,8 @@ export function atmosphere(location, { time = 'tag', weather = 'klar' } = {}) {
     fogDensity: Math.min(fog * w.fog, Math.max(fog, 0.012)),
   };
   // Wetter, das im Spiel wechselt, siehe src/world/changing.js. `air`: wie es gerade ist
-  a.changing = location.atmosphere?.changing ?? null;
+  a.changing = forecast(location, weather);
+  a.headwind = location.atmosphere?.headwind ?? 0;
   a.air = { rain: a.rain, snow: a.snow, gloom: 0, gust: Math.min(1, a.wind), mist: 0, bow: 0 };
   // Farbstimmung der Nachbearbeitung, siehe src/core/post.js
   a.grade = { ...location.atmosphere?.grade, ...location.atmosphere?.[time]?.grade };

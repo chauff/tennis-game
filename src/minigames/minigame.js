@@ -53,8 +53,8 @@ export class Minigame {
   close(dt) {
     if (this.finished) {
       this.finished = Math.max(0.001, this.finished - dt);
-      if (this.finished === 0.001 && !this.done) {
-        this.done = true;
+      if (this.finished === 0.001 && !this.reported) {
+        this.reported = true;
         this.ui.end(this.won, this.summary());
       }
     }

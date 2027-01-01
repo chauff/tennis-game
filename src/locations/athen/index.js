@@ -24,11 +24,9 @@ export default {
       power: 0.65, // 0 = weich, 1 = hart
       look: {
         style: 'zurueck',
-        shirt: '#fbfaf5',
-        waistcoat: { color: '#17161a', bow: '#17161a' },
-        trousers: true,
+        polo: { base: '#fbfaf5', trim: '#372044' },
         bottom: '#17161a',
-        shoes: '#0e0e10',
+        shoes: '#f8f2ed',
         beard: true,
         hair: '#2a2320',
         skin: '#c9966f',
@@ -38,8 +36,7 @@ export default {
   },
   /** Was die eigene Figur hier trägt. */
   playerWear: {
-    shirt: '#fbfaf5',
-    waistcoat: { color: '#5e1220', bow: '#5e1220' },
+    polo: { base: '#942944', trim: '#fff4cd', sleeveless:true },
     skirt: { color: '#1b1a20', trim: '#b8892f' },
     bottom: '#1b1a20',
     shoes: '#f4f0e6',
@@ -113,13 +110,14 @@ export default {
   /** pause: Sekunden Stille zwischen zwei Stücken, level: Lautstärke. Das Programm steht in src/music/pieces.js. */
   concert: { pause: 120, level: 1.05 },
   atmosphere: {
+    grade: { saturation:1.025, contrast:1.06, bloom:.091, vignette:.31 },
     azimuth: 28,
     cover: 0.95,
     fog: 0.0012,
     wind: 0,
     tag: {
       elevation: 66,
-      sun: '#ffe6c4',
+      sun: '#f0efff',
       sunPower: 2.3,
       zenith: '#5a2c12',
       horizon: '#80502c',

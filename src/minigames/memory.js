@@ -85,9 +85,9 @@ export default class Memory extends Drill {
     );
   }
 
-  landed(f) {
+  landed(f, hit) {
     const { ball: b } = f,
-      { x, z } = this.ramp.local(b.pos);
+      { x, z } = this.ramp.local(hit);
     if (f.down || b.netted) return;
     f.down = true;
     const i = this.under(x, z, 0.12);
@@ -113,10 +113,7 @@ export default class Memory extends Drill {
       this.bursts.at(this.ramp.world(this.tiles[k].x, 0.4, this.tiles[k].z), 1);
     }
     this.show();
-    if (this.board.cleared) {
-      this.record = this.options.seconds - this.time;
-      this.finish(true, 'Abgeräumt!');
-    }
+    if (this.board.cleared) this.finish(true, 'Abgeräumt!');
   }
 
   play(dt) {

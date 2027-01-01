@@ -67,7 +67,7 @@ export function buildHamburg({ scene, stage, shared, atmosphere: a, sun, onUpdat
     createPlaza(shared, {
       ...look.plaza,
       area: [110, 100, -12],
-      rain: a.rain,
+      rain: () => a.air.rain,
       swept: look.winter && [6.6, 15.2],
     }),
   );
