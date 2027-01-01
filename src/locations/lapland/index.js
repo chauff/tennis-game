@@ -164,7 +164,8 @@ export default {
     ],
   },
   atmosphere: {
-    flurry: .26, grade: { saturation: 1.13, contrast: 1.09, bloom:.09 },
+    flurry: 0.26,
+    grade: { saturation: 1.13, contrast: 1.09, bloom: 0.09 },
     banks: 0, // hier gehört der Himmel den Nordlichtern
     azimuth: 205,
     cover: 0.2,

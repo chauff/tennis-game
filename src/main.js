@@ -178,7 +178,7 @@ function showPanel() {
     ${
       b
         ? `<fieldset><legend>Runde 1 mit anderem Licht und Wetter</legend>
-      <label>Tageszeit<select id="time"${L.time ? ' disabled' : ''}>${options(TIMES, L.time ?? app.conditions.time)}</select></label><label>Wetter<select id="weather"${L.indoor || L.weather ? ' disabled' : ''}>${options(WEATHERS, L.indoor ? 'klar' : L.weather ?? app.conditions.weather)}</select></label></fieldset>`
+      <label>Tageszeit<select id="time"${L.time ? ' disabled' : ''}>${options(TIMES, L.time ?? app.conditions.time)}</select></label><label>Wetter<select id="weather"${L.indoor || L.weather ? ' disabled' : ''}>${options(WEATHERS, L.indoor ? 'klar' : (L.weather ?? app.conditions.weather))}</select></label></fieldset>`
         : ''
     }
     <button id="go-look" class="link">Ort in Ruhe ansehen</button>
@@ -211,7 +211,9 @@ function roundPanel(i, round) {
     button = (what, title, text, on) =>
       `<button class="main${progress.has(i, what, round) ? ' done' : ''}" data-go="${what}" data-round="${round}"${on ? '' : ' disabled'}><span>${title}</span><small>${text}</small></button>`,
     ready = ROUTE.filter((s, k) => !s.final && progress.isDone(k)).length;
-  const seal = progress.isDone(i,round) ? `<span class="postmark" style="color:${stamp(L).ink}" aria-label="Runde geschafft">${stamp(L).svg}</span>` : '';
+  const seal = progress.isDone(i, round)
+    ? `<span class="postmark" style="color:${stamp(L).ink}" aria-label="Runde geschafft">${stamp(L).svg}</span>`
+    : '';
   const head = `<h3>${seal}Runde ${round}${round === 2 ? `: ${ROUTE[i].location.second.label}` : ''}</h3>`;
   if (!open)
     return `<section class="round">${head}<p>Öffnet sich, wenn alle ${TOUR} Orte geschafft sind. Bisher sind es ${ready}.</p></section>`;
@@ -233,7 +235,8 @@ const frame = () =>
 
 /** Zieht die Ladetafel wie einen Vorhang nach oben weg. */
 function curtain() {
-  const l = $('loading'), mine=visit;
+  const l = $('loading'),
+    mine = visit;
   l.classList.add('away');
   setTimeout(() => {
     if (visit !== mine || !l.classList.contains('away')) return;
@@ -291,15 +294,19 @@ async function start(mode, round = app.round) {
     console.error(e);
     leave();
     $('loading').hidden = true;
-    dialog('Ort konnte nicht geladen werden', 'Versuch es noch einmal oder wähle auf der Karte eine niedrigere Grafikstufe.', [
-      ['Zur Karte',showMap],
-      ['Nochmal versuchen',()=>start(mode,round)],
-    ]);
-    back=showMap;
+    dialog(
+      'Ort konnte nicht geladen werden',
+      'Versuch es noch einmal oder wähle auf der Karte eine niedrigere Grafikstufe.',
+      [
+        ['Zur Karte', showMap],
+        ['Nochmal versuchen', () => start(mode, round)],
+      ],
+    );
+    back = showMap;
   }
 }
 
-async function enter(mode, round, L, M, mine){
+async function enter(mode, round, L, M, mine) {
   app.world = createWorld(L, round === 1 ? app.conditions : {}, engine.renderer, sound);
   engine.post.grade(app.world.atmosphere.grade, app.world.beams);
   if (mode === 'finale') {
@@ -367,7 +374,7 @@ function lookAround() {
     const L = here();
     $('time2').innerHTML = options(TIMES, L.time ?? app.conditions.time);
     $('time2').disabled = !!L.time;
-    $('weather2').innerHTML = options(WEATHERS, L.indoor ? 'klar' : L.weather ?? app.conditions.weather);
+    $('weather2').innerHTML = options(WEATHERS, L.indoor ? 'klar' : (L.weather ?? app.conditions.weather));
     $('weather2').disabled = !!(L.indoor || L.weather);
   }
   $('lookbonus').hidden = !progress.bonus;
@@ -399,13 +406,17 @@ const resume = () => {
 };
 function pause() {
   engine.view = null;
-  dialog('Pause', `<p>${here().name} · Runde ${app.round} · ${DIFFICULTY[progress.difficulty].label}</p>${engine.stalls.text ? `<p><small>${engine.stalls.text}</small></p>` : ''}`,  [
-    ['Weiter', resume],
-    ['Neu starten', () => start(app.mode)],
-    ['Erklärung', explain],
-    ...(document.fullscreenEnabled ? [[document.fullscreenElement ? 'Vollbild aus' : 'Vollbild', fullscreen]] : []),
-    ['Zur Karte', showMap],
-  ]);
+  dialog(
+    'Pause',
+    `<p>${here().name} · Runde ${app.round} · ${DIFFICULTY[progress.difficulty].label}</p>${engine.stalls.text ? `<p><small>${engine.stalls.text}</small></p>` : ''}`,
+    [
+      ['Weiter', resume],
+      ['Neu starten', () => start(app.mode)],
+      ['Erklärung', explain],
+      ...(document.fullscreenEnabled ? [[document.fullscreenElement ? 'Vollbild aus' : 'Vollbild', fullscreen]] : []),
+      ['Zur Karte', showMap],
+    ],
+  );
   back = resume;
 }
 /** Schaltet das Vollbild um und schreibt den Knopf im Pausenmenü neu. */
@@ -543,7 +554,7 @@ function celebrate(mode, text, news, buttons) {
     party();
     result.show({
       title: match ? 'Gewonnen!' : 'Geschafft!',
-      souvenir: {...stamp(L),name:L.name,detail:`Runde ${app.round} · ${DIFFICULTY[progress.difficulty].label}`},
+      souvenir: { ...stamp(L), name: L.name, detail: `Runde ${app.round} · ${DIFFICULTY[progress.difficulty].label}` },
       line: match ? `Spiel, Satz und Sieg gegen ${L.match.opponent.name}` : `${text}.`,
       score: match && { names: run.names, values: run.score.games },
       news: news.map((n) => NEWS[n]),

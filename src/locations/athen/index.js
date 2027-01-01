@@ -36,7 +36,7 @@ export default {
   },
   /** Was die eigene Figur hier trägt. */
   playerWear: {
-    polo: { base: '#942944', trim: '#fff4cd', sleeveless:true },
+    polo: { base: '#942944', trim: '#fff4cd', sleeveless: true },
     skirt: { color: '#1b1a20', trim: '#b8892f' },
     bottom: '#1b1a20',
     shoes: '#f4f0e6',
@@ -110,7 +110,7 @@ export default {
   /** pause: Sekunden Stille zwischen zwei Stücken, level: Lautstärke. Das Programm steht in src/music/pieces.js. */
   concert: { pause: 120, level: 1.05 },
   atmosphere: {
-    grade: { saturation:1.025, contrast:1.06, bloom:.091, vignette:.31 },
+    grade: { saturation: 1.025, contrast: 1.06, bloom: 0.091, vignette: 0.31 },
     azimuth: 28,
     cover: 0.95,
     fog: 0.0012,

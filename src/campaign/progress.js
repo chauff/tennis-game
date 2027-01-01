@@ -44,7 +44,7 @@ export class Progress {
   // Siege öffnen den Weg für alle Stufen. Die bisherigen Zeiten gehören zu Leicht.
   recordKey(round) {
     const suffix = this.difficulty === 'leicht' ? '' : '-' + this.difficulty;
-    return key('best',round) + suffix;
+    return key('best', round) + suffix;
   }
   /** Werkstatt: Zum Ausprobieren ist alles offen. Siege zählen trotzdem. */
   get workshop() {

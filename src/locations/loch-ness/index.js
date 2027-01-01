@@ -16,7 +16,14 @@ export default {
       speed: 4.5, // Meter pro Sekunde
       accuracy: 0.72, // 0 = macht viele Fehler, 1 = fast keine
       power: 0.5, // 0 = weich, 1 = hart
-      look: { polo: { base: '#206357', trim: '#ffcb68' }, bottom: '#eef3ed', shoes: '#f6f7f3', hair: '#a4461f', skin: '#e3b596', beard: true },
+      look: {
+        polo: { base: '#206357', trim: '#ffcb68' },
+        bottom: '#eef3ed',
+        shoes: '#f6f7f3',
+        hair: '#a4461f',
+        skin: '#e3b596',
+        beard: true,
+      },
     },
   },
 
@@ -44,7 +51,16 @@ export default {
     time: 'nacht',
     weather: 'sturm',
     playerWear: { raincoat: { color: '#f0a535', trim: '#28374f' }, visor: null, bottom: '#28374f', shoes: '#263440' },
-    opponent: { look: { raincoat: { color: '#528c88', trim: '#fbf7da' }, bottom:'#202c36', shoes:'#202c36', hair:'#a4461f', skin:'#e3b596', beard:true } },
+    opponent: {
+      look: {
+        raincoat: { color: '#528c88', trim: '#fbf7da' },
+        bottom: '#202c36',
+        shoes: '#202c36',
+        hair: '#a4461f',
+        skin: '#e3b596',
+        beard: true,
+      },
+    },
     minigame: { seconds: 44 },
     atmosphere: {
       azimuth: 168,
@@ -124,15 +140,37 @@ export default {
     ],
   },
   atmosphere: {
-    azimuth: -4.5, cover: .28, banks: .26, fog: .00048, wind: .37, pace: 1.4,
-    glare: .38, halo: .75, beams: .38, headwind: .66, pennant: '#e77b46',
+    azimuth: -4.5,
+    cover: 0.28,
+    banks: 0.26,
+    fog: 0.00048,
+    wind: 0.37,
+    pace: 1.4,
+    glare: 0.38,
+    halo: 0.75,
+    beams: 0.38,
+    headwind: 0.66,
+    pennant: '#e77b46',
     changing: [
-      { last: 14, gust: .24, mist: .12 }, { last: 11, gust: .81, mist: .38, gloom: .28 },
-      { last: 9, gust: .55, mist: .58, gloom: .47, rain: .42 },
-      { last: 16, gust: .18, mist: .46 }, { last: 12, gust: .4 },
+      { last: 14, gust: 0.24, mist: 0.12 },
+      { last: 11, gust: 0.81, mist: 0.38, gloom: 0.28 },
+      { last: 9, gust: 0.55, mist: 0.58, gloom: 0.47, rain: 0.42 },
+      { last: 16, gust: 0.18, mist: 0.46 },
+      { last: 12, gust: 0.4 },
     ],
-    tag: { elevation: 5.2, light: 32, sun: '#ffcd91', sunPower: 4.25, zenith:'#274c86', horizon: '#efb9a2',
-      cloudLight: '#ffe0bd', cloudDark: '#817c99', ambient: .87, exposure: .835, grade: { bloom: .084, saturation: 1.1 } },
+    tag: {
+      elevation: 5.2,
+      light: 32,
+      sun: '#ffcd91',
+      sunPower: 4.25,
+      zenith: '#274c86',
+      horizon: '#efb9a2',
+      cloudLight: '#ffe0bd',
+      cloudDark: '#817c99',
+      ambient: 0.87,
+      exposure: 0.835,
+      grade: { bloom: 0.084, saturation: 1.1 },
+    },
   },
 
   // Bausteine aus src/assets, die ab und zu auftauchen. Zeiten in Sekunden, [mindestens, höchstens].

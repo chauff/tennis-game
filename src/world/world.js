@@ -73,11 +73,13 @@ export function createWorld(location, conditions, renderer, sound) {
     onUpdate: (f) => updaters.push(f),
   });
   place.ball ??= location.ball;
-  const ripples=addRipples(stage,place,shared,a);
-  if(ripples) updaters.push(ripples);
+  const ripples = addRipples(stage, place, shared, a);
+  if (ripples) updaters.push(ripples);
   if (location.atmosphere?.pennant) {
     let net;
-    stage.traverse(o => { if(o.userData.struck) net = o; });
+    stage.traverse((o) => {
+      if (o.userData.struck) net = o;
+    });
     if (net) {
       const strip = pennant(a.air, a.headwind, location.atmosphere.pennant);
       net.add(strip.mesh);

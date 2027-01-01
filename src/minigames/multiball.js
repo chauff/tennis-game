@@ -148,7 +148,7 @@ export default class Multiball extends Drill {
   }
 
   score(n, x, y, z) {
-    n = Math.max(-this.points,n);
+    n = Math.max(-this.points, n);
     this.points += n;
     if (n) this.pops.add(signed(n), n > 0 ? COLORS.yellow : '#ff5a4a', x, y, z, 1.7);
     this.sound.play(n > 0 ? 'point' : 'lost', 0.6);

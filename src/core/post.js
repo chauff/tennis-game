@@ -6,7 +6,14 @@ import { quality } from './quality.js';
  * Schatten in Ecken und unter Gegenständen (`quality.corners`), Überstrahlen heller Lichter, Farbstimmung und Randabdunklung dazu.
  * Was ein Ort anders will, steht in seiner `atmosphere` unter `grade`, Standard siehe `GRADE`.
  */
-export const GRADE = { bloom: 0.066, contrast: 1.075, saturation: 1.085, vignette: 0.26, corners: 0.75, tint: '#ffffff' };
+export const GRADE = {
+  bloom: 0.066,
+  contrast: 1.075,
+  saturation: 1.085,
+  vignette: 0.26,
+  corners: 0.75,
+  tint: '#ffffff',
+};
 const LEVELS = 5;
 
 const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';

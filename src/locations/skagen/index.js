@@ -177,7 +177,11 @@ export default {
   },
   // wind: So stark weht es hier mindestens. Der Ball driftet davon nach rechts, siehe `push`.
   atmosphere: {
-    headwind:.94, pennant:'#e94c3e', banks:.64, pace:1.54, grade: { saturation:1.145, contrast:1.095 },
+    headwind: 0.94,
+    pennant: '#e94c3e',
+    banks: 0.64,
+    pace: 1.54,
+    grade: { saturation: 1.145, contrast: 1.095 },
     azimuth: 140,
     cover: 0.37,
     fog: 0.00022,
@@ -187,7 +191,7 @@ export default {
       elevation: 30,
       sun: '#fff0d6',
       sunPower: 4.1,
-      zenith:'#0b5696',
+      zenith: '#0b5696',
       horizon: '#77bddb',
       ambient: 0.85,
       exposure: 0.86,

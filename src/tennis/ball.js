@@ -63,7 +63,8 @@ export class Ball {
 
   /** Exakter Flug mit konstanter Beschleunigung. Die Böe gilt bis zum nächsten Schlag. */
   advance(dt) {
-    const p = this.pos, v = this.vel;
+    const p = this.pos,
+      v = this.vel;
     p.x += (v.x + this.wind * dt * 0.5) * dt;
     p.z += (v.z + this.windZ * dt * 0.5) * dt;
     p.y += (v.y - this.g * dt * 0.5) * dt;
@@ -75,9 +76,14 @@ export class Ball {
   /** Ein Zeitschritt. Bei 'bounce' steht der Kontakt in impact, der weitere Flug schon in pos. */
   step(dt) {
     if (!this.live || dt <= 0) return null;
-    const p = this.pos, v = this.vel,
-      x0 = p.x, y0 = p.y, z0 = p.z,
-      vx = v.x, vy = v.y, vz = v.z;
+    const p = this.pos,
+      v = this.vel,
+      x0 = p.x,
+      y0 = p.y,
+      z0 = p.z,
+      vx = v.x,
+      vy = v.y,
+      vz = v.z;
     this.advance(dt);
     if (z0 !== 0 && z0 * p.z <= 0) {
       // v(t) ist linear. Der Mittelwert der beiden Geschwindigkeiten liefert die genaue Durchgangszeit.
@@ -123,19 +129,20 @@ export class Ball {
     // Auf Schrägen hängt die Höhe selbst vom Auftreffpunkt ab. Schnitt mit der Flugbahn eingrenzen.
     let hit = Math.min(dt, fallTime(y0 - gr.y - RADIUS, vy, this.g));
     if (gr.slope || gr.y !== 0 || absorbs(gr)) {
-      let lo = 0, hi = dt;
-      for (let i=0; i<12; i++) {
-        const t=(lo+hi)*0.5,
-          h=this.ground(x0+t*(vx+0.5*this.wind*t), z0+t*(vz+0.5*this.windZ*t)).y;
-        if (y0+t*(vy-0.5*this.g*t) > h + RADIUS) lo=t;
-        else hi=t;
+      let lo = 0,
+        hi = dt;
+      for (let i = 0; i < 12; i++) {
+        const t = (lo + hi) * 0.5,
+          h = this.ground(x0 + t * (vx + 0.5 * this.wind * t), z0 + t * (vz + 0.5 * this.windZ * t)).y;
+        if (y0 + t * (vy - 0.5 * this.g * t) > h + RADIUS) lo = t;
+        else hi = t;
       }
-      hit=hi;
+      hit = hi;
     }
     const x = x0 + (vx + this.wind * hit * 0.5) * hit,
       z = z0 + (vz + this.windZ * hit * 0.5) * hit;
-    gr = this.ground(x,z);
-    if ((y0 < gr.y - 0.1 && !absorbs(gr)) || y0 + hit * (vy - 0.5*this.g*hit) > gr.y + RADIUS + 0.001) return null;
+    gr = this.ground(x, z);
+    if ((y0 < gr.y - 0.1 && !absorbs(gr)) || y0 + hit * (vy - 0.5 * this.g * hit) > gr.y + RADIUS + 0.001) return null;
     this.hitTime = hit;
     this.impact.set(x, gr.y + RADIUS, z);
     p.copy(this.impact);
@@ -161,21 +168,25 @@ export class Ball {
       this.rolling = true;
       v.y = this.wind = this.windZ = 0;
     }
-    this.advance(dt-hit);
-    if (this.rolling) { p.y = this.impact.y; v.y = 0; }
+    this.advance(dt - hit);
+    if (this.rolling) {
+      p.y = this.impact.y;
+      v.y = 0;
+    }
     return 'bounce';
   }
 
   /** Die Vorschau enthält den echten Aufprall auch zwischen zwei Abtastpunkten. */
   predict(time = 2.5, dt = 1 / 60) {
     if (!(dt > 0) || !Number.isFinite(time)) return [];
-    const b = new Ball(this.ground).copy(this), out = [];
+    const b = new Ball(this.ground).copy(this),
+      out = [];
     for (let t = 0; t <= time && b.live; t += dt) {
       out.push({ t, x: b.pos.x, y: b.pos.y, z: b.pos.z, bounces: b.bounces });
       const e = b.step(dt);
       if (e === 'wall' && !b.bounces) break;
-      if (e === 'bounce' && t+b.hitTime <= time) {
-        out.push({t:t+b.hitTime,x:b.impact.x,y:b.impact.y,z:b.impact.z,bounces:b.bounces});
+      if (e === 'bounce' && t + b.hitTime <= time) {
+        out.push({ t: t + b.hitTime, x: b.impact.x, y: b.impact.y, z: b.impact.z, bounces: b.bounces });
         if (b.bounces >= 2) break;
       }
     }
@@ -183,20 +194,24 @@ export class Ball {
   }
 }
 
-const absorbs = gr => gr.kind === 'water' || gr.kind === 'snow';
+const absorbs = (gr) => gr.kind === 'water' || gr.kind === 'snow';
 const fallTime = (height, vy, g) => Math.max(0, (vy + Math.sqrt(Math.max(0, vy * vy + 2 * g * height))) / g);
 // Die erste positive Nullstelle. Auch mit anfangs ruhendem Ball oder nach einer Windumkehr.
 function crossing(z, vz, az) {
-  const d = Math.sqrt(Math.max(0, vz*vz - 2*az*z));
-  return z * vz > 0 ? (-vz - Math.sign(z)*d) / az : -2*z / (vz - Math.sign(z)*d);
+  const d = Math.sqrt(Math.max(0, vz * vz - 2 * az * z));
+  return z * vz > 0 ? (-vz - Math.sign(z) * d) / az : (-2 * z) / (vz - Math.sign(z) * d);
 }
 
 /**
  * Startgeschwindigkeit, damit der Ball von `from` aus bei `to` aufkommt. Mit `to.y` trifft er dort in dieser Höhe.
  * `speed` ist das Wunschtempo; der Bogen wird so weit erhöht, bis das Netz mit `clearance` Metern überquert wird.
  */
-export function solveShot(from, to, { speed = 22, g = G * 1.45, clearance = 0.3, wind = 0, windZ = 0, minTime = 0 } = {}) {
-  let T = Math.max(1e-4,minTime, Math.hypot(to.x - from.x, to.z - from.z) / speed);
+export function solveShot(
+  from,
+  to,
+  { speed = 22, g = G * 1.45, clearance = 0.3, wind = 0, windZ = 0, minTime = 0 } = {},
+) {
+  let T = Math.max(1e-4, minTime, Math.hypot(to.x - from.x, to.z - from.z) / speed);
   const v = new THREE.Vector3();
   for (let i = 0; i < 60; i++) {
     v.set(

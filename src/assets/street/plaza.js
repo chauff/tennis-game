@@ -33,7 +33,14 @@ export function createPlaza(
       cLine: c(line),
       uSlab: { value: new THREE.Vector2(...slab) },
       uPuddle: { value: puddles },
-      uRain: typeof rain === 'function' ? { get value() { return rain(); } } : { value: rain },
+      uRain:
+        typeof rain === 'function'
+          ? {
+              get value() {
+                return rain();
+              },
+            }
+          : { value: rain },
       uSwept: { value: new THREE.Vector2(...(swept ?? [0, 0])) },
       ...mirror.uniforms,
     },

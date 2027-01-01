@@ -169,13 +169,13 @@ export default {
     ],
   },
   atmosphere: {
-    grade: { saturation:1.07, contrast:1.09, bloom:.046 },
+    grade: { saturation: 1.07, contrast: 1.09, bloom: 0.046 },
     azimuth: 13, // links neben dem Kolosseum, wie im Foto
     cover: 0.02,
     fleece: 1,
-    glare: .56,
+    glare: 0.56,
     halo: 1.25,
-    beams: .4,
+    beams: 0.4,
     shade: 0.76,
     fog: 0.0007,
     wind: 0.3,

@@ -118,8 +118,19 @@ export default {
     label: 'Regennacht mit Straßenmusik',
     time: 'nacht',
     weather: 'regen',
-    playerWear: { raincoat: { color: '#0f7973', trim: '#e9e4d6' }, bottom: '#162842', shoes: '#f4e3ba', visor:null },
-    opponent: { look: { style: 'dutt', raincoat: { color: '#db5e42', trim: '#e9e4d6' }, bottom: '#242946', shoes: '#fef1d4', hair: '#8c3f1c', skin: '#ecc4a6', long: true, racket: '#e0703a' } },
+    playerWear: { raincoat: { color: '#0f7973', trim: '#e9e4d6' }, bottom: '#162842', shoes: '#f4e3ba', visor: null },
+    opponent: {
+      look: {
+        style: 'dutt',
+        raincoat: { color: '#db5e42', trim: '#e9e4d6' },
+        bottom: '#242946',
+        shoes: '#fef1d4',
+        hair: '#8c3f1c',
+        skin: '#ecc4a6',
+        long: true,
+        racket: '#e0703a',
+      },
+    },
     minigame: {
       operator: {
         raincoat: { color: '#2f5a46', trim: '#e9e4d6' },
@@ -223,10 +234,21 @@ export default {
     fog: 0.0009,
     pace: 1.6,
     changing: [
-      {last: 19, gust: .24}, {last: 9, gust: .65, gloom:.56, mist:.1}, {last: 10, rain:.68, gust:.85, gloom:.72, mist:.26},
-      {last: 8, rain:.14, gust:.2, bow:.7}, {last: 17, gust:.22, bow:1}
+      { last: 19, gust: 0.24 },
+      { last: 9, gust: 0.65, gloom: 0.56, mist: 0.1 },
+      { last: 10, rain: 0.68, gust: 0.85, gloom: 0.72, mist: 0.26 },
+      { last: 8, rain: 0.14, gust: 0.2, bow: 0.7 },
+      { last: 17, gust: 0.22, bow: 1 },
     ],
-    tag: { elevation: 31, sun: '#ffce8f', sunPower: 4.65, ambient: .92, horizon: '#a7cde4', zenith: '#17518d', cloudDark: '#6f83a0' },
+    tag: {
+      elevation: 31,
+      sun: '#ffce8f',
+      sunPower: 4.65,
+      ambient: 0.92,
+      horizon: '#a7cde4',
+      zenith: '#17518d',
+      cloudDark: '#6f83a0',
+    },
     abend: { elevation: 20, ambient: 1, exposure: 1.15 },
     nacht: { ambient: 0.42 },
   },

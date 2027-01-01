@@ -198,7 +198,7 @@ export class Match {
     const at = new THREE.Vector3(p.pos.x + 1.25, 0, p.pos.z);
     this.world.stage.localToWorld(at).project(this.camera);
     if (at.x > 0.89) {
-      at.set(p.pos.x - 1.55,0,p.pos.z);
+      at.set(p.pos.x - 1.55, 0, p.pos.z);
       this.world.stage.localToWorld(at).project(this.camera);
     }
     this.ui.power?.(this.power, { x: (at.x + 1) / 2, y: (1 - at.y) / 2, set: this.pressed !== null });
@@ -411,7 +411,7 @@ export class Match {
       rank = o.rank ?? 0,
       press = this.serving ? this.pressure * (1 - 0.19 * rank) : 0,
       // Auch gute Gegner gehen nach einem langen Ballwechsel mehr Risiko ein.
-      tired = rank ? a.stamina.puff * .075 : 0,
+      tired = rank ? a.stamina.puff * 0.075 : 0,
       miss = Math.random() < (1 - o.accuracy) * (0.25 + stretch * 1.3 + fast * 0.6 + low * 0.5) + press * 0.12 + tired;
     const opp = r.player.pos,
       // Den Laufweg lesen. Wer schon zur Mitte zurücksprintet, lässt die alte Ecke offen.
@@ -419,14 +419,13 @@ export class Match {
       attack = rank > 0 && stretch < 0.75 && Math.random() < 0.32 * rank,
       // Weit hinter der Grundlinie macht ein Stopp die kurze Ecke frei. Bei einem
       // mühsam erreichten Ball bleibt es beim defensiven Schlag.
-      short = attack && !this.serving && opp.z > 9.5 && c.p.y > .56 && stretch < .4
-        && Math.random() < .18 + .09*rank,
+      short =
+        attack && !this.serving && opp.z > 9.5 && c.p.y > 0.56 && stretch < 0.4 && Math.random() < 0.18 + 0.09 * rank,
       wantX = attack
-        ? -Math.sign(opening || 1) * lerp(2.45,3.55,Math.random()) * COURT.k
-        :
-        (Math.random() < 0.4 + o.power * 0.35
-          ? -Math.sign(opp.x || 0.5) * lerp(1.6, 3.5, Math.random())
-          : (Math.random() * 2 - 1) * 2.6) * COURT.k;
+        ? -Math.sign(opening || 1) * lerp(2.45, 3.55, Math.random()) * COURT.k
+        : (Math.random() < 0.4 + o.power * 0.35
+            ? -Math.sign(opp.x || 0.5) * lerp(1.6, 3.5, Math.random())
+            : (Math.random() * 2 - 1) * 2.6) * COURT.k;
     const type =
       opp.z < 6 && Math.random() < 0.6 + rank * 0.12
         ? 'lob'
@@ -449,7 +448,17 @@ export class Match {
                 speed: 20 * (o.pace ?? 1),
               }
           : {
-              to: { x: wantX, z: type === 'drop' ? (short ? 2.7 : 3.4) : type === 'lob' ? 10 : lerp(attack ? 9.1 : 7.5, 10.6, Math.random()) },
+              to: {
+                x: wantX,
+                z:
+                  type === 'drop'
+                    ? short
+                      ? 2.7
+                      : 3.4
+                    : type === 'lob'
+                      ? 10
+                      : lerp(attack ? 9.1 : 7.5, 10.6, Math.random()),
+              },
               speed: (14.5 + o.power * 8) * (1 - press * 0.2) * (1 - low * 0.18) * (o.pace ?? 1),
             },
     });

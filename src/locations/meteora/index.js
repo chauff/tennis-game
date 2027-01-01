@@ -19,7 +19,10 @@ export default {
       accuracy: 0.83, // 0 = macht viele Fehler, 1 = fast keine
       power: 0.6, // 0 = weich, 1 = hart
       look: {
-        polo: { base:'#e45347', trim:'#f8efe2' }, warm:true, bottom:'#24263c', shoes:'#fff7ed',
+        polo: { base: '#e45347', trim: '#f8efe2' },
+        warm: true,
+        bottom: '#24263c',
+        shoes: '#fff7ed',
         long: true,
         style: 'zopf',
         hair: '#a4572a',
@@ -29,7 +32,10 @@ export default {
     },
   },
   playerWear: {
-    polo: { base:'#94e1dc', trim:'#1b5166' }, warm:true, bottom:'#224762', shoes:'#fff7ed',
+    polo: { base: '#94e1dc', trim: '#1b5166' },
+    warm: true,
+    bottom: '#224762',
+    shoes: '#fff7ed',
     visor: null,
     racket: '#e2a62a',
   },
@@ -104,7 +110,10 @@ export default {
     },
     opponent: {
       look: {
-        polo: { base:'#e19b34', trim:'#fff4e8' }, warm:true, bottom:'#2c2844', shoes:'#fff7ed',
+        polo: { base: '#e19b34', trim: '#fff4e8' },
+        warm: true,
+        bottom: '#2c2844',
+        shoes: '#fff7ed',
         long: true,
         style: 'zopf',
         hair: '#a4572a',
@@ -113,7 +122,10 @@ export default {
       },
     },
     playerWear: {
-      polo: { base:'#f4f0e2', trim:'#2f7399' }, warm:true, bottom:'#2f4460', shoes:'#fff7ed',
+      polo: { base: '#f4f0e2', trim: '#2f7399' },
+      warm: true,
+      bottom: '#2f4460',
+      shoes: '#fff7ed',
       visor: null,
       racket: '#6fc0e0',
     },
@@ -158,7 +170,11 @@ export default {
   },
   time: 'abend',
   atmosphere: {
-    headwind:1.1, pennant:'#f8a552', beams:.22, glare:.35, grade:{ saturation:1.125, bloom:.083 },
+    headwind: 1.1,
+    pennant: '#f8a552',
+    beams: 0.22,
+    glare: 0.35,
+    grade: { saturation: 1.125, bloom: 0.083 },
     azimuth: -22,
     cover: 0.28,
     banks: 0.25,
@@ -171,7 +187,7 @@ export default {
       // Kurz nach Sonnenaufgang
       elevation: 8.5,
       light: 19,
-      sun:'#ffbf7e',
+      sun: '#ffbf7e',
       sunPower: 4.3,
       zenith: '#3f78b8',
       horizon: '#ffb378',

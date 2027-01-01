@@ -42,7 +42,7 @@ export default {
   },
   playerWear: {
     polo: { base: '#8ac5e5', trim: '#16254a' },
-    bottom:'#16254a',
+    bottom: '#16254a',
     shoes: '#f8f5ee',
     visor: null,
     racket: '#a8743c',
@@ -111,10 +111,10 @@ export default {
     },
     opponent: {
       look: {
-        polo: {base:'#6b1626', trim:'#d3a549'},
-        warm:true,
+        polo: { base: '#6b1626', trim: '#d3a549' },
+        warm: true,
         bottom: '#d8cdb8',
-        shoes:'#f8f1dc',
+        shoes: '#f8f1dc',
         long: true,
         style: 'bob',
         hair: '#3a2318',
@@ -123,8 +123,8 @@ export default {
       },
     },
     playerWear: {
-      polo: {base:'#faf2d8', trim:'#8e1f1a'},
-      warm:true,
+      polo: { base: '#faf2d8', trim: '#8e1f1a' },
+      warm: true,
       bottom: '#2a2f3c',
       shoes: '#e9e2d2',
       visor: null,
@@ -157,11 +157,13 @@ export default {
   },
   time: 'abend',
   atmosphere: {
-    headwind:1.34, pennant:'#e5bf69', grade:{ saturation:1.09, contrast:1.08 },
+    headwind: 1.34,
+    pennant: '#e5bf69',
+    grade: { saturation: 1.09, contrast: 1.08 },
     azimuth: -58,
     cover: 0.36,
     banks: 0.5,
-    fog:.0034,
+    fog: 0.0034,
     wind: 0.25,
     shade: 0.45,
     halo: 1.2,
@@ -169,7 +171,7 @@ export default {
       // Goldener Oktobernachmittag
       elevation: 14,
       light: 19,
-      sun:'#ffbc74',
+      sun: '#ffbc74',
       sunPower: 4.2,
       zenith: '#3f79bd',
       horizon: '#d9cdb8',

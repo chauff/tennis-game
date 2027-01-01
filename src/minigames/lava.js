@@ -221,7 +221,12 @@ export default class Lava extends Minigame {
     if (!this.running) return;
     const r = this.rally,
       a = r.opponent,
-      { vel } = solveShot(from, this.easy(), { speed: 13 * (this.options.pace ?? 1), g: G * 1.3, clearance: 0.4, wind: r.wind * 0.6 });
+      { vel } = solveShot(from, this.easy(), {
+        speed: 13 * (this.options.pace ?? 1),
+        g: G * 1.3,
+        clearance: 0.4,
+        wind: r.wind * 0.6,
+      });
     r.launch(a, from, vel, G * 1.3, 0.8);
     this.sound.play('hit', 0.6);
     r.player.want = null;

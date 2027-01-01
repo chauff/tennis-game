@@ -96,7 +96,7 @@ const axis = new THREE.Vector3();
 export function spinBall(mesh, vel, dt, slice = false) {
   axis.crossVectors(UP, vel);
   const l = axis.length();
-  if (l > 0.01) mesh.rotateOnWorldAxis(axis.divideScalar(l), Math.min(15, l * 1.1) * dt * (slice ? -.78 : 1));
+  if (l > 0.01) mesh.rotateOnWorldAxis(axis.divideScalar(l), Math.min(15, l * 1.1) * dt * (slice ? -0.78 : 1));
 }
 
 const POINTS = 18;

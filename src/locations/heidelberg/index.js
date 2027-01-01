@@ -167,11 +167,12 @@ export default {
     ],
   },
   atmosphere: {
-    pace:1.35, grade: { saturation:1.08, contrast:1.095 },
+    pace: 1.35,
+    grade: { saturation: 1.08, contrast: 1.095 },
     azimuth: 128,
     cover: 0.3,
     fleece: 0.35,
-    fog: .0015,
+    fog: 0.0015,
     wind: 0.2,
     tag: {
       elevation: 27,

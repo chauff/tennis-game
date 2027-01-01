@@ -307,7 +307,7 @@ export default {
     ready: ['churchbells', 'groomer', 'giggle', 'crunch'],
   },
   atmosphere: {
-    grade:{ saturation:1.105, contrast:1.07, bloom:.075 },
+    grade: { saturation: 1.105, contrast: 1.07, bloom: 0.075 },
     azimuth: 128,
     cover: 0.5,
     fog: 0.00012,
@@ -315,9 +315,9 @@ export default {
     flurry: 0.75, // leichter Schneefall
     abend: {
       elevation: 16,
-      sun:'#ffc58c',
+      sun: '#ffc58c',
       sunPower: 5.6,
-      zenith:'#293f8e',
+      zenith: '#293f8e',
       horizon: '#bccbdc',
       cloudLight: '#ffc7a4',
       cloudDark: '#7d7597',

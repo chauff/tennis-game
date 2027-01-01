@@ -191,10 +191,12 @@ export default {
     ],
   },
   atmosphere: {
-    headwind:.59, pennant:'#59c7ba', grade: { saturation:1.105, bloom:.055 },
+    headwind: 0.59,
+    pennant: '#59c7ba',
+    grade: { saturation: 1.105, bloom: 0.055 },
     azimuth: 128,
     cover: 0.36,
-    fog: .00057,
+    fog: 0.00057,
     wind: 0.62,
     tag: {
       elevation: 38,

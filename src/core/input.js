@@ -126,7 +126,7 @@ export class Input {
     pad.addEventListener('pointerup', end);
     pad.addEventListener('pointercancel', end);
     pad.addEventListener('lostpointercapture', end);
-    addEventListener('blur', () => end({ pointerId:id }));
+    addEventListener('blur', () => end({ pointerId: id }));
     for (const b of buttons) this.bindHit(b);
   }
 
@@ -175,6 +175,6 @@ export class Input {
     b.addEventListener('pointerup', end);
     b.addEventListener('pointercancel', end);
     b.addEventListener('lostpointercapture', end);
-    addEventListener('blur', () => end({pointerId:id}));
+    addEventListener('blur', () => end({ pointerId: id }));
   }
 }

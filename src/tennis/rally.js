@@ -294,7 +294,7 @@ export class Rally {
       wind: this.wind * (this.windSense ?? this.senses[a === this.player ? 0 : 1]),
     });
     if (fail) {
-      const t = Math.max(.001, Math.abs(from.z) / Math.max(.001, Math.abs(vel.z)));
+      const t = Math.max(0.001, Math.abs(from.z) / Math.max(0.001, Math.abs(vel.z)));
       vel.y = (0.25 + Math.random() * 0.45 - from.y + 0.5 * G * s.g * t * t) / t;
     }
     if (s.low) hop *= Math.min(1, s.low / bounceOf(this.world.place.ground(to.x, to.z).kind));

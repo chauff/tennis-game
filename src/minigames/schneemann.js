@@ -74,7 +74,9 @@ export default class Schneemann extends Drill {
   }
 
   /** Zerplatzt an Boden, Netz oder Schneewall. */
-  stopped(f) { this.landed(f); }
+  stopped(f) {
+    this.landed(f);
+  }
   landed(f) {
     if (!f.ball.live && !f.ball.netted) return;
     this.bursts.at(f.ball.pos, 0.7);

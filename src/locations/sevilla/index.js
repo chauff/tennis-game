@@ -32,8 +32,8 @@ export default {
   },
   /** Was die eigene Figur hier trägt. */
   playerWear: {
-    polo: { base: '#007575', trim:'#fcf4da', sleeveless:true },
-    skirt: { color:'#fbf7ec', trim:'#007575' },
+    polo: { base: '#007575', trim: '#fcf4da', sleeveless: true },
+    skirt: { color: '#fbf7ec', trim: '#007575' },
     bottom: '#fbf7ec',
     shoes: '#ffffff',
     visor: null,
@@ -121,7 +121,7 @@ export default {
       },
     },
     playerWear: {
-      polo: { base: '#b02042', trim: '#ffe4a8', sleeveless:true },
+      polo: { base: '#b02042', trim: '#ffe4a8', sleeveless: true },
       bottom: '#1a171b',
       shoes: '#ffffff',
       visor: null,
@@ -259,14 +259,14 @@ export default {
     ],
   },
   atmosphere: {
-    grade:{ contrast:1.105, saturation:1.095, bloom:.059 },
+    grade: { contrast: 1.105, saturation: 1.095, bloom: 0.059 },
     azimuth: 222,
     cover: 0.3,
     fog: 0.0002,
     wind: 0.16,
     tag: {
       elevation: 26,
-      sun:'#ffd098',
+      sun: '#ffd098',
       sunPower: 4.8,
       zenith: '#1a57b4',
       horizon: '#7ebceb',

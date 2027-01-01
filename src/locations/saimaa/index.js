@@ -192,7 +192,9 @@ export default {
   },
   time: 'abend',
   atmosphere: {
-    beams:.28, glare:.31, grade: { saturation:1.10, bloom:.08 },
+    beams: 0.28,
+    glare: 0.31,
+    grade: { saturation: 1.1, bloom: 0.08 },
     azimuth: -17,
     cover: 0.3,
     banks: 0.4,

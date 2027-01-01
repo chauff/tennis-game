@@ -34,7 +34,8 @@ export function forecast(location, weather) {
     ];
   }
   // Wolkenfelder: Der Aufwind auf dem Pass und die Brise im Tal laufen in anderem Takt.
-  const wind = local.wind ?? 0.25, breeze = wind > 0.45;
+  const wind = local.wind ?? 0.25,
+    breeze = wind > 0.45;
   return [
     { last: breeze ? 8 : 15, gust: wind },
     { last: 7, gust: Math.min(1, wind + 0.45), gloom: breeze ? 0.28 : 0.14 },
